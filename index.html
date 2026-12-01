@@ -88,6 +88,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .buddy-game.pos-grijpmachine{top:84px;bottom:auto}
 body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
 @media (prefers-reduced-motion:reduce){.hop,.buddy-home{animation:none}}
+#rotate{display:none;position:fixed;inset:0;z-index:100;background:#1b3a8c;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:24px;font-weight:800}
+#rotate .ph{transform-origin:60px 60px;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+@media (orientation:portrait) and (max-width:600px){#rotate{display:flex}}
 /* ===== Grote spelers: strakke donkere game-stijl ===== */
 .tabs{display:inline-flex;background:rgba(0,0,0,.25);border-radius:18px;padding:5px;gap:4px;margin-bottom:18px}
 .tabs button{background:none;color:#fff;font-weight:800;font-size:20px;padding:8px 22px;border-radius:14px;min-height:48px;opacity:.75}
@@ -1158,14 +1162,19 @@ function route(){
 $('#back').onclick=()=>{beep(440,.08,'triangle');location.hash='';if(location.hash.length>1)route()};
 addEventListener('hashchange',route);route();
 /* Zoomen blokkeren: knijpen, dubbeltikken en ctrl+scroll */
-const noZoom=e=>{if(e.touches&&e.touches.length>1&&!.classList.contains('on'))e.preventDefault()};
+const noZoom=e=>{if(e.touches&&e.touches.length>1&&!document.getElementById('game').classList.contains('on'))e.preventDefault()};
 document.addEventListener('touchstart',noZoom,{passive:false});document.addEventListener('touchmove',noZoom,{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&e.target.closest&&!e.target.closest('button,canvas,svg,.mc'))e.preventDefault();lastTouch=n},{passive:false});
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+/* Telefoon: probeer liggend vast te zetten bij de eerste tik (Android). Lukt dat niet, dan vraagt het draaischerm erom. */
+const isPhone=Math.min(screen.width,screen.height)<600;
+if(isPhone)document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once,true);
+  try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}},true);
 document.addEventListener('dblclick',e=>e.preventDefault());
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
+<div id="rotate" aria-live="polite"><svg viewBox="0 0 120 120" width="140" height="140"><g class="ph"><rect x="38" y="16" width="44" height="88" rx="8" fill="none" stroke="#fff" stroke-width="5"/><circle cx="60" cy="94" r="4" fill="#fff"/></g><path d="M96 40a40 40 0 01-8 52" stroke="#ffcf33" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 88l9 6 3-11" stroke="#ffcf33" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Draai je telefoon even dwars</p></div>
 </body>
 </html>
