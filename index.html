@@ -205,6 +205,13 @@ body.pro .mc .b{background:linear-gradient(135deg,rgba(255,122,26,.9),rgba(255,9
 body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-radius:10px;box-shadow:0 0 18px rgba(0,190,255,.25)}
 @media (prefers-reduced-motion:reduce){.mc .in{transition:none}.mc.done .f{animation:none}}
 </style>
+<!-- Inlog via familie.vandokkumburg.com: pagina pas tonen na controle van inlog en recht -->
+<style>html:not(.vdk-ok){visibility:hidden}</style>
+<script type="module">
+  import('https://familie.vandokkumburg.com/sessie.js')
+    .then(m => m.poort('games'))
+    .catch(() => { if (!navigator.onLine) document.documentElement.classList.add('vdk-ok'); });
+</script>
 </head>
 <body>
 
