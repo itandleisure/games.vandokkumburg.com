@@ -1231,7 +1231,9 @@ start(stage){
 const DEVNAME=(()=>{const ua=navigator.userAgent;return/iPhone/.test(ua)?'iPhone':(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Android/.test(ua)?'Android':'computer'})();
 const SB={url:'https://zopnuwnwceislikkvvsv.supabase.co',key:'sb_publishable_TfAtjPgAPcGi2t8iAHTUOQ_VfW_KHHW'};
 const cloud={ok:null,
-  async req(schema,path,opt={}){const h={apikey:SB.key,'Accept-Profile':schema,'Content-Profile':schema};if(opt.body){h['Content-Type']='application/json';h.Prefer='return=minimal'}
+  async req(schema,path,opt={}){const h={apikey:SB.key,'Accept-Profile':schema,'Content-Profile':schema};
+    /* inlog via familie.vandokkumburg.com: zonder inlog geen toegang tot de database */
+    const ses=window.vdkSb&&(await window.vdkSb.auth.getSession()).data.session;if(!ses)throw new Error('niet ingelogd');h.Authorization='Bearer '+ses.access_token;if(opt.body){h['Content-Type']='application/json';h.Prefer='return=minimal'}
     const r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok)throw new Error(r.status);cloud.ok=true;return opt.body?null:r.json()},
   queue(rec){const q=store.get('outbox',[]);q.push(rec);store.set('outbox',q.slice(-200));this.flush()},
   async flush(){const q=store.get('outbox',[]);if(!q.length||this.busy)return;this.busy=true;try{await this.req('games','scores',{method:'POST',body:q});store.set('outbox',[])}catch(e){cloud.ok=false}this.busy=false},
@@ -1813,7 +1815,7 @@ start(stage){
 
 const PPL_P='<path d="M12 4a3.5 3.5 0 110 7a3.5 3.5 0 010-7zM5 20c0-4 3-7 7-7s7 3 7 7z"/>';
 const PPL1=`<svg viewBox="0 0 24 24" fill="#fff">${PPL_P}</svg>`,PPL2=`<svg viewBox="0 0 38 24" fill="#fff"><g transform="translate(-3 0)">${PPL_P}</g><g transform="translate(14 0)" fill="#ffcf33">${PPL_P}</g></svg><b>2</b>`;
-cloud.flush();cloud.pull();addEventListener('online',()=>{cloud.flush();cloud.pull()});
+cloud.flush();cloud.pull();addEventListener('online',()=>{cloud.flush();cloud.pull()});addEventListener('vdk-ingelogd',()=>{cloud.flush();cloud.pull()});
 const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw];
 
 let tab=store.get('tab','klein');
