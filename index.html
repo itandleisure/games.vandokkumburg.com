@@ -244,7 +244,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 38 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 39 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1285,7 +1285,7 @@ const Duel={
     return Object.values(t).map(r=>({...r,p:r.w*3+r.d,n2:r.w+r.l+r.d})).sort((a,b)=>b.p-a.p||b.w-a.w)}};
 Duel.flush();Duel.pull();addEventListener('online',()=>{Duel.flush();Duel.pull()});addEventListener('vdk-ingelogd',()=>{Duel.flush();Duel.pull()});
 const AUTO_ONLINE={v:false,take(){const v=this.v;this.v=false;return v}};
-const DUEL_GAMES={'drieopeenrij':'Drie op een rij','drieopeenrij-klein':'Zon en maan','vieropeenrij':'Vier op een rij','voetbal':'Voetbal'};
+const DUEL_GAMES={'drieopeenrij':'Drie op een rij','drieopeenrij-klein':'Zon en maan','vieropeenrij':'Vier op een rij','voetbal':'Voetbal','zeeslag':'Zeeslag'};
 /* Kies twee spelers voor een spel met z'n tweeën */
 function pickTwo(ov,title,syms,cb){const others=PLAYERS.map(p=>p[0]);let sel=[others.includes(player)?player:others[0],null];sel[1]=others.find(n=>n!==sel[0]);
   const paint=()=>{ov.innerHTML=`<h3>${title}</h3><p style="margin:0">Wie spelen er tegen elkaar?</p>${[0,1].map(s=>`<div style="display:flex;gap:clamp(4px,1.5vw,10px);align-items:center;justify-content:center"><span style="width:clamp(30px,8vw,46px);height:clamp(30px,8vw,46px);flex:none;display:flex;align-items:center;justify-content:center">${syms[s]}</span>${PLAYERS.map(([n,c])=>`<button data-s="${s}" data-n="${n}" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:#fff;font-weight:700;font-size:14px;opacity:${sel[1-s]===n?.35:1}"><span style="width:clamp(42px,11vw,58px);height:clamp(42px,11vw,58px);border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5vw,26px);font-weight:800;border:4px solid ${sel[s]===n?'#fff':'transparent'};box-shadow:${sel[s]===n?'0 0 0 3px '+c:'none'}">${n[0]}</span>${n}</button>`).join('')}</div>`).join('<div style="font-weight:800;opacity:.7">tegen</div>')}<button class="big">Start</button>`;ov.hidden=false;
@@ -2374,10 +2374,135 @@ start(stage){
   return()=>{clearInterval(tick);ro.disconnect()};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape];
+/* ================= Zeeslag (7+): tegen de computer of online ================= */
+const zeeslag={id:'zeeslag',group:'groot',name:'Zeeslag',sub:'Zoek en raak de vloot van de ander',tag:'7+',duo:1,
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b1a30"/>${Array.from({length:42},(_,i)=>`<rect x="${20+(i%7)*17}" y="${8+(i/7|0)*14.5}" width="16" height="13.5" rx="2" fill="#0f3358"/>`).join('')}<rect x="37" y="23" width="50" height="13" rx="6" fill="#8a8f99"/><rect x="105" y="52" width="16" height="42" rx="6" fill="#8a8f99"/><circle cx="62" cy="29.5" r="5" fill="#ff7a1a"/><circle cx="113" cy="73" r="5" fill="#ff7a1a"/><circle cx="45" cy="73" r="2.5" fill="#fff"/><circle cx="130" cy="15" r="2.5" fill="#fff"/></svg>`,
+start(stage){
+  const N=8,SH=[4,3,3,2,2];let me,foe,eview,phase,turn,shots,mode,lvl,net=null,lobby=null,rnd=0,meReady=false,peerReady=false,stopped=false,cpuQ=[];
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:8px;background:#0b0e14;color:#e9eef8';stage.appendChild(wrap);
+  function fleet(){for(let tries=0;tries<500;tries++){const g=Array(N*N).fill(-1),ships=[];let ok=true;
+    for(let s=0;s<SH.length&&ok;s++){let placed=false;for(let k=0;k<200&&!placed;k++){const h=Math.random()<.5,L=SH[s],x=Math.random()*(h?N-L+1:N)|0,y=Math.random()*(h?N:N-L+1)|0,cells=[];
+        for(let j=0;j<L;j++)cells.push((y+(h?0:j))*N+x+(h?j:0));
+        if(cells.every(c=>{const cx=c%N,cy=c/N|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=cx+dx,b=cy+dy;if(a>=0&&b>=0&&a<N&&b<N&&g[b*N+a]>=0)return false}return true})){cells.forEach(c=>g[c]=s);ships.push({cells,hits:0});placed=true}}
+      if(!placed)ok=false}
+    if(ok)return{g,ships,inc:Array(N*N).fill(null)}}}
+  const left=f=>f.ships.filter(s=>s.hits<s.cells.length).length;
+  function hitOn(f,i){if(f.inc[i])return null;const s=f.g[i];if(s<0){f.inc[i]='mis';return{r:'mis'}}f.inc[i]='hit';const sh=f.ships[s];sh.hits++;
+    if(sh.hits===sh.cells.length){sh.cells.forEach(c=>f.inc[c]='sunk');return{r:'sunk',cells:sh.cells,over:left(f)===0}}return{r:'hit'}}
+  function mark(r,i){if(r.r==='sunk'){r.cells.forEach(c=>eview[c]='sunk');const s=new Set(r.cells);for(const c of r.cells){const cx=c%N,cy=c/N|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=cx+dx,b=cy+dy;if(a>=0&&b>=0&&a<N&&b<N&&!eview[b*N+a])eview[b*N+a]='leeg'}}}else eview[i]=r.r}
+  const COLR={mis:'#0f3358',hit:'#ff7a1a',sunk:'#8b1e2e',leeg:'#0a2440'};
+  function boardHTML(cells,u,click){return`<div style="display:grid;grid-template-columns:repeat(${N},${u}px);grid-auto-rows:${u}px;gap:2px;background:#06101f;padding:3px;border-radius:8px;border:2px solid #00beff55">${cells.map((c,i)=>`<div ${click?`data-t="${i}"`:''} style="border-radius:3px;background:${c.bg};display:flex;align-items:center;justify-content:center;font-size:${u*.5}px;${click&&c.can?'cursor:pointer':''}">${c.t||''}</div>`).join('')}</div>`}
+  function myCells(){return me.g.map((s,i)=>{const inc=me.inc[i];return{bg:inc==='sunk'?'#8b1e2e':s>=0?(inc==='hit'?'#ff7a1a':'#8a8f99'):'#0f3358',t:inc==='mis'?'•':inc==='hit'||inc==='sunk'?'✕':''}})}
+  function foeCells(){return eview.map(v=>({bg:v?COLR[v]:'#164a7a',t:v==='mis'||v==='leeg'?'<span style="opacity:.6">•</span>':v==='hit'?'🔥':v==='sunk'?'✕':'',can:!v}))}
+  function render(msg){const W=stage.clientWidth-16,H=stage.clientHeight-16,port=H>W;wrap.style.flexDirection=port?'column':'row';
+    if(phase==='place'){const u=Math.floor(Math.min((W-20)/N,(H-170)/N,54));
+      wrap.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:10px"><h3 style="margin:0">Jouw vloot</h3>${boardHTML(myCells(),u)}<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button class="choice" data-a="shuf" style="min-width:0">🔀 Schud opnieuw</button><button class="big" data-a="ok">Klaar!</button></div>${net?`<p style="margin:0">${!net.peer?'Wachten op een tegenstander…':meReady&&!peerReady?'Wachten tot '+esc(net.peerName||'de ander')+' klaar is…':esc(net.peerName||'De ander')+' doet mee!'}</p>`:''}</div>`;
+      wrap.querySelector('[data-a=shuf]').onclick=()=>{if(meReady)return;me=fleet();beep(500,.05,'triangle');render()};
+      wrap.querySelector('[data-a=ok]').onclick=()=>{if(meReady)return;meReady=true;beep(700,.08,'triangle');if(net){net.send({t:'ready'});tryStart()}else go();render()};return}
+    const big=port?Math.floor(Math.min((W-10)/N,(H*.58-40)/N)):Math.floor(Math.min((W*.55-20)/N,(H-70)/N)),small=port?Math.floor(Math.min((W-10)/N,(H*.36-40)/N)):Math.floor(Math.min((W*.4-20)/N,(H-70)/N,big*.75));
+    const nm=net?(net.peerName||'de ander'):'de computer',myTurn=turn===0;
+    wrap.innerHTML=`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-weight:700;font-size:clamp(15px,2.6vw,20px);color:${myTurn?'#3cff8f':'#9aa4b8'}">${phase==='end'?'':myTurn?'Jij bent aan de beurt: tik om te schieten':'Wacht… '+esc(nm)+' schiet'}</div>${boardHTML(foeCells(),big,true)}<div style="font-size:14px;opacity:.75">Vloot van ${esc(nm)}: nog ${foe?left(foe):SH.length-countSunk()} schepen</div></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="font-size:15px;opacity:.8">Jouw vloot · nog ${left(me)} schepen</div>${boardHTML(myCells(),small)}${msg?`<div style="font-weight:800;color:#ffcf33">${msg}</div>`:''}</div>`;
+    wrap.querySelectorAll('[data-t]').forEach(e=>e.onclick=()=>shoot(+e.dataset.t))}
+  function countSunk(){let n=0;const seen=new Set();eview.forEach((v,i)=>{if(v!=='sunk'||seen.has(i))return;n++;const st=[i];while(st.length){const c=st.pop();if(seen.has(c))continue;seen.add(c);for(const d of[1,-1,N,-N]){const j=c+d;if(j<0||j>=N*N||(Math.abs(d)===1&&(j/N|0)!==(c/N|0)))continue;if(eview[j]==='sunk'&&!seen.has(j))st.push(j)}}});return n}
+  function sfx(r){if(r.r==='mis')beep(200,.15,'sine',.08);else if(r.r==='hit'){beep(120,.25,'sawtooth',.12)}else{tune([392,523,659,784])}}
+  function shoot(i){if(phase!=='play'||turn!==0||eview[i])return;shots++;setInfo('zs-s','Schoten '+shots);
+    if(net){turn=-1;net.send({t:'shot',i});render();return}
+    const r=hitOn(foe,i);mark(r,i);sfx(r);if(r.over)return finish(true);if(r.r==='mis'){turn=1;render('Mis!');setTimeout(cpuShot,800)}else render(r.r==='sunk'?'Gezonken!':'Raak! Nog een keer.')}
+  function cpuPick(){const open=[...Array(N*N).keys()].filter(i=>!me.inc[i]);
+    if(lvl>0){const hits=open.length?[...Array(N*N).keys()].filter(i=>me.inc[i]==='hit'):[];
+      if(hits.length){const cand=[];for(const h of hits)for(const d of[1,-1,N,-N]){const j=h+d;if(j<0||j>=N*N||(Math.abs(d)===1&&(j/N|0)!==(h/N|0))||me.inc[j])continue;
+          if(hits.length>1){const row=hits.every(x=>(x/N|0)===(hits[0]/N|0)),col=hits.every(x=>x%N===hits[0]%N);if(row&&Math.abs(d)!==1)continue;if(col&&Math.abs(d)===1)continue}cand.push(j)}
+        if(cand.length)return cand[Math.random()*cand.length|0]}
+      const nb=i=>{const cx=i%N,cy=i/N|0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const a=cx+dx,b=cy+dy;if(a>=0&&b>=0&&a<N&&b<N&&me.inc[b*N+a]==='sunk')return true}return false};
+      const par=open.filter(i=>((i%N)+(i/N|0))%2===0&&!nb(i));if(par.length)return par[Math.random()*par.length|0]}
+    return open[Math.random()*open.length|0]}
+  function cpuShot(){if(stopped||phase!=='play')return;const i=cpuPick(),r=hitOn(me,i);sfx(r);if(r.over)return finish(false);
+    if(r.r==='mis'){turn=0;render('De computer mist!')}else{render(r.r==='sunk'?'Jouw schip is gezonken!':'De computer raakt je schip!');setTimeout(cpuShot,900)}}
+  function finish(won){phase='end';render();clearTimeout(null);
+    const nm=net?(net.peerName||'De ander'):'De computer';if(won)tune([523,659,784,1047,1319]);else tune([392,330,262,196]);
+    if(net&&net.me===0)Duel.rec('zeeslag',player,net.peerName,won?player:net.peerName,true);
+    setTimeout(()=>{if(stopped)return;ov.innerHTML=`<h3>${won?(net?player+' wint!':'Gewonnen!'):esc(nm)+' wint!'}</h3><p>${won?`Je had ${shots} schoten nodig.`:'Al jouw schepen zijn gezonken.'}</p>${!net&&won?sb('zeeslag:'+['makkelijk','slim'][lvl],shots,true,' schoten'):''}${net&&net.peerName?Duel.line(player,net.peerName,'zeeslag'):''}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander spel kiezen</button>`;ov.hidden=false;
+      const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.hidden=true;if(net)net.send({t:'new',n:rnd+1});newRound()};b[1].onclick=()=>{leave();menu()}},1200)}
+  function newRound(){rnd++;me=fleet();foe=net?null:fleet();eview=Array(N*N).fill(null);phase='place';shots=0;meReady=false;peerReady=false;info([['zs-s','Schoten 0']]);render()}
+  function go(){phase='play';turn=0;render()}
+  function tryStart(){if(meReady&&peerReady){phase='play';turn=net.me===0?0:1;tune([523,784]);render()}}
+  function menu(){ov.innerHTML=`<h3>Zeeslag</h3><p>Verstop je vloot en zoek de schepen van de ander. Raak? Dan mag je nog een keer!</p><div class="choices"><button class="choice" data-m="0">Tegen de computer</button><button class="choice" data-m="1">Computer (slim)</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button></div>`;ov.hidden=false;
+    ov.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{if(e.dataset.m==='o')return online();lvl=+e.dataset.m;net=null;ov.hidden=true;newRound()})}
+  async function sbClient(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Verbinden…</p>`;ov.hidden=false;
+    try{const sbc=await sbClient();lobby=sbc.channel('lobby-zee',{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
+      const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
+        ov.innerHTML=`<h3>Zeeslag online</h3><p>${open.length?'Tik op iemand om mee te spelen:':'Er wacht nog niemand. Start zelf een spel, dan ziet de ander jou hier staan.'}</p><div class="choices">${open.map(p=>`<button class="choice" data-r="${p.room}" style="min-width:0">${esc(p.name)} wacht op jou</button>`).join('')}</div><button class="big" data-o="new">Zelf een spel starten</button><button class="choice" data-o="back" style="min-width:0">Terug</button>`;
+        ov.querySelector('[data-o=new]').onclick=async()=>{const room=Math.random().toString(36).slice(2,8);lobby.mine=room;await lobby.track({name:player,room});join(room,0)};
+        ov.querySelector('[data-o=back]').onclick=()=>{leave();menu()};
+        ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;try{lobby.unsubscribe()}catch(e){}lobby=null;join(r,1)})};
+      lobby.on('presence',{event:'sync'},draw);lobby.subscribe(st=>{if(st==='SUBSCRIBED')draw();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  async function join(code,mine){ov.innerHTML=`<h3>Verbinden…</h3>`;
+    try{const sbc=await sbClient();const ch=sbc.channel('zee-'+code,{config:{broadcast:{self:false},presence:{key:mine+'-'+Math.random().toString(36).slice(2,7)}}});
+      net={code,me:mine,peer:false,ch,send:m=>ch.send({type:'broadcast',event:'m',payload:m})};
+      ch.on('broadcast',{event:'m'},({payload:m})=>{if(!net)return;
+        if(m.t==='hi'){net.peerName=m.name;render()}
+        if(m.t==='ready'){peerReady=true;tryStart();if(phase==='place')render()}
+        if(m.t==='shot'&&phase==='play'){const r=hitOn(me,m.i);if(!r)return;sfx(r);net.send({t:'res',i:m.i,...r});if(r.over)return finish(false);if(r.r==='mis'){turn=0;render((net.peerName||'De ander')+' mist!')}else render(r.r==='sunk'?'Jouw schip is gezonken!':'Je schip is geraakt!')}
+        if(m.t==='res'&&phase==='play'){mark(m,m.i);sfx(m);if(m.over)return finish(true);turn=m.r==='mis'?1:0;render(m.r==='mis'?'Mis!':m.r==='sunk'?'Gezonken!':'Raak! Nog een keer.')}
+        if(m.t==='new'&&m.n>rnd){ov.hidden=true;newRound()}});
+      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(mine+'-'));const was=net.peer;net.peer=others.length>0;if(phase==='place')render();if(net.peer&&!was){net.send({t:'hi',name:player});if(meReady)net.send({t:'ready'});tune([523,784]);if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}}});
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});rnd=0;ov.hidden=true;newRound()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  function fail(){leave();ov.innerHTML=`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`;ov.hidden=false;ov.querySelector('.big').onclick=menu}
+  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}}
+  const ov=overlay(stage,'');const ro=new ResizeObserver(()=>{if(me&&phase)render()});ro.observe(stage);info([]);if(AUTO_ONLINE.take())online();else menu();
+  return()=>{stopped=true;ro.disconnect();leave()};
+}};
+
+/* ================= Vijf letters (8+): woord raden, Nederlands of Spaans ================= */
+const WOORD_NL='aarde adder angst appel avond beker beren beton bever bezem blauw bloem bocht boten boter boven brief broek brood bruid bruin buren cacao clown daken degen deken dozen draak druif egels eland emmer fabel feest fiets fluit forel friet fruit gebak geest gekko geluk glans graan groen groot hagel hamer haven hoofd hoorn horen hotel jacht jeans kaars kaart kabel kamel kamer kanon kerst kever klaar klein kleur kluis knoop koala koers kogel kraai krant kroon kruis kwast laars leeuw lente lepel lucht magie mango markt meeuw merel molen motor muren nacht negen noten oogst opera orgel otter paard paars panda parel pasta pauze peren piano pinda pizza plant plein plons pluim poema prins radio raket regel regen robot ronde rozen rugby schat schep schip sjaal slaap slang snoep spons spook sport staal stoel stoep storm stuur sushi taart tafel tante tapir tegel tempo thuis toren tosti trein uilen vader varen vlieg vloer vogel wafel water woord worst zadel zebra zeven zomer zwaan zwart'.split(' ');
+const WOORD_ES='avión:vliegtuig enano:dwerg piano:piano perro:hond torre:toren burro:ezel araña:spin silla:stoel llave:sleutel pollo:kuiken coche:auto leche:melk noche:nacht techo:dak ducha:douche abeja:bij oveja:schaap zorro:vos cielo:lucht queso:kaas koala:koala papel:papier ratón:muis balón:bal botón:knoop limón:citroen jamón:ham árbol:boom cesta:mand lápiz:potlood mosca:vlieg plato:bord pluma:veer playa:strand blusa:blouse tabla:plank clavo:spijker globo:ballon regla:liniaal brazo:arm libro:boek cebra:zebra fresa:aardbei grifo:kraan tigre:tijger barco:boot campo:veld carta:brief fruta:fruit gafas:bril huevo:ei juego:spel mundo:wereld nieve:sneeuw nubes:wolken nueve:negen pared:muur plaza:plein sueño:slaap tarde:middag verde:groen negro:zwart falda:rok gorro:muts hielo:ijs manos:handen menta:munt pasta:pasta pizza:pizza reloj:klok salsa:saus tarta:taart viaje:reis cinco:vijf nadar:zwemmen jugar:spelen comer:eten mirar:kijken abrir:openen gatos:katten casas:huizen'.split(' ').map(x=>x.split(':'));
+const vijf={id:'vijfletters',group:'groot',name:'Vijf letters',sub:'Raad het woord in vijf beurten. Nederlands of Spaans',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/>${[['P','g'],['A','o'],['A','x'],['R','g'],['D','x'],['P','g'],['L','x'],['A','o'],['N','x'],['T','x'],['P','g'],['A','g'],['A','g'],['R','g'],['D','g']].map(([l,k],i)=>{const x=22+(i%5)*24,y=10+(i/5|0)*28;return`${k==='o'?`<rect x="${x}" y="${y}" width="22" height="24" rx="3" fill="#24324f"/><circle cx="${x+11}" cy="${y+12}" r="10" fill="#ff7a1a"/>`:`<rect x="${x}" y="${y}" width="22" height="24" rx="3" fill="${k==='g'?'#2fb34a':'#24324f'}"/>`}<text x="${x+11}" y="${y+18}" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="15" fill="#fff">${l}</text>`}).join('')}</svg>`,
+start(stage){
+  const norm=w=>w.normalize('NFD').replace(/[̀-̂̄-ͯ]/g,'').normalize('NFC').toUpperCase();
+  let lang,list,word,show,rows,cur,round,total,ROUNDS=5,TRIES=5,busy,used;
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:#0b0e14;color:#fff';stage.appendChild(wrap);
+  function score(g,t){const r=Array(5).fill('x'),tl=[...t],gl=[...g];for(let i=0;i<5;i++)if(gl[i]===tl[i]){r[i]='g';tl[i]=null}for(let i=0;i<5;i++)if(r[i]!=='g'){const j=tl.indexOf(gl[i]);if(j>=0){r[i]='o';tl[j]=null}}return r}
+  function newWord(){let w;do{w=list[Math.random()*list.length|0]}while(used.has(w[0])&&used.size<list.length);used.add(w[0]);word=w;show=norm(w[0]);rows=[];cur=show[0];busy=false;render()}
+  function tile(l,k,u,first){const bg=k==='g'?'#2fb34a':'#24324f';return`<div style="width:${u}px;height:${u}px;border-radius:8px;background:${bg};position:relative;display:flex;align-items:center;justify-content:center;font:700 ${u*.55}px 'Chakra Petch',sans-serif;${k?'':'border:2px solid #3a4a6a;'}">${k==='o'?`<span style="position:absolute;inset:6%;border-radius:50%;background:#ff7a1a"></span>`:''}<span style="position:relative;${first?'opacity:.55':''}">${l||''}</span></div>`}
+  function kb(){const st={};for(const r of rows)r.g.split('').forEach((l,i)=>{const k=r.s[i];if(k==='g'||(k==='o'&&st[l]!=='g')||(!st[l]))st[l]=k});
+    const KR=lang==='ES'?['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM']:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],u=Math.min(46,(stage.clientWidth-30)/10.6);
+    return KR.map((r,ri)=>`<div style="display:flex;gap:4px;justify-content:center">${ri===2?`<button data-k="ENTER" style="height:${u*1.15}px;padding:0 10px;border-radius:8px;background:#2fb34a;color:#fff;font-weight:800;font-size:${u*.32}px">OK</button>`:''}${[...r].map(l=>`<button data-k="${l}" style="width:${u}px;height:${u*1.15}px;border-radius:8px;font-weight:800;font-size:${u*.42}px;color:#fff;background:${st[l]==='g'?'#2fb34a':st[l]==='o'?'#ff7a1a':st[l]==='x'?'#1a2030':'#3a4a6a'};${st[l]==='x'?'opacity:.45':''}">${l}</button>`).join('')}${ri===2?`<button data-k="DEL" style="height:${u*1.15}px;padding:0 10px;border-radius:8px;background:#4a5468;color:#fff;font-weight:800;font-size:${u*.4}px">⌫</button>`:''}</div>`).join('')}
+  function render(){const u=Math.floor(Math.min((stage.clientWidth-40)/5.6,(stage.clientHeight-200)/(TRIES+.6),64));
+    let html='';for(let r=0;r<TRIES;r++){const row=rows[r];html+=`<div style="display:flex;gap:6px">`;for(let i=0;i<5;i++){if(row)html+=tile(row.g[i],row.s[i],u);else if(r===rows.length)html+=tile(cur[i]||(i===0?show[0]:''),'',u,i===0&&cur.length<=1);else html+=tile('','',u)}html+=`</div>`}
+    wrap.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${html}</div><div id="vl-msg" style="min-height:1.3em;font-weight:700;color:#ffcf33;text-align:center"></div><div style="display:flex;flex-direction:column;gap:5px">${kb()}</div>`;
+    wrap.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k))}
+  const msg=t=>{const m=wrap.querySelector('#vl-msg');if(m)m.textContent=t};
+  function key(k){if(busy)return;if(k==='DEL'){if(cur.length>1)cur=cur.slice(0,-1);beep(400,.03,'square',.03);render();return}
+    if(k==='ENTER'){if(cur.length!==5){msg('Vul vijf letters in');beep(200,.1,'triangle',.06);return}submit();return}
+    if(cur.length<5){cur+=k;beep(600,.02,'square',.03);render()}}
+  function submit(){const s=score(cur,show);rows.push({g:cur,s:s.join('')});const ok=cur===show;busy=true;render();
+    s.forEach((k,i)=>setTimeout(()=>beep(k==='g'?880:k==='o'?660:300,.08,'triangle',.07),i*90));
+    setTimeout(()=>{if(ok){const pts=[50,40,30,20,10][rows.length-1];total+=pts;setInfo('vl-p','Punten '+total);tune([523,659,784,1047]);msg(`Goed! +${pts}`+(lang==='ES'?`  ·  ${word[0]} = ${word[1]}`:''));setTimeout(next,1800)}
+      else if(rows.length>=TRIES){beep(200,.3,'sawtooth',.06);msg(`Het woord was ${show}`+(lang==='ES'?` (${word[1]})`:''));setTimeout(next,2400)}
+      else{cur=show[0];busy=false;render()}},550)}
+  function next(){round++;setInfo('vl-r','Woord '+Math.min(round,ROUNDS)+' / '+ROUNDS);if(round>ROUNDS)return end();newWord()}
+  function end(){busy=true;tune([523,659,784,1047,1319]);ov.innerHTML=`<h3>${total} punten!</h3><p>${lang==='ES'?'Español':'Nederlands'} · ${ROUNDS} woorden</p>${sb('vijfletters:'+lang,total)}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere taal</button>`;ov.hidden=false;
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>begin(lang);b[1].onclick=menu}
+  function begin(l){lang=l;ov.hidden=true;used=new Set();round=0;total=0;list=l==='ES'?WOORD_ES.slice():WOORD_NL.map(w=>[w]);
+    if(l==='ES'){const extra=store.get('es5',[]);for(const e of extra)if(!list.some(x=>x[0]===e[0]))list.push(e)}
+    info([['vl-r','Woord 1 / '+ROUNDS],['vl-p','Punten 0']]);next()}
+  function menu(){ov.innerHTML=`<h3>Vijf letters</h3><p>Raad het woord van vijf letters. De eerste letter krijg je cadeau. <span style="background:#2fb34a;padding:0 6px;border-radius:4px">Groen</span> = goede plek, <span style="background:#ff7a1a;padding:0 6px;border-radius:50px">oranje rondje</span> = zit erin, maar op een andere plek. Je hebt vijf beurten.</p><div class="choices"><button class="choice" data-l="NL">🇳🇱 Nederlands</button><button class="choice" data-l="ES">🇪🇸 Español</button></div>`;ov.hidden=false;
+    ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>begin(b.dataset.l))}
+  const kd=e=>{if(ov&&!ov.hidden)return;if(e.key==='Enter')key('ENTER');else if(e.key==='Backspace')key('DEL');else{const l=e.key.toUpperCase();if(/^[A-ZÑ]$/.test(l))key(l)}};addEventListener('keydown',kd);
+  (async()=>{try{const r=await cloud.req('leren','es_words?letter_count=eq.5&select=word,nl');store.set('es5',r.map(x=>[x.word,x.nl]))}catch(e){}})();
+  const ov=overlay(stage,'');menu();const ro=new ResizeObserver(()=>{if(word)render()});ro.observe(stage);
+  return()=>{removeEventListener('keydown',kd);ro.disconnect()};
+}};
+
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
 
 let tab=store.get('tab','klein');
-const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4']];let owatch=[];
+const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee']];let owatch=[];
 function stopWatch(){for(const c of owatch)try{c.unsubscribe()}catch(e){}owatch=[]}
 async function watchLobbies(){stopWatch();try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sbc=window.__sbc||(window.__sbc=createClient(SB.url,SB.key));if(tab!=='online')return;
   const draw=()=>{const box=$('#owait');if(!box)return;const rows=[];owatch.forEach((ch,i)=>{const st=ch.presenceState();for(const k in st)for(const p of st[k])if(p.room)rows.push([ONLINE[i][0],p.name])});
