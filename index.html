@@ -84,6 +84,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .buddy-game{position:absolute;left:12px;bottom:10px;width:clamp(70px,9vw,100px);aspect-ratio:1;pointer-events:none;z-index:3}
 .buddy-game.pos-autootje{top:84px;bottom:auto}
 .buddy-game.pos-tekenen{left:auto;right:12px}
+.buddy-game.pos-grijpmachine{top:84px;bottom:auto}
 body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
 @media (prefers-reduced-motion:reduce){.hop,.buddy-home{animation:none}}
 /* ===== Grote spelers: strakke donkere game-stijl ===== */
@@ -130,6 +131,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   <div class="top">
     <button class="buddy-home" id="buddy" aria-label="Zeg hoi"></button><div class="hgroup"><h1 id="htitle">Kies een <span>spel!</span></h1><p id="hsub"></p></div>
     <div class="sp"></div>
+    <button class="round" id="rec" aria-label="Records"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg></button>
     <button class="round" id="fs" aria-label="Volledig scherm">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
@@ -170,6 +172,7 @@ function say(t){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(t);u
 function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${soundOn?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 drawSnd();
 $('#snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);drawSnd();beep(660)};
+$('#rec').onclick=()=>{beep(600,.05,'triangle');showRecords()};
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}catch(e){}};
 
 /* Canvas helper met scherpe pixels */
@@ -607,16 +610,18 @@ start(stage){
   const ro=new ResizeObserver(()=>{keep();fit();x.fillStyle='#fff';x.fillRect(0,0,c.W,c.H);if(snap)x.putImageData(snap,0,0)});ro.observe(cv);
   x.fillStyle='#fff';x.fillRect(0,0,c.W,c.H);
   let col='#ff4b3e',size=14,mode='pen',hue=0,lastP={};
-  const tools=[...NLC.map(k=>['c',k[1]]),['c','#2a2a2a'],['c','rainbow'],['s','star'],['s','heart'],['e','gum'],['z','size'],['x','wis']];
+  const tools=[...NLC.map(k=>['c',k[1]]),['c','#2a2a2a'],['c','rainbow'],['s','star'],['s','heart'],['e','gum'],['z','size'],['x','wis'],['v','save']];
   tb.innerHTML=tools.map(([t,v],i)=>{const st='width:56px;height:56px;flex:none;border-radius:50%;border:4px solid transparent;';
     if(t==='c')return`<button data-i="${i}" aria-label="Kleur" style="${st}background:${v==='rainbow'?'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)':v}"></button>`;
-    const ic={star:'<path d="M12 2l3 7 7 .6-5.4 4.6 1.7 7L12 17.3 5.7 21l1.7-7L2 9.6 9 9z" fill="#ffc400"/>',heart:'<path d="M12 21S3 15 3 9a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#ff6fb1"/>',gum:'<rect x="4" y="8" width="16" height="9" rx="2" fill="#ff9fb8" transform="rotate(-30 12 12)"/>',size:'<circle cx="7" cy="12" r="2" fill="#fff"/><circle cx="16" cy="12" r="5" fill="#fff"/>',wis:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" stroke="#fff" stroke-width="2" fill="none"/>'}[v];
+    const ic={star:'<path d="M12 2l3 7 7 .6-5.4 4.6 1.7 7L12 17.3 5.7 21l1.7-7L2 9.6 9 9z" fill="#ffc400"/>',heart:'<path d="M12 21S3 15 3 9a5 5 0 019-3 5 5 0 019 3c0 6-9 12-9 12z" fill="#ff6fb1"/>',gum:'<rect x="4" y="8" width="16" height="9" rx="2" fill="#ff9fb8" transform="rotate(-30 12 12)"/>',size:'<circle cx="7" cy="12" r="2" fill="#fff"/><circle cx="16" cy="12" r="5" fill="#fff"/>',wis:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13" stroke="#fff" stroke-width="2" fill="none"/>',save:saveIcon}[v];
     return`<button data-i="${i}" aria-label="${v}" style="${st}background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="32" height="32">${ic}</svg></button>`}).join('');
-  const btns=[...tb.children];const mark=i=>btns.forEach((b,j)=>{if(tools[j][0]!=='z'&&tools[j][0]!=='x')b.style.borderColor=j===i?'#ffd34d':'transparent'});mark(0);
+  const btns=[...tb.children];const mark=i=>btns.forEach((b,j)=>{if(!'zxv'.includes(tools[j][0]))b.style.borderColor=j===i?'#ffd34d':'transparent'});mark(0);
   btns.forEach((b,i)=>b.onclick=()=>{const[t,v]=tools[i];beep(600,.05,'triangle');
     if(t==='c'){mode='pen';col=v;mark(i)}else if(t==='s'){mode=v;mark(i)}else if(t==='e'){mode='gum';mark(i)}
     else if(t==='z'){size=size===14?30:size===30?6:14;b.querySelector('svg').style.transform=`scale(${size/16})`}
-    else{x.fillStyle='#fff';x.fillRect(0,0,c.W,c.H);say('Alles schoon!')}});
+    else if(t==='v'){Saves.put({id:curId,kind:'teken',img:c.toDataURL('image/jpeg',.85)}).then(id=>{curId=id;toast(stage,'Bewaard!');tune([660,880]);say('Bewaard!')})}
+    else{x.fillStyle='#fff';x.fillRect(0,0,c.W,c.H);curId=undefined;say('Alles schoon!')}});
+  let curId;if(LOAD&&LOAD.kind==='teken'){const r=LOAD;LOAD=null;curId=r.id;const im=new Image();im.onload=()=>x.drawImage(im,0,0,c.W,c.H);im.src=r.img}
   const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
   function stamp(px,py){const s=size*2.4,k=NLC[Math.random()*NLC.length|0][1];x.fillStyle=k;mode==='star'?starPath(x,px,py,s):heartPath(x,px,py,s);x.fill();beep(700+Math.random()*300,.06,'triangle',.08)}
   c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){};const[px,py]=pt(e);lastP[e.pointerId]=[px,py];
@@ -708,18 +713,18 @@ start(stage){
 /* ================= Mollen meppen (8+) ================= */
 const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#14301f"/></linearGradient></defs><rect width="160" height="100" fill="url(#ml)"/>${[[35,42],[80,42],[125,42],[35,82],[80,82],[125,82]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="6" fill="#0c1a10"/>${i===1?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#f5c400"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:i===5?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:''}`).join('')}<text x="80" y="20" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="14" fill="#ff7a1a">+5</text><rect x="110" y="8" width="36" height="12" rx="2" fill="#c0392b" transform="rotate(20 128 14)"/><rect x="125" y="14" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 14)"/></svg>`,
-start(stage){
-  const {c,x,fit}=makeCanvas(stage);let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
+start(stage,K=false){
+  const {c,x,fit}=makeCanvas(stage);const GOAL=30;let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
   const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
   function lay(){const cols=c.W>c.H*1.3?4:3,rws=3,w=c.W/cols,h=(c.H-20)/rws;holes=holes.length===cols*rws?holes:Array.from({length:cols*rws},()=>({up:0,t:0,k:null,hit:0}));
     holes.forEach((o,i)=>{o.x=w*(i%cols+.5);o.y=20+h*(Math.floor(i/cols)+.72);o.r=Math.min(w,h)*.32})}
-  lay();info([['m-s','0'],['m-t','45s'],['m-b','Record '+best]]);
-  function go(){score=0;tleft=45;run=true;spawnT=0;holes.forEach(o=>{o.up=0;o.k=null});ov.hidden=true;setInfo('m-s','0');tune([523,659,784])}
-  function end(){run=false;let rec='';if(score>best){best=score;store.set('mol',best);setInfo('m-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
+  lay();info(K?[['m-s','0 / '+GOAL]]:[['m-s','0'],['m-t','45s'],['m-b','Record '+best]]);
+  function go(){score=0;tleft=45;run=true;spawnT=0;holes.forEach(o=>{o.up=0;o.k=null});ov.hidden=true;setInfo('m-s',K?'0 / '+GOAL:'0');tune([523,659,784])}
+  function end(){run=false;if(K){tune([523,659,784,1047,1319]);say('Hoera! Alle mollen gevonden!');confettiOn(stage);ov.innerHTML=`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>${GOAL} mollen getikt!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go;return}let rec='';if(score>best){best=score;store.set('mol',best);setInfo('m-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
     ov.innerHTML=`<h3>Klaar!</h3><p><b>${score}</b> punten</p>${rec}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;hammer={x:px,y:py,t:.15};if(!run)return;
     for(const o of holes){if(o.k&&o.up>.5&&!o.hit&&Math.abs(px-o.x)<o.r*1.1&&py<o.y+o.r*.4&&py>o.y-o.r*2.2){o.hit=1;o.t=Math.min(o.t,.25);
-      const p=o.k==='egel'?-5:o.k==='goud'?5:1;score=Math.max(0,score+p);setInfo('m-s',score);fx.push({t:(p>0?'+':'')+p,x:o.x,y:o.y-o.r*2,l:1,c:p>0?'#ffcf33':'#ff5a4e'});
+      const p=o.k==='egel'?-5:o.k==='goud'?5:1;score=Math.max(0,score+(K?1:p));setInfo('m-s',K?score+' / '+GOAL:score);if(K){say(['Boe!','Hihi!','Pats!'][score%3]);if(score>=GOAL)setTimeout(end,500)}fx.push({t:(p>0?'+':'')+p,x:o.x,y:o.y-o.r*2,l:1,c:p>0?'#ffcf33':'#ff5a4e'});
       if(p<0){beep(140,.3,'sawtooth',.15);try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}else beep(p>1?1200:700,.08,'square',.12);break}}});
   function mole(o){const r=o.r,h=o.up*r*1.9;x.save();x.beginPath();x.rect(o.x-r*1.3,o.y-r*3,r*2.6,r*3);x.clip();x.translate(o.x,o.y+r*1.9-h);
     if(o.k==='egel'){x.fillStyle='#4a3a2a';for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;x.beginPath();x.moveTo(Math.cos(a)*r*.7,-r*1.1+Math.sin(a)*r*.7);x.lineTo(Math.cos(a)*r*1.25,-r*1.1+Math.sin(a)*r*1.25);x.lineTo(Math.cos(a+.25)*r*.7,-r*1.1+Math.sin(a+.25)*r*.7);x.fill()}
@@ -729,18 +734,22 @@ start(stage){
     else{x.beginPath();x.arc(-r*.3,-r*1.35,r*.1,0,7);x.arc(r*.3,-r*1.35,r*.1,0,7);x.fill()}
     x.fillStyle='#ff8fa3';x.beginPath();x.ellipse(0,-r*.9,r*.16,r*.12,0,0,7);x.fill();x.restore()}
   const stop=loopOn(dt=>{
-    if(run){tleft-=dt;setInfo('m-t',Math.ceil(tleft)+'s');if(tleft<=0)end();spawnT-=dt;const speed=1+(45-tleft)/30;
-      if(spawnT<=0){const free=holes.filter(o=>!o.k);if(free.length){const o=free[Math.random()*free.length|0];const r=Math.random();o.k=r<.2?'egel':r<.28?'goud':'mol';o.t=(1.3+Math.random()*.6)/speed;o.hit=0;o.up=0}spawnT=(.55+Math.random()*.4)/speed}}
+    if(run){if(!K){tleft-=dt;setInfo('m-t',Math.ceil(tleft)+'s');if(tleft<=0)end()}spawnT-=dt;const speed=K?.55:1+(45-tleft)/30;
+      if(spawnT<=0){const free=holes.filter(o=>!o.k);if(free.length){const o=free[Math.random()*free.length|0];const r=Math.random();o.k=K?(r<.15?'goud':'mol'):r<.2?'egel':r<.28?'goud':'mol';o.t=(1.3+Math.random()*.6)/speed;o.hit=0;o.up=0}spawnT=(.55+Math.random()*.4)/speed}}
     for(const o of holes){if(!o.k)continue;o.t-=dt;o.up=o.t>0?Math.min(1,o.up+dt*7):o.up-dt*6;if(o.up<=0&&o.t<=0){o.k=null;o.up=0}}
-    const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,'#2f5d3a');g.addColorStop(1,'#14301f');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
+    const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,K?'#7ddc5c':'#2f5d3a');g.addColorStop(1,K?'#4caf3a':'#14301f');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
     for(const o of holes){x.fillStyle='#3a2412';x.beginPath();x.ellipse(o.x,o.y,o.r*1.2,o.r*.42,0,0,7);x.fill()}
-    for(const o of holes)if(o.k)mole(o);
+    for(const o of holes)if(o.k&&!(K&&score>=GOAL))mole(o);
     for(const o of holes){x.fillStyle='#6e4a26';x.beginPath();x.ellipse(o.x,o.y+o.r*.12,o.r*1.25,o.r*.3,0,0,Math.PI);x.fill()}
     for(const f of fx){f.y-=60*dt;f.l-=dt;x.globalAlpha=Math.max(0,f.l);x.fillStyle=f.c;x.font='800 34px "Chakra Petch"';x.textAlign='center';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;fx=fx.filter(f=>f.l>0);
     if(hammer){hammer.t-=dt;x.save();x.translate(hammer.x,hammer.y);x.rotate(hammer.t>0?-.2:-.9);x.fillStyle='#a87b4f';x.fillRect(-4,-10,8,60);x.fillStyle='#c0392b';x.beginPath();x.roundRect(-30,-30,60,26,6);x.fill();x.restore();if(hammer.t<-.3)hammer=null}});
-  const ov=overlay(stage,`<h3>Mollen meppen</h3><p>Tik de mollen voor 1 punt, gouden mollen voor 5. Niet op de egel, dat kost 5 punten!</p><button class="big">Start</button>`);ov.querySelector('button').onclick=go;
+  const ov=overlay(stage,`<h3>Mollen meppen</h3>${K?'<p>Tik de mollen als ze uit hun holletje komen!</p>':'<p>Tik de mollen voor 1 punt, gouden mollen voor 5. Niet op de egel, dat kost 5 punten!</p>'}<button class="big">Start</button>`);ov.querySelector('button').onclick=go;
   return()=>{stop();ro.disconnect()};
 }};
+const molesKid={id:'mollen-klein',group:'klein',name:'Mollen tikken',sub:'Tik de mollen als ze opduiken',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#6bd34a"/>${[[35,40],[80,40],[125,40],[35,78],[80,78],[125,78]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="7" fill="#5a3a1c"/>${i===1||i===5?`<g><path d="M${a-12} ${b}v-14a12 12 0 0124 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/><ellipse cx="${a}" cy="${b-10}" rx="4" ry="3" fill="#ff8fa3"/></g>`:''}`).join('')}</svg>`,
+start(stage){return moles.start(stage,true)}};
+
 
 /* ================= Sven Sprint: eigen endless runner (8+) ================= */
 const runner={id:'vossensprint',group:'groot',name:'Sven Sprint',sub:'Rennen, springen, bukken en munten scoren',tag:'8+',
@@ -891,14 +900,19 @@ start(stage){
   const PAL=[...NLC.map(k=>k[1]),'#8b5a2b','#2a2a2a','#ffffff','#35c6e8','#6bd34a'];let col=PAL[0],pi=0;
   wrap.innerHTML=`<div id="kp-pal" style="flex:none;display:grid;grid-template-columns:repeat(2,58px);grid-auto-rows:58px;gap:8px;align-content:center">${PAL.map((c,i)=>`<button data-c="${c}" aria-label="kleur" style="border-radius:50%;background:${c};border:4px solid ${i?'rgba(0,0,0,.15)':'#222'};box-shadow:0 4px 0 rgba(0,0,0,.2)"></button>`).join('')}</div>
     <div id="kp-pic" style="flex:1;display:flex;align-items:center;justify-content:center;min-width:0"></div>
-    <div style="flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px"><button class="round" id="kp-next" style="background:#2f7cf6;width:70px;height:70px;border-radius:22px" aria-label="Volgende plaat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="round" id="kp-wis" style="background:#ff5a4e;width:70px;height:70px;border-radius:22px" aria-label="Opnieuw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 108-8H7M7 1v3h3"/></svg></button></div>`;
+    <div style="flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px"><button class="round" id="kp-next" style="background:#2f7cf6;width:70px;height:70px;border-radius:22px" aria-label="Volgende plaat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="round" id="kp-save" style="background:#fff;width:70px;height:70px;border-radius:22px;box-shadow:0 4px 0 rgba(0,0,0,.15)" aria-label="Opslaan"><svg viewBox="0 0 24 24" width="40" height="40">${saveIcon}</svg></button><button class="round" id="kp-wis" style="background:#ff5a4e;width:70px;height:70px;border-radius:22px" aria-label="Opnieuw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 108-8H7M7 1v3h3"/></svg></button></div>`;
   const picEl=wrap.querySelector('#kp-pic');
   function show(){picEl.innerHTML=picSVG(PICS[pi],false);const svg=picEl.firstChild;svg.style.cssText='width:100%;height:100%;max-height:100%';
     svg.querySelectorAll('[data-i]').forEach(el=>el.addEventListener('pointerdown',()=>{el.setAttribute('fill',col);el.dataset.done=1;beep(500+Math.random()*400,.08,'triangle',.1);
       if([...svg.querySelectorAll('[data-i]')].every(e=>e.dataset.done)){tune([523,659,784,1047]);say('Wat mooi!')}}))}
   wrap.querySelectorAll('#kp-pal button').forEach(b=>b.onclick=()=>{col=b.dataset.c;wrap.querySelectorAll('#kp-pal button').forEach(x=>x.style.borderColor='rgba(0,0,0,.15)');b.style.borderColor='#222';beep(700,.05,'triangle')});
-  wrap.querySelector('#kp-next').onclick=()=>{pi=(pi+1)%PICS.length;show();beep(600,.06,'triangle')};
-  wrap.querySelector('#kp-wis').onclick=()=>{show();beep(400,.06,'triangle')};
+  wrap.querySelector('#kp-next').onclick=()=>{curId=undefined;pi=(pi+1)%PICS.length;show();beep(600,.06,'triangle')};
+  wrap.querySelector('#kp-wis').onclick=()=>{curId=undefined;show();beep(400,.06,'triangle')};
+  let curId;
+  wrap.querySelector('#kp-save').onclick=()=>{const svg=picEl.firstChild,fills=[...svg.querySelectorAll('[data-i]')].map(e=>e.dataset.done?e.getAttribute('fill'):null);
+    const img='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ').replace(/style="[^"]*"/,''));
+    Saves.put({id:curId,kind:'kleur',img,pic:pi,fills}).then(id=>{curId=id;toast(stage,'Bewaard!');tune([660,880]);say('Bewaard!')})};
+  if(LOAD&&LOAD.kind==='kleur'){const r=LOAD;LOAD=null;curId=r.id;pi=r.pic;show();const els=picEl.querySelectorAll('[data-i]');r.fills.forEach((f,i)=>{if(f&&els[i]){els[i].setAttribute('fill',f);els[i].dataset.done=1}})}else
   show();return()=>{stage.style.background=''};
 }};
 
@@ -985,8 +999,137 @@ start(stage){
   return()=>ro.disconnect();
 }};
 
+/* ================= Grijpmachine ================= */
+function clawStart(stage,K){
+  const {c,x,fit}=makeCanvas(stage);let W,H,M;
+  const resize=()=>{fit();W=c.W;H=c.H;const mw=Math.min(W*.62,H*1.05);M={x:(W-mw)/2-40,y:10,w:mw,h:H-20};M.floor=M.y+M.h-40;M.top=M.y+60;M.chute={x:M.x+14,w:mw*.2}};resize();
+  const ro=new ResizeObserver(resize);ro.observe(stage);
+  const TYPES=[['beer','#c98b4f'],['konijn','#f4f0ea'],['kat','#ff9f43'],['eend','#ffd400'],['ster','#ff6fb1'],['dino','#2fb34a'],['olifant','#9aa7b8'],['pinguin','#2a2a2a']];
+  let toys=[],cl={x:.6,y:0,st:'idle',open:1,held:null,t:0},won=[],tries=K?0:10,score=0,moveDir=0;
+  const sz=()=>M.w*.13;
+  function fill(){toys=[];const n=K?9:11;for(let i=0;i<n;i++)addToy(i,n)}
+  function addToy(i,n){const s=sz(),fx=.3+(i%6)/6*.66+Math.random()*.04;toys.push({fx,row:(i/6|0),k:TYPES[Math.random()*TYPES.length|0],rot:Math.random()*.6-.3,s:s*(.9+Math.random()*.2)})}
+  fill();
+  function toyPos(t){return{x:M.x+t.fx*M.w,y:M.floor-t.s*.45-t.row*t.s*.6}}
+  function drawToy(t,px,py){const s=t.s,[k,col]=t.k;x.save();x.translate(px,py);x.rotate(t.rot);
+    x.fillStyle=col;x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;
+    const ears={beer:()=>{x.beginPath();x.arc(-s*.3,-s*.35,s*.14,0,7);x.arc(s*.3,-s*.35,s*.14,0,7);x.fill()},konijn:()=>{x.beginPath();x.ellipse(-s*.15,-s*.55,s*.09,s*.25,-.15,0,7);x.ellipse(s*.15,-s*.55,s*.09,s*.25,.15,0,7);x.fill()},
+      kat:()=>{x.beginPath();x.moveTo(-s*.38,-s*.15);x.lineTo(-s*.3,-s*.5);x.lineTo(-s*.1,-s*.3);x.moveTo(s*.38,-s*.15);x.lineTo(s*.3,-s*.5);x.lineTo(s*.1,-s*.3);x.fill()},
+      olifant:()=>{x.beginPath();x.ellipse(-s*.42,-s*.05,s*.18,s*.24,0,0,7);x.ellipse(s*.42,-s*.05,s*.18,s*.24,0,0,7);x.fill()},
+      dino:()=>{x.fillStyle='#ffc400';for(let i=-1;i<=1;i++){x.beginPath();x.moveTo(i*s*.16-s*.07,-s*.36);x.lineTo(i*s*.16,-s*.52);x.lineTo(i*s*.16+s*.07,-s*.36);x.fill()}x.fillStyle=col}}[k];
+    if(k==='ster'){starPath(x,0,0,s*.5);x.fill();x.stroke()}else{ears&&ears();x.beginPath();x.arc(0,0,s*.4,0,7);x.fill();x.stroke();
+      if(k==='pinguin'){x.fillStyle='#fff';x.beginPath();x.ellipse(0,s*.06,s*.27,s*.3,0,0,7);x.fill()}
+      if(k==='konijn'||k==='beer'){x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(0,s*.12,s*.16,s*.11,0,0,7);x.fill()}}
+    x.fillStyle='#222';x.beginPath();x.arc(-s*.14,-s*.04,s*.05,0,7);x.arc(s*.14,-s*.04,s*.05,0,7);x.fill();
+    if(k==='eend'||k==='pinguin'){x.fillStyle='#ff8c1a';x.beginPath();x.moveTo(-s*.08,s*.06);x.lineTo(s*.08,s*.06);x.lineTo(0,s*.16);x.fill()}
+    else if(k==='olifant'){x.strokeStyle=col;x.lineWidth=s*.1;x.lineCap='round';x.beginPath();x.moveTo(0,s*.08);x.quadraticCurveTo(s*.05,s*.35,s*.15,s*.3);x.stroke()}
+    else{x.fillStyle='#ff8fa3';x.beginPath();x.arc(0,s*.08,s*.05,0,7);x.fill()}
+    x.fillStyle='rgba(255,120,150,.45)';x.beginPath();x.arc(-s*.24,s*.1,s*.06,0,7);x.arc(s*.24,s*.1,s*.06,0,7);x.fill();
+    x.restore()}
+  const NAME={beer:'een beer',konijn:'een konijn',kat:'een kat',eend:'een eend',ster:'een ster',dino:'een dino',olifant:'een olifant',pinguin:'een pinguïn'};
+  function update(dt){
+    const cxp=()=>M.x+cl.x*M.w;
+    if(cl.st==='idle'){cl.x=Math.max(.08,Math.min(.95,cl.x+moveDir*dt*(K?.35:.45)))}
+    else if(cl.st==='down'){cl.y+=dt*(M.floor-M.top)*.7;const hit=toys.find(t=>{const p=toyPos(t);return Math.abs(p.x-cxp())<t.s*.5&&M.top+cl.y+30>p.y-t.s*.3});
+      if(hit||M.top+cl.y>=M.floor-30){cl.st='close';cl.t=.5;cl.target=hit||null}}
+    else if(cl.st==='close'){cl.t-=dt;cl.open=Math.max(0,cl.t/.5);if(cl.t<=0){const t=cl.target;
+        if(t){const p=toyPos(t),off=Math.abs(p.x-cxp())/(t.s*.5),chance=K?.92:Math.max(.15,.85-off*.7);if(Math.random()<chance){cl.held=t;toys.splice(toys.indexOf(t),1);beep(700,.1,'triangle')}else{cl.slip=1;beep(250,.15,'triangle',.1)}}
+        cl.st='up'}}
+    else if(cl.st==='up'){cl.y-=dt*(M.floor-M.top)*.6;if(cl.held&&!K&&!cl.wob&&cl.y<(M.floor-M.top)*.4){cl.wob=1;if(Math.random()<.2){toys.push(cl.held);cl.held.row=0;cl.held=null;beep(200,.3,'sawtooth',.1);say('Oei, losgeschoten!')}}
+      if(cl.y<=0){cl.y=0;cl.st=cl.held?'home':'reset'}}
+    else if(cl.st==='home'){const tx=(M.chute.x+M.chute.w/2-M.x)/M.w;cl.x+=(tx-cl.x)*Math.min(1,dt*3);if(Math.abs(cl.x-tx)<.01){cl.st='drop';cl.t=.4}}
+    else if(cl.st==='drop'){cl.t-=dt;cl.open=1-cl.t/.4;if(cl.t<=0){const t=cl.held;cl.held=null;won.push(t);score++;cl.open=1;tune([523,659,784,1047]);say('Je hebt '+NAME[t.k[0]]+'!');
+        const nb=document.querySelector('.buddy-game');if(toys.length<4)for(let i=0;i<4;i++)addToy(Math.random()*6|0,6);cl.st='reset';fx={t:'Je hebt '+NAME[t.k[0]]+'!',l:2,toy:t}}}
+    else if(cl.st==='reset'){cl.open=Math.min(1,cl.open+dt*2);cl.wob=0;cl.slip=0;if(cl.open>=1){cl.st='idle';if(!K&&tries<=0)end()}}
+    if(fx)fx.l-=dt;
+  }
+  let fx=null;
+  function draw(){
+    x.fillStyle=K?'#ffe0ec':'#0b0e14';x.fillRect(0,0,W,H);
+    // kast
+    x.fillStyle=K?'#ff5fa2':'#1c2230';x.beginPath();x.roundRect(M.x-14,M.y-6,M.w+28,M.h+12,22);x.fill();
+    x.fillStyle=K?'#ffd400':'#ff7a1a';x.fillRect(M.x-14,M.y+30,M.w+28,10);
+    x.fillStyle=K?'#e9f7ff':'#121826';x.fillRect(M.x,M.y+46,M.w,M.h-46-30);
+    for(let i=0;i<8;i++){x.fillStyle=K?(i%2?'#ffd400':'#ff4b3e'):(i%2?'#00beff':'#ff7a1a');x.beginPath();x.arc(M.x+M.w*(i+.5)/8,M.y+14,6,0,7);x.fill()}
+    x.fillStyle=K?'#ffffff':'#e9eef8';x.font=`800 ${Math.min(26,M.w*.06)}px ${K?'"Baloo 2"':'"Chakra Petch"'}`;x.textAlign='center';x.textBaseline='middle';x.fillText('GRIJPMACHINE',M.x+M.w/2,M.y+M.h-14);
+    // koker
+    x.fillStyle=K?'#ff9fc8':'#2a3344';x.fillRect(M.chute.x,M.floor-50,M.chute.w,M.h-(M.floor-50-M.y)-30);x.fillStyle='rgba(0,0,0,.35)';x.fillRect(M.chute.x+6,M.floor-44,M.chute.w-12,40);
+    // knuffels
+    for(const t of [...toys].sort((a,b)=>b.row-a.row)){const p=toyPos(t);drawToy(t,p.x,p.y)}
+    // rail + grijper
+    const cx=M.x+cl.x*M.w,cy=M.top+cl.y;x.fillStyle='#8a94a6';x.fillRect(M.x,M.top-14,M.w,8);
+    x.strokeStyle='#cfd6e2';x.lineWidth=3;x.beginPath();x.moveTo(cx,M.top-8);x.lineTo(cx,cy);x.stroke();
+    x.fillStyle='#8a94a6';x.beginPath();x.roundRect(cx-22,M.top-20,44,18,6);x.fill();
+    if(cl.held)drawToy(cl.held,cx,cy+cl.held.s*.5);
+    const sp=10+cl.open*22;x.strokeStyle=K?'#ff4b3e':'#ff7a1a';x.lineWidth=6;x.lineCap='round';
+    x.fillStyle='#cfd6e2';x.beginPath();x.arc(cx,cy,10,0,7);x.fill();
+    for(const sd of[-1,1]){x.beginPath();x.moveTo(cx+sd*6,cy+4);x.lineTo(cx+sd*sp,cy+22);x.lineTo(cx+sd*(sp-14),cy+40);x.stroke()}
+    // glas glans
+    x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(M.x+M.w*.7,M.y+46);x.lineTo(M.x+M.w*.8,M.y+46);x.lineTo(M.x+M.w*.6,M.floor);x.lineTo(M.x+M.w*.5,M.floor);x.fill();
+    // gewonnen plank
+    const sx=M.x+M.w+40,sw=W-sx-10;if(sw>60){x.fillStyle=K?'#fff':'#151a24';x.beginPath();x.roundRect(sx,10,sw,H-20,16);x.fill();
+      x.fillStyle=K?'#222':'#e9eef8';x.font=`700 18px ${K?'"Baloo 2"':'"Chakra Petch"'}`;x.textAlign='center';x.fillText(K?'Mijn knuffels':'Gewonnen',sx+sw/2,32);
+      const cols=Math.max(1,Math.floor(sw/70)),cs=sw/cols;won.slice(-cols*8).forEach((t,i)=>{const sc=Math.min(1,cs*.8/t.s);x.save();x.translate(sx+cs*(i%cols+.5),60+cs*(i/cols|0)+cs*.4);x.scale(sc,sc);drawToy({...t,rot:0},0,0);x.restore()})}
+    if(fx&&fx.l>0){x.globalAlpha=Math.min(1,fx.l);x.fillStyle=K?'#ff4b3e':'#ff7a1a';x.font=`800 ${Math.min(48,W*.05)}px ${K?'"Baloo 2"':'"Chakra Petch"'}`;x.textAlign='center';x.fillText(fx.t,M.x+M.w/2,M.y+90);x.globalAlpha=1}
+  }
+  const stop=loopOn(dt=>{update(dt);draw()});
+  // knoppen
+  const pad=document.createElement('div');pad.style.cssText='position:absolute;left:0;right:0;bottom:max(10px,2vh);display:flex;justify-content:space-between;padding:0 14px;pointer-events:none;z-index:2';stage.appendChild(pad);
+  const mk=(html,bg,sh,size)=>{const b=document.createElement('button');b.innerHTML=html;b.style.cssText=`pointer-events:auto;width:${size};aspect-ratio:1;border-radius:${K?'50%':'16px'};background:${bg};box-shadow:0 8px 0 ${sh};color:#fff;font-weight:800;font-size:clamp(20px,3vw,30px);display:flex;align-items:center;justify-content:center;touch-action:none`;return b};
+  const arr=d=>`<svg viewBox="0 0 24 24" width="55%" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M15 4l-8 8 8 8':'M9 4l8 8-8 8'}"/></svg>`;
+  const bl=mk(arr(-1),'#2f7cf6','#1a4fa8','clamp(80px,12vw,120px)'),br=mk(arr(1),'#2f7cf6','#1a4fa8','clamp(80px,12vw,120px)'),bg=mk('PAK!',K?'#ff4b3e':'#ff7a1a',K?'#b02a20':'#a33a00','clamp(96px,14vw,140px)');
+  const l=document.createElement('div');l.style.cssText='display:flex;gap:12px';l.append(bl,br);pad.append(l,bg);
+  const hold=(b,d)=>{b.addEventListener('pointerdown',e=>{e.preventDefault();moveDir=d;try{b.setPointerCapture(e.pointerId)}catch(_){}});const up=()=>{if(moveDir===d)moveDir=0};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)};
+  hold(bl,-1);hold(br,1);
+  bg.addEventListener('pointerdown',e=>{e.preventDefault();if(cl.st!=='idle'||(!K&&tries<=0))return;cl.st='down';moveDir=0;beep(400,.1,'square',.08);if(!K){tries--;setInfo('g-t','Pogingen: '+tries)}});
+  const key=e=>{if(e.key==='ArrowLeft')moveDir=e.type==='keydown'?-1:0;if(e.key==='ArrowRight')moveDir=e.type==='keydown'?1:0;if(e.key===' '&&e.type==='keydown')bg.dispatchEvent(new PointerEvent('pointerdown'))};
+  addEventListener('keydown',key);addEventListener('keyup',key);
+  const best=store.get('grijp',0);
+  info(K?[]:[['g-t','Pogingen: 10'],['g-b','Record '+best]]);
+  let ov=null;
+  function end(){const b=store.get('grijp',0);let rec='';if(score>b){store.set('grijp',score);rec='<p>Nieuw record!</p>'}
+    ov=overlay(stage,`<h3>Op!</h3><p>${score} knuffels in 10 pogingen.</p>${rec}<button class="big">Nog een keer</button>`);ov.querySelector('button').onclick=()=>{ov.remove();tries=10;score=0;won=[];fill();info([['g-t','Pogingen: 10'],['g-b','Record '+store.get('grijp',0)]])}}
+  return()=>{stop();ro.disconnect();removeEventListener('keydown',key);removeEventListener('keyup',key)};
+}
+const clawArt=K=>`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="${K?'#ffe0ec':'#0b0e14'}"/><rect x="30" y="4" width="100" height="92" rx="10" fill="${K?'#ff5fa2':'#1c2230'}"/><rect x="38" y="18" width="84" height="66" fill="${K?'#e9f7ff':'#121826'}"/><rect x="38" y="22" width="84" height="3" fill="#8a94a6"/><line x1="86" y1="25" x2="86" y2="45" stroke="#cfd6e2" stroke-width="2"/><path d="M80 48l-4 8 3 5M92 48l4 8-3 5" stroke="${K?'#ff4b3e':'#ff7a1a'}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="86" cy="47" r="4" fill="#cfd6e2"/>${[[60,74,'#c98b4f'],[78,76,'#ffd400'],[96,74,'#ff9f43'],[112,76,'#2fb34a'],[70,64,'#ff6fb1'],[104,64,'#f4f0ea']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="8" fill="${c}"/><circle cx="${a-3}" cy="${b-1}" r="1.3" fill="#222"/><circle cx="${a+3}" cy="${b-1}" r="1.3" fill="#222"/>`).join('')}<rect x="40" y="66" width="14" height="18" fill="${K?'#ff9fc8':'#2a3344'}"/></svg>`;
+const clawKid={id:'grijpmachine',group:'klein',name:'Grijpmachine',sub:'Stuur de grijper en pak een knuffel',tag:'4+',art:clawArt(true),start(s){return clawStart(s,true)}};
+const clawPro={id:'grijpmachine-pro',group:'groot',name:'Grijpmachine',sub:'10 pogingen: hoeveel knuffels pak jij?',tag:'8+',art:clawArt(false),start(s){return clawStart(s,false)}};
+
+/* ================= Opslag: alles via deze laag (later te koppelen aan Supabase) ================= */
+const Saves={db:null,
+  open(){if(this.db)return Promise.resolve(this.db);return new Promise((ok,no)=>{try{const r=indexedDB.open('vdg-spellen',1);r.onupgradeneeded=()=>r.result.createObjectStore('tekeningen',{keyPath:'id',autoIncrement:true});r.onsuccess=()=>ok(this.db=r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})},
+  async tx(mode,fn){const db=await this.open();return new Promise((ok,no)=>{const t=db.transaction('tekeningen',mode),s=t.objectStore('tekeningen'),r=fn(s);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)})},
+  async put(rec){rec.at=Date.now();if(rec.id==null)delete rec.id;try{return await this.tx('readwrite',s=>s.put(rec))}catch(e){const a=store.get('tekeningen',[]);rec.id=rec.id||Date.now();const i=a.findIndex(x=>x.id===rec.id);i>=0?a[i]=rec:a.push(rec);store.set('tekeningen',a);return rec.id}},
+  async all(){try{return (await this.tx('readonly',s=>s.getAll())).sort((a,b)=>b.at-a.at)}catch(e){return store.get('tekeningen',[]).sort((a,b)=>b.at-a.at)}},
+  async del(id){try{await this.tx('readwrite',s=>s.delete(id))}catch(e){store.set('tekeningen',store.get('tekeningen',[]).filter(x=>x.id!==id))}}};
+let LOAD=null;
+function toast(stage,t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:absolute;left:50%;top:18px;transform:translateX(-50%);background:#2fb34a;color:#fff;font-weight:800;font-size:22px;padding:8px 22px;border-radius:99px;box-shadow:0 6px 0 rgba(0,0,0,.2);z-index:20;pointer-events:none';stage.appendChild(d);setTimeout(()=>d.remove(),1600)}
+const saveIcon='<path d="M5 3h11l3 3v15H5z" fill="#2fb34a"/><rect x="8" y="3" width="7" height="5" fill="#fff"/><rect x="8" y="13" width="8" height="6" rx="1" fill="#fff"/>';
+
+/* ================= Mijn tekeningen (galerij) ================= */
+const gallery={id:'galerij',group:'klein',name:'Mijn tekeningen',sub:'Bekijk en maak verder wat je bewaard hebt',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#c9f0c0"/>${[[14,14,-4,'#ff4b3e'],[60,10,3,'#2f7cf6'],[106,16,-2,'#ffc400']].map(([a,b,r,c])=>`<g transform="rotate(${r} ${a+20} ${b+30})"><rect x="${a}" y="${b}" width="42" height="60" fill="#fff" stroke="#8b5a2b" stroke-width="3"/><path d="M${a+6} ${b+44}q8-20 15-6t15-10" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="${a+30}" cy="${b+16}" r="6" fill="#ffc400"/></g>`).join('')}<rect x="10" y="84" width="140" height="6" rx="3" fill="#8b5a2b"/></svg>`,
+start(stage){
+  stage.style.background='#c9f0c0';const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;overflow-y:auto;padding:16px';stage.appendChild(box);
+  async function list(){const all=await Saves.all();info([['g-n',all.length+' bewaard']]);
+    if(!all.length){box.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#22223a;text-align:center"><div style="width:120px">${ZOE}</div><h3 style="margin:0;font-size:32px">Nog niks bewaard</h3><p style="margin:0;font-size:19px">Maak een tekening of kleurplaat en druk op de groene opslaanknop.</p></div>`;return}
+    box.innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px">${all.map(r=>`<button data-id="${r.id}" style="background:#fff;border-radius:16px;padding:8px;box-shadow:0 6px 0 rgba(0,0,0,.12);display:flex;flex-direction:column;gap:6px"><img src="${r.img}" alt="" style="width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px"><span style="font-size:15px;color:#555">${r.kind==='kleur'?'Kleurplaat':'Tekening'} · ${new Date(r.at).toLocaleDateString('nl-NL',{day:'numeric',month:'short'})}</span></button>`).join('')}</div>`;
+    box.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>view(all.find(r=>r.id==b.dataset.id)))}
+  function view(r){beep(600,.05,'triangle');const ov=overlay(stage,`<img src="${r.img}" alt="" style="max-width:90%;max-height:55vh;background:#fff;border-radius:16px;box-shadow:0 8px 0 rgba(0,0,0,.2)"><div class="choices"><button class="big">Verder maken</button><button class="choice" style="min-width:0">Terug</button><button class="choice" style="min-width:0;color:#c0392b">Weggooien</button></div>`);
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>{LOAD=r;location.hash=r.kind==='kleur'?'kleurplaat':'tekenen'};b[1].onclick=()=>ov.remove();
+    b[2].onclick=()=>{ov.innerHTML=`<h3>Echt weggooien?</h3><div class="choices"><button class="choice">Nee, bewaren</button><button class="big" style="background:#ff5a4e;color:#fff;box-shadow:0 6px 0 #b02a20">Ja, weg ermee</button></div>`;
+      const c2=ov.querySelectorAll('button');c2[0].onclick=()=>ov.remove();c2[1].onclick=async()=>{await Saves.del(r.id);ov.remove();list()}}}
+  list();return()=>{stage.style.background=''};
+}};
+
+/* ================= Records-overzicht ================= */
+function showRecords(){const R=[['Sven Sprint',store.get('vos',0)],['Sven Sprint munten totaal',store.get('svenMunten',0)],['Nachtrace',store.get('raceBest2',0)],['Mollen meppen',store.get('mol',0)],['Grijpmachine',store.get('grijp',0)],
+    ['Rekenrace plus',store.get('reken',{}).plus||0],['Rekenrace min',store.get('reken',{}).min||0],['Rekenrace tafels',store.get('reken',{}).keer||0],['Rekenrace mix',store.get('reken',{}).mix||0],['Doolhof level',store.get('maze',1)]];
+  const ov=overlay($('#home'),`<h3>Records</h3><div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 18px;min-width:min(420px,90vw)">${R.map(([n,v])=>`<div style="display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:19px"><span>${n}</span><b>${v}</b></div>`).join('')}</div><button class="big">Sluiten</button>`);
+  ov.style.position="fixed";ov.style.zIndex=30;ov.style.background="rgba(8,14,40,.94)";ov.querySelector('.big').onclick=()=>ov.remove()}
+
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,xylo,counting,puzzle,runner,race,pool,memG,mathRace,maze,moles];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,runner,race,pool,memG,mathRace,maze,moles,clawPro];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
