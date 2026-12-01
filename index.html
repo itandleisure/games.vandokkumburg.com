@@ -244,7 +244,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 39 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 40 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -738,36 +738,6 @@ start(stage){
     x.beginPath();x.moveTo(lp[0],lp[1]);x.lineTo(px,py);x.stroke();lastP[e.pointerId]=[px,py]});
   const up=e=>delete lastP[e.pointerId];c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   return()=>{ro.disconnect();stage.style.background=''};
-}};
-
-/* ================= Rekenrace (8+) ================= */
-const mathRace={id:'rekenen',group:'groot',name:'Rekenrace',sub:'Zo veel mogelijk sommen in 60 seconden',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><ellipse cx="80" cy="0" rx="90" ry="40" fill="#ff7a1a" opacity=".1"/><rect x="14" y="10" width="132" height="4" rx="2" fill="#222a38"/><rect x="14" y="10" width="86" height="4" rx="2" fill="#ff7a1a"/><text x="80" y="50" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="28" fill="#fff">7 × 8 = <tspan fill="#ff7a1a">?</tspan></text>${[['54',14],['56',48],['63',82],['48',116]].map(([t,a],i)=>`<rect x="${a}" y="64" width="30" height="24" rx="4" fill="${i===1?'#19c37d':'#1b2130'}" stroke="${i===1?'#19c37d':'#ff7a1a'}"/><text x="${a+15}" y="81" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="13" fill="#fff">${t}</text>`).join('')}</svg>`,
-start(stage){
-  const box=document.createElement('div');box.className='rk';box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,28px);padding:16px';stage.appendChild(box);
-  const ov=overlay(stage,'');
-  const MODES=[['plus','Plus tot 20'],['min','Min tot 20'],['keer','Tafels'],['mix','Mix tot 100']];
-  let mode,q,score,streak,tleft,timer,best=store.get('reken',{}),busy=false;
-  function gen(){const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));let a,b,op,ans,m=mode==='mix'?['plus','min','keer','groot'][r(0,3)]:mode;
-    if(m==='plus'){a=r(1,12);b=r(1,20-a);op='+';ans=a+b}else if(m==='min'){a=r(5,20);b=r(1,a);op='−';ans=a-b}else if(m==='keer'){a=r(2,10);b=r(1,10);op='×';ans=a*b}
-    else{a=r(10,60);b=r(5,40);if(Math.random()<.5){op='+';ans=a+b}else{if(b>a)[a,b]=[b,a];op='−';ans=a-b}}
-    const opts=new Set([ans]);while(opts.size<4){const d=ans+r(-6,6)+(op==='×'&&Math.random()<.4?(Math.random()<.5?a:-a):0);if(d>=0&&d!==ans)opts.add(d)}
-    return{t:`${a} ${op} ${b}`,ans,opts:[...opts].sort(()=>Math.random()-.5)}}
-  function render(fb){box.innerHTML=`<div style="width:min(700px,92%);height:22px;background:rgba(255,255,255,.15);border-radius:11px;overflow:hidden"><div style="height:100%;width:${tleft/60*100}%;background:${tleft>15?'var(--sun)':'#ff3b30'};transition:width .9s linear"></div></div>
-    <div style="font-size:clamp(54px,11vw,110px);font-weight:800;line-height:1">${q.t} = <span style="color:var(--sun)">?</span></div>
-    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,18px);width:min(760px,96%)">${q.opts.map(o=>`<button class="big" data-v="${o}" style="font-size:clamp(28px,5vw,46px);min-height:clamp(70px,14vh,110px);padding:0">${o}</button>`).join('')}</div>
-    <div style="font-size:20px;min-height:30px">${fb||(streak>=3?`${streak} op rij! Dubbele punten`:'')}</div>`;
-    box.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(+b.dataset.v,b))}
-  function answer(v,b){if(busy)return;if(v===q.ans){streak++;score+=streak>=3?2:1;setInfo('k-s','Punten: '+score);beep(880,.08,'triangle');q=gen();render()}
-    else{streak=0;busy=true;beep(180,.25,'sawtooth',.12);b.style.background='#ff5a4e';box.querySelectorAll('button').forEach(x=>{if(+x.dataset.v===q.ans)x.style.background='#2fb34a'});
-      setTimeout(()=>{busy=false;q=gen();render()},900)}}
-  function go(m){mode=m;score=0;streak=0;tleft=60;q=gen();ov.hidden=true;info([['k-s','Punten: 0'],['k-b','Record '+(best[m]||0)]]);render();tune([523,659,784]);
-    timer=setInterval(()=>{tleft--;const bar=box.firstElementChild&&box.firstElementChild.firstElementChild;if(bar){bar.style.width=tleft/60*100+'%';if(tleft<=15)bar.style.background='#ff5a4e'}if(tleft<=10&&tleft>0)beep(660,.05,'square',.06);if(tleft<=0)end()},1000)}
-  function end(){clearInterval(timer);let rec='';if(score>(best[mode]||0)){best[mode]=score;store.set('reken',best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}rec+=sb('rekenen:'+MODES.find(m=>m[0]===mode)[1],score,false,'');
-    ov.innerHTML=`<h3>Tijd is om!</h3><p><b>${score}</b> punten</p>${rec}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere sommen</button>`;ov.hidden=false;const b=ov.querySelectorAll('button');b[0].onclick=()=>go(mode);b[1].onclick=menu}
-  function menu(){clearInterval(timer);box.innerHTML='';info([]);ov.innerHTML=`<h3>Rekenrace</h3><p>Kies je sommen. Drie goed op rij = dubbele punten!</p><div class="choices">${MODES.map(([k,l])=>`<button class="choice" data-k="${k}">${l}<small style="font-weight:500;font-size:15px">record ${best[k]||0}</small></button>`).join('')}</div>`;ov.hidden=false;
-    ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>go(b.dataset.k))}
-  menu();return()=>clearInterval(timer);
 }};
 
 /* ================= Doolhof (8+) ================= */
@@ -2499,7 +2469,7 @@ start(stage){
   return()=>{removeEventListener('keydown',kd);ro.disconnect()};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee']];let owatch=[];
