@@ -67,7 +67,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .bside{display:grid;grid-template-columns:repeat(2,auto);gap:10px;pointer-events:auto}.bside:last-child{grid-template-columns:repeat(2,auto)}
 .bside button{width:clamp(56px,9vw,84px);height:clamp(56px,9vw,84px);border-radius:16px;font-size:clamp(24px,4vw,36px);color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(0,190,255,.35);touch-action:none;user-select:none;-webkit-user-select:none}
 .bside button:active{background:rgba(255,122,26,.5)}
-.bside button[data-a=h]{grid-column:span 2;width:auto}
+.bpad.cpad{align-items:center}body:not(.pro) .bside button{background:#2f7cf6;border:none;box-shadow:0 5px 0 #1d4fa8}body:not(.pro) .bside button:active{background:#ffb020}.bside.vert{grid-template-columns:auto!important}
+.ttt .x{}.bside button[data-a=h]{grid-column:span 2;width:auto}
 .ttt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,2vh,16px);padding:10px;background:#0b0e14}
 .ttt.k{background:#fff4d6}
 .tbar{display:flex;gap:clamp(10px,3vw,30px);align-items:center;font-weight:800;font-size:clamp(15px,2.4vw,22px);color:#c9d1e0}
@@ -200,7 +201,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 20 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 21 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1397,7 +1398,7 @@ start(stage){
   const KEY=K?'chaseK':'chase';let lvl=K?1:store.get(KEY,1),score=0,lives=3,M,cols,rows,cell,ox,oy,dots,left,pl,en,fright=0,run=false,hitT=0,t=0;
   const SL=['#9b4dea','#ff4b3e','#2fb34a','#2f7cf6'];
   const wall=(cx,cy)=>{const r=M[cy];return!r||r[cx]===undefined||r[cx]==='#'};
-  function size(){if(!M)return;cell=Math.min((c.W-16)/cols,(c.H-16)/rows);ox=(c.W-cell*cols)/2;oy=(c.H-cell*rows)/2}
+  function size(){if(!M)return;const side=Math.min(220,c.W*.22);cell=Math.min((c.W-side*2-8)/cols,(c.H-12)/rows);ox=(c.W-cell*cols)/2;oy=(c.H-cell*rows)/2}
   function build(){const half=CHASE_MAPS[(lvl-1)%CHASE_MAPS.length];M=half.map(r=>(r+r.slice(0,10).split('').reverse().join('')).split(''));rows=M.length;cols=M[0].length;
     dots=new Set();let P,E;for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){const ch=M[yy][xx];if(ch==='P')P=[xx,yy];if(ch==='E')E=[xx,yy];if(ch==='.'||ch==='o')dots.add(xx+','+yy)}
     left=dots.size;pl={x:P[0],y:P[1],fx:P[0],fy:P[1],d:[0,0],nd:[0,0],sx:P[0],sy:P[1],face:1};
@@ -1436,7 +1437,9 @@ start(stage){
   c.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>28){if(Math.abs(dx)>Math.abs(dy))setDir(Math.sign(dx),0);else setDir(0,Math.sign(dy));sw={x:e.clientX,y:e.clientY}}});
   c.addEventListener('pointerup',()=>sw=null);
   const key=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();setDir(...m)}};addEventListener('keydown',key);
-  const ov=overlay(stage,`<h3>${K?'Koekjesjacht':'Slijmjacht'}</h3><p>${K?'Tik naast Zoë om haar die kant op te laten lopen. Eet alle koekjes! Een bot maakt de slijmpjes bang.':'Tik of veeg om Sven te sturen. Eet alle sterren en ontwijk de slijmers. Pak een bliksem: dan kun jij ze vangen!'}</p><button class="big">Start${K?'':' level '+lvl}</button>`);
+  const pad=document.createElement('div');pad.className='bpad cpad';pad.innerHTML=`<div class="bside"><button data-d="-1,0" aria-label="Links">◀</button><button data-d="1,0" aria-label="Rechts">▶</button></div><div class="bside vert"><button data-d="0,-1" aria-label="Omhoog">▲</button><button data-d="0,1" aria-label="Omlaag">▼</button></div>`;stage.appendChild(pad);
+  pad.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const[a,d]=b.dataset.d.split(',').map(Number);setDir(a,d)}));
+  const ov=overlay(stage,`<h3>${K?'Koekjesjacht':'Slijmjacht'}</h3><p>${K?'Stuur Zoë met de pijltjes. Eet alle koekjes! Een bot maakt de slijmpjes bang.':'Stuur Sven met de pijltjes. Eet alle sterren en ontwijk de slijmers. Pak een bliksem: dan kun jij ze vangen!'}</p><button class="big">Start${K?'':' level '+lvl}</button>`);
   ov.querySelector('button').onclick=()=>{ov.hidden=true;run=true;if(!K)tune([392,523,784])};
   build();
   function drawPlayer(px,py,r){if(K){x.fillStyle='#b8784a';x.beginPath();x.ellipse(px-r*.95,py,r*.35,r*.7,.3,0,7);x.ellipse(px+r*.95,py,r*.35,r*.7,-.3,0,7);x.fill();x.fillStyle='#fbe3c4';x.beginPath();x.arc(px,py,r,0,7);x.fill();
