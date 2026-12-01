@@ -204,15 +204,15 @@ start(stage){
     st.px+=(st.tx-st.px)*Math.min(1,dt*10);
     const mv=st.speed*dt;st.dist+=mv;
     for(const t of st.trees){t.y+=mv;if(t.y>H+40){t.y=-40;t.o=Math.random()}}
-    st.spawn-=dt;if(st.spawn<=0){const l=Math.floor(Math.random()*lanes);st.obs.push({l,y:-carH(),v:.35+Math.random()*.25,c:colors[Math.random()*colors.length|0]});st.spawn=2.2+Math.random()*1.5}
+    st.spawn-=dt;if(st.spawn<=0){let l=Math.floor(Math.random()*lanes);if(st.obs.length&&st.obs[st.obs.length-1].l===l)l=(l+1+(Math.random()*2|0))%lanes;st.obs.push({l,y:-carH(),v:.45,c:colors[Math.random()*colors.length|0]});st.spawn=2.6+Math.random()*1.2}
     st.sspawn-=dt;if(st.sspawn<=0){st.stars.push({l:Math.random()*lanes|0,y:-30,a:0});st.sspawn=1.2+Math.random()*1.2}
     const myX=L()+st.px*road,myY=H-carH()*1.1;
     for(const o of st.obs){o.y+=mv*(1-o.v);
-      if(st.hurt<=0&&Math.abs(laneX(o.l)-myX)<carW()*.9&&Math.abs(o.y-myY)<carH()*.85){st.hurt=1.5;beep(200,.25,'triangle',.15)}}
-    st.obs=st.obs.filter(o=>o.y<H+carH());
-    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score%10===0){tune([523,659,784,1047]);say(st.score+' sterren!')}}}
+      if(!o.bump&&st.hurt<=0&&Math.abs(laneX(o.l)-myX)<carW()*.7&&Math.abs(o.y-myY)<carH()*.7){o.bump=1;st.hurt=1;beep(200,.25,'triangle',.15);say('Oeps!')}}
+    st.obs=st.obs.filter(o=>o.y<H+carH()&&!(o.bump&&(o.fade=(o.fade||1)-dt*2)<=0));
+    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score>=20){st.run=false;tune([523,659,784,1047,1319]);say('Hoera! Twintig sterren!');setTimeout(()=>{ov.innerHTML=`<h3>Hoera!</h3><p>20 sterren gevangen!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}else if(st.score%5===0){tune([523,659,784]);say(st.score+' sterren!')}}}
     st.stars=st.stars.filter(s=>!s.got&&s.y<H+40);
-    st.hurt-=dt;setInfo('r-sc','★ '+st.score);
+    st.hurt-=dt;setInfo('r-sc','★ '+st.score+' / 20');
   }
   function car(cx,cy,col,flip){const w=carW(),h=carH();x.save();x.translate(cx,cy);if(flip)x.rotate(Math.PI);
     x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.roundRect(-w/2+3,-h/2+5,w,h,w*.28);x.fill();
@@ -232,7 +232,7 @@ start(stage){
     for(let i=-1;i<H/30+1;i++){x.fillStyle=i%2?'#ff5a4e':'#fff';x.fillRect(L()-10,i*30+(st.dist%60)-30,10,30);x.fillRect(L()+road,i*30+(st.dist%60)-30,10,30)}
     x.fillStyle='rgba(255,255,255,.8)';for(let l=1;l<lanes;l++)for(let y=-60+off;y<H;y+=60)x.fillRect(L()+l*lw-3,y,6,30);
     for(const s of st.stars)star(laneX(s.l),s.y,lw*.22,s.a);
-    for(const o of st.obs)car(laneX(o.l),o.y,o.c,true);
+    for(const o of st.obs){x.globalAlpha=Math.max(0,o.fade||1);car(laneX(o.l),o.y,o.c,true);x.globalAlpha=1}
     if(!(st.hurt>0&&Math.floor(st.hurt*10)%2)){const zx=L()+st.px*road,zy=H-carH()*1.1;car(zx,zy,'#ff5a4e');const r=carW()*.32;
       x.fillStyle='#b8784a';x.beginPath();x.ellipse(zx-r*.9,zy+r*.1,r*.35,r*.7,.3,0,7);x.ellipse(zx+r*.9,zy+r*.1,r*.35,r*.7,-.3,0,7);x.fill();
       x.fillStyle='#fbe3c4';x.beginPath();x.arc(zx,zy,r,0,7);x.fill();x.fillStyle='#ff5fa2';x.fillRect(zx-r*.7,zy+r*.75,r*1.4,r*.25)}
@@ -473,7 +473,7 @@ const SHAPES={
   driehoek:'<path d="M50 10l42 76H8z" stroke-linejoin="round"/>',
   ster:'<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z"/>',
   hartje:'<path d="M50 88S10 62 10 36a20 20 0 0140-6 20 20 0 0140 6c0 26-40 52-40 52z"/>',
-  maan:'<path d="M66 10a40 40 0 100 80 32 32 0 010-80z"/>',
+  maan:'<path d="M60 10A40 40 0 1 0 60 90A58 58 0 0 1 60 10z"/>',
   ruit:'<path d="M50 6l38 44-38 44-38-44z"/>',
   wolk:'<path d="M28 74a18 18 0 01-2-36 24 24 0 0146-6 20 20 0 0110 42z"/>',
   bloem:'<g><circle cx="50" cy="26" r="16"/><circle cx="74" cy="44" r="16"/><circle cx="64" cy="72" r="16"/><circle cx="36" cy="72" r="16"/><circle cx="26" cy="44" r="16"/><circle cx="50" cy="52" r="12" fill="#ffcf33"/></g>',
@@ -518,7 +518,7 @@ start(stage){
   ro=new ResizeObserver(layout);ro.observe(stage);menu();
   return()=>{ro.disconnect()};
 }});
-const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4+',[{n:3,lab:'3 paar'},{n:4,lab:'4 paar'},{n:6,lab:'6 paar'}]);
+const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4+',[{n:3,lab:'3 paar'},{n:4,lab:'4 paar'},{n:6,lab:'6 paar'},{n:8,lab:'8 paar'},{n:10,lab:'10 paar'}]);
 const memG=makeMem('memory-groot','groot','Memory XL','Veel kaartjes, train je geheugen','8+',[{n:8,lab:'8 paar'},{n:12,lab:'12 paar'},{n:15,lab:'15 paar'}]);
 memG.art=`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M0 0h160v100H0z" fill="url(#mg)" opacity=".5"/><defs><radialGradient id="mg" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#00beff" stop-opacity=".5"/><stop offset="1" stop-color="#00beff" stop-opacity="0"/></radialGradient></defs>${[0,1,2,3,4].map(i=>{const px=12+i*29,open=i===1||i===3;return open?`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#1b2130" stroke="#00beff" stroke-width="1.5"/><path d="M${px+12} 31l8 15h-16z" fill="#9b4dea"/>`:`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2"/><path d="M${px} 26a4 4 0 014-4h10l-14 14z" fill="#ff7a1a"/>`}).join('')}${[0,1,2,3,4].map(i=>`<rect x="${12+i*29}" y="62" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2" opacity=".6"/>`).join('')}</svg>`;
 
@@ -535,16 +535,18 @@ art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd3ff"/><
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let bs=[],parts=[],n=0,sp=0,clouds=[];
   for(let i=0;i<5;i++)clouds.push({x:Math.random(),y:Math.random()*.6,s:.6+Math.random()*.8});
-  info([['b-n','0 geknald']]);
+  info([['b-n','0 / 50']]);let done=false;
   const ro=new ResizeObserver(fit);ro.observe(stage);
   function spawn(){const k=NLC[Math.random()*NLC.length|0],r=Math.max(38,Math.min(70,c.W*.06));bs.push({x:r+Math.random()*(c.W-2*r),y:c.H+r*1.5,r,k,v:50+Math.random()*40,w:Math.random()*6,star:Math.random()<.08})}
-  function pop(b){b.dead=1;n++;setInfo('b-n',n+' geknald');beep(300+Math.random()*500,.12,'square',.12);
+  function pop(b){if(done)return;b.dead=1;n++;setInfo('b-n',n+' / 50');beep(300+Math.random()*500,.12,'square',.12);
     for(let i=0;i<18;i++){const a=Math.random()*7,s=80+Math.random()*220;parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:b.star?NLC[i%7][1]:b.k[1],l:1})}
     if(b.star){tune([523,659,784,1047]);say('Hoera!');for(let i=0;i<60;i++)parts.push({x:Math.random()*c.W,y:-10,vx:0,vy:100+Math.random()*200,c:NLC[i%7][1],l:2.5})}else say(b.k[0]);
-    if(n%10===0)tune([523,659,784,1047])}
+    if(n>=50){done=true;tune([523,659,784,1047,1319]);say('Hoera! Vijftig ballonnen! Goed gedaan!');for(let i=0;i<150;i++)parts.push({x:Math.random()*c.W,y:-10-Math.random()*200,vx:0,vy:100+Math.random()*200,c:NLC[i%7][1],l:3});
+      setTimeout(()=>{const o=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>Alle 50 ballonnen geknald!</p><button class="big">Nog een keer</button>`);o.querySelector('button').onclick=()=>{o.remove();n=0;done=false;bs=[];setInfo('b-n','0 / 50')}},1500)}
+    else if(n%10===0)tune([523,659,784,1047])}
   c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     for(let i=bs.length-1;i>=0;i--){const b=bs[i];if(!b.dead&&Math.hypot(px-b.x,(py-b.y)*.85)<b.r*1.25){pop(b);break}}});
-  const stop=loopOn(dt=>{sp-=dt;if(sp<=0&&bs.length<8){spawn();sp=.7+Math.random()*.8}
+  const stop=loopOn(dt=>{sp-=dt;if(!done&&sp<=0&&bs.length<8){spawn();sp=.7+Math.random()*.8}
     for(const b of bs){b.y-=b.v*dt;b.w+=dt*2}bs=bs.filter(b=>!b.dead&&b.y>-b.r*3);
     for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.l-=dt*1.5}parts=parts.filter(p=>p.l>0);
     const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,'#6ec6ff');g.addColorStop(1,'#c9ecff');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
@@ -872,8 +874,119 @@ start(stage){
   return()=>{stop();ro.disconnect();removeEventListener('keydown',key)};
 }};
 
+/* ================= Plaatjes voor kleurplaat en puzzel ================= */
+const PICS=[
+ {n:'Huisje',v:'0 0 400 300',p:[['rect','x=0 y=0 width=400 height=210','#8fd3ff'],['rect','x=0 y=210 width=400 height=90','#6bd34a'],['circle','cx=60 cy=60 r=34','#ffc400'],['rect','x=150 y=120 width=150 height=120','#ff8c1a'],['path','d=M135 125L225 55L315 125Z','#ff4b3e'],['rect','x=205 y=175 width=40 height=65','#8b5a2b'],['rect','x=163 y=140 width=32 height=32','#bfe6ff'],['rect','x=255 y=140 width=32 height=32','#bfe6ff'],['rect','x=335 y=170 width=16 height=70','#8b5a2b'],['circle','cx=343 cy=150 r=34','#2fb34a'],['path','d=M30 250q15-25 30 0z','#ff6fb1'],['path','d=M80 262q12-20 24 0z','#9b4dea']]},
+ {n:'Vis',v:'0 0 400 300',p:[['rect','x=0 y=0 width=400 height=250','#35c6e8'],['rect','x=0 y=250 width=400 height=50','#f2d28c'],['ellipse','cx=190 cy=140 rx=95 ry=60','#ff8c1a'],['path','d=M280 140L350 90L350 190Z','#ff4b3e'],['path','d=M170 82q30-40 60 0z','#ffc400'],['circle','cx=135 cy=125 r=14','#ffffff'],['circle','cx=80 cy=60 r=12','#bfe6ff'],['circle','cx=60 cy=30 r=8','#bfe6ff'],['path','d=M40 250q-10-60 10-100q10 50 0 100z','#2fb34a'],['path','d=M360 250q-15-50 5-90q15 40 5 90z','#1d7a46'],['path','d=M190 100v80','#ffc400']]},
+ {n:'Auto',v:'0 0 400 300',p:[['rect','x=0 y=0 width=400 height=200','#bfe6ff'],['rect','x=0 y=200 width=400 height=100','#6b6f7a'],['path','d=M50 90a20 20 0 0 1 10-38a28 28 0 0 1 52-6a20 20 0 0 1 22 44z','#ffffff'],['path','d=M70 210v-50h50l40-45h110l40 45h30v50z','#ff4b3e'],['path','d=M172 125h45v35h-75z','#bfe6ff'],['path','d=M230 125h35l30 35h-65z','#bfe6ff'],['circle','cx=130 cy=215 r=30','#2a2a2a'],['circle','cx=290 cy=215 r=30','#2a2a2a'],['circle','cx=130 cy=215 r=12','#cccccc'],['circle','cx=290 cy=215 r=12','#cccccc'],['circle','cx=340 cy=55 r=30','#ffc400']]},
+ {n:'Vlinder',v:'0 0 400 300',p:[['rect','x=0 y=0 width=400 height=300','#c9f0c0'],['ellipse','cx=140 cy=110 rx=70 ry=60','#9b4dea'],['ellipse','cx=260 cy=110 rx=70 ry=60','#9b4dea'],['ellipse','cx=150 cy=200 rx=50 ry=42','#ff6fb1'],['ellipse','cx=250 cy=200 rx=50 ry=42','#ff6fb1'],['circle','cx=130 cy=105 r=20','#ffc400'],['circle','cx=270 cy=105 r=20','#ffc400'],['ellipse','cx=200 cy=160 rx=14 ry=80','#3a2418'],['circle','cx=200 cy=72 r=18','#3a2418'],['circle','cx=50 cy=260 r=20','#ff4b3e'],['circle','cx=350 cy=260 r=20','#2f7cf6']]}];
+const picSVG=(pic,fill)=>`<svg viewBox="${pic.v}" preserveAspectRatio="xMidYMid meet">${pic.p.map(([t,a,c],i)=>`<${t} data-i="${i}" ${a.startsWith('d=')?`d="${a.slice(2)}"`:a.replace(/(\w+)=([^ ]+)/g,'$1="$2"')} fill="${fill?c:'#fff'}" stroke="#222" stroke-width="${fill?2:4}" stroke-linejoin="round"/>`).join('')}</svg>`;
+
+/* ================= Kleurplaat (4+) ================= */
+const colorbook={id:'kleurplaat',group:'klein',name:'Kleurplaat',sub:'Tik een vlak en het krijgt jouw kleur',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff"/><rect x="20" y="10" width="120" height="70" fill="#8fd3ff" stroke="#222" stroke-width="2"/><rect x="20" y="60" width="120" height="20" fill="#fff" stroke="#222" stroke-width="2"/><rect x="60" y="40" width="40" height="30" fill="#ff8c1a" stroke="#222" stroke-width="2"/><path d="M55 42l25-18 25 18z" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="35" cy="25" r="8" fill="#ffc400" stroke="#222" stroke-width="2"/>${['#ff4b3e','#ffc400','#2fb34a','#2f7cf6','#9b4dea'].map((c,i)=>`<circle cx="${40+i*20}" cy="91" r="6" fill="${c}"/>`).join('')}</svg>`,
+start(stage){
+  stage.style.background='#fff8e6';
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;gap:10px;padding:10px';stage.appendChild(wrap);
+  const PAL=[...NLC.map(k=>k[1]),'#8b5a2b','#2a2a2a','#ffffff','#35c6e8','#6bd34a'];let col=PAL[0],pi=0;
+  wrap.innerHTML=`<div id="kp-pal" style="flex:none;display:grid;grid-template-columns:repeat(2,58px);grid-auto-rows:58px;gap:8px;align-content:center">${PAL.map((c,i)=>`<button data-c="${c}" aria-label="kleur" style="border-radius:50%;background:${c};border:4px solid ${i?'rgba(0,0,0,.15)':'#222'};box-shadow:0 4px 0 rgba(0,0,0,.2)"></button>`).join('')}</div>
+    <div id="kp-pic" style="flex:1;display:flex;align-items:center;justify-content:center;min-width:0"></div>
+    <div style="flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px"><button class="round" id="kp-next" style="background:#2f7cf6;width:70px;height:70px;border-radius:22px" aria-label="Volgende plaat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="round" id="kp-wis" style="background:#ff5a4e;width:70px;height:70px;border-radius:22px" aria-label="Opnieuw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 108-8H7M7 1v3h3"/></svg></button></div>`;
+  const picEl=wrap.querySelector('#kp-pic');
+  function show(){picEl.innerHTML=picSVG(PICS[pi],false);const svg=picEl.firstChild;svg.style.cssText='width:100%;height:100%;max-height:100%';
+    svg.querySelectorAll('[data-i]').forEach(el=>el.addEventListener('pointerdown',()=>{el.setAttribute('fill',col);el.dataset.done=1;beep(500+Math.random()*400,.08,'triangle',.1);
+      if([...svg.querySelectorAll('[data-i]')].every(e=>e.dataset.done)){tune([523,659,784,1047]);say('Wat mooi!')}}))}
+  wrap.querySelectorAll('#kp-pal button').forEach(b=>b.onclick=()=>{col=b.dataset.c;wrap.querySelectorAll('#kp-pal button').forEach(x=>x.style.borderColor='rgba(0,0,0,.15)');b.style.borderColor='#222';beep(700,.05,'triangle')});
+  wrap.querySelector('#kp-next').onclick=()=>{pi=(pi+1)%PICS.length;show();beep(600,.06,'triangle')};
+  wrap.querySelector('#kp-wis').onclick=()=>{show();beep(400,.06,'triangle')};
+  show();return()=>{stage.style.background=''};
+}};
+
+/* ================= Xylofoon (4+) ================= */
+const xylo={id:'xylofoon',group:'klein',name:'Xylofoon',sub:'Muziek maken en liedjes naspelen',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#3b2a5c"/><rect x="10" y="30" width="140" height="6" fill="#8b5a2b"/><rect x="10" y="70" width="140" height="6" fill="#8b5a2b"/>${['#ff4b3e','#ff8c1a','#ffc400','#2fb34a','#35c6e8','#2f7cf6','#9b4dea','#ff6fb1'].map((c,i)=>`<rect x="${14+i*17}" y="${18+i*2}" width="13" height="${66-i*4}" rx="3" fill="${c}"/>`).join('')}<path d="M120 10l20 20" stroke="#f3d39a" stroke-width="3"/><circle cx="118" cy="8" r="5" fill="#ff5a4e"/></svg>`,
+start(stage){
+  const N=[262,294,330,349,392,440,494,523],C=['#ff4b3e','#ff8c1a','#ffc400','#2fb34a','#35c6e8','#2f7cf6','#9b4dea','#ff6fb1'];
+  const SONGS=[['Vader Jacob',[0,1,2,0,0,1,2,0,2,3,4,-1,2,3,4,-1]],['Altijd is Kortjakje ziek',[0,0,4,4,5,5,4,-1,3,3,2,2,1,1,0]],['Toonladder',[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0]]];
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 0,#5a3f8a,#2a1d45);padding:14px;gap:14px';stage.appendChild(box);
+  box.innerHTML=`<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">${SONGS.map((s,i)=>`<button class="choice" data-s="${i}" style="min-width:0;padding:8px 18px;font-size:18px">▶ ${s[0]}</button>`).join('')}</div>
+    <div id="xy" style="flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.4vw,14px);position:relative"></div>`;
+  const xy=box.querySelector('#xy');
+  xy.innerHTML=N.map((f,i)=>`<button data-i="${i}" aria-label="noot ${i+1}" style="width:clamp(48px,9vw,96px);height:${92-i*7}%;border-radius:16px;background:${C[i]};box-shadow:inset 0 -10px 0 rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.3);position:relative;transition:transform .08s"><span style="position:absolute;left:50%;top:12%;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.7);transform:translateX(-50%)"></span><span style="position:absolute;left:50%;bottom:12%;width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.7);transform:translateX(-50%)"></span></button>`).join('');
+  const bars=[...xy.children];
+  function play(i){if(i<0)return;const f=N[i];if(soundOn)try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;
+      for(const[m,v]of[[1,.25],[4,.05],[10,.02]]){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f*m;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+(m===1?1.2:.3));o.connect(g).connect(actx.destination);o.start(t);o.stop(t+1.3)}}catch(e){}
+    const b=bars[i];b.style.transform='translateY(6px) scale(.97)';setTimeout(()=>b.style.transform='',140);
+    const nb=document.querySelector('.buddy-game');if(nb){nb.classList.remove('hop');void nb.offsetWidth;nb.classList.add('hop')}}
+  bars.forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();play(i)}));
+  let tm=[];box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tm.forEach(clearTimeout);tm=SONGS[+b.dataset.s][1].map((n,k)=>setTimeout(()=>play(n),k*420))});
+  return()=>tm.forEach(clearTimeout);
+}};
+
+/* ================= Tellen (4+) ================= */
+const counting={id:'tellen',group:'klein',name:'Tellen',sub:'Hoeveel zie je? Tik het goede getal',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1d6"/>${[[30,30],[60,22],[90,34],[50,52]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="11" fill="#ff4b3e"/><path d="M${a} ${b-11}q3-6 8-6" stroke="#2fb34a" stroke-width="3" fill="none"/>`).join('')}${[3,4,5].map((n,i)=>`<rect x="${22+i*42}" y="70" width="34" height="24" rx="6" fill="${i===1?'#2fb34a':'#2f7cf6'}"/><text x="${39+i*42}" y="88" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="17" fill="#fff">${n}</text>`).join('')}</svg>`,
+start(stage){
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;background:#fff1d6;padding:12px;gap:12px';stage.appendChild(box);
+  const KIND=[['appels',(c)=>`<circle cx="50" cy="56" r="34" fill="#ff4b3e"/><path d="M50 22q4-12 16-12" stroke="#2fb34a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="38" cy="44" r="8" fill="#fff" opacity=".4"/>`],
+    ['sterren',()=>`<path d="M50 6l12 28 30 3-23 20 7 30-26-16-26 16 7-30-23-20 30-3z" fill="#ffc400" stroke="#e0a000" stroke-width="3"/>`],
+    ['eendjes',()=>`<ellipse cx="50" cy="64" rx="36" ry="24" fill="#ffd400"/><circle cx="66" cy="36" r="18" fill="#ffd400"/><path d="M82 36l14 4-14 5z" fill="#ff8c1a"/><circle cx="70" cy="32" r="4" fill="#222"/>`],
+    ['ballen',()=>`<circle cx="50" cy="50" r="36" fill="#2f7cf6"/><path d="M14 50h72M50 14v72" stroke="#fff" stroke-width="6"/>`],
+    ['vissen',()=>`<path d="M10 50c18-28 54-30 70 0-16 30-52 28-70 0zM80 50l16-16v32z" fill="#ff8c1a"/><circle cx="30" cy="44" r="5" fill="#222"/>`]];
+  let round=0,max=5,ans,kind;const NAMES=['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'];
+  const dots=n=>`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:90px">${'<span style="width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block"></span>'.repeat(n)}</div>`;
+  function q(){round++;max=round>6?10:round>3?7:5;ans=1+Math.random()*max|0;kind=KIND[Math.random()*KIND.length|0];
+    const opts=new Set([ans]);while(opts.size<3){const d=Math.max(1,Math.min(max,ans+(Math.random()*5|0)-2));opts.add(d)}
+    const pos=[];while(pos.length<ans){const p=[8+Math.random()*80,6+Math.random()*70];if(pos.every(o=>Math.hypot(o[0]-p[0],(o[1]-p[1])*1.2)>15))pos.push(p);else if(Math.random()<.02)pos.length=0}
+    box.innerHTML=`<div id="tl" style="flex:1;position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.1)">${pos.map(([a,b],i)=>`<svg data-k="${i}" viewBox="0 0 100 100" style="position:absolute;left:${a}%;top:${b}%;width:clamp(50px,10vw,90px);transition:transform .2s">${kind[1]()}</svg>`).join('')}</div>
+      <div style="display:flex;gap:clamp(10px,3vw,30px);justify-content:center">${[...opts].sort((a,b)=>a-b).map(o=>`<button class="big" data-v="${o}" style="min-width:clamp(100px,18vw,160px);min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#2f7cf6;color:#fff;box-shadow:0 6px 0 #1a4fa8"><span style="font-size:44px;line-height:1">${o}</span>${dots(o)}</button>`).join('')}</div>`;
+    say('Hoeveel '+kind[0]+' zie je?');
+    box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(+b.dataset.v,b))}
+  let busy=false;
+  function pick(v,b){if(busy)return;if(v!==ans){b.style.background='#bbb';b.style.boxShadow='0 6px 0 #888';beep(220,.2,'triangle',.12);say('Tel nog eens');return}
+    busy=true;b.style.background='#2fb34a';b.style.boxShadow='0 6px 0 #1d7a46';const its=[...box.querySelectorAll('[data-k]')];
+    its.forEach((el,i)=>setTimeout(()=>{el.style.transform='scale(1.3)';beep(400+i*60,.1,'triangle');say(NAMES[i+1])},i*650));
+    setTimeout(()=>{tune([523,659,784]);if(round%10===0){fin()}else{busy=false;q()}},ans*650+900)}
+  function fin(){const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Super geteld!</h3><p>Tien keer goed!</p><button class="big">Nog een keer</button>`);say('Super geteld!');confettiOn(stage);
+    ov.querySelector('button').onclick=()=>{ov.remove();busy=false;round=0;q()}}
+  q();return()=>{try{speechSynthesis.cancel()}catch(e){}};
+}};
+function confettiOn(stage){const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';stage.appendChild(cv);const r=stage.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const g=cv.getContext('2d');
+  const ps=Array.from({length:140},()=>({x:Math.random()*r.width,y:-20-Math.random()*r.height*.5,vx:Math.random()*4-2,vy:2+Math.random()*4,c:NLC[Math.random()*7|0][1],a:Math.random()*6}));let f=0;
+  (function step(){g.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.a+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-6,-4,12,8);g.restore()}if(++f<220)requestAnimationFrame(step);else cv.remove()})()}
+
+/* ================= Puzzel (4+) ================= */
+const puzzle={id:'puzzel',group:'klein',name:'Puzzel',sub:'Sleep de stukjes op de goede plek',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ff4b3e" stroke="#fff" stroke-width="3"/></g></svg>`,
+start(stage){
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;background:#ffe0ec;touch-action:none';stage.appendChild(box);
+  let lvl=0,pi=0,pieces,slots,board;const LV=[[2,2],[3,2],[3,3]];
+  function build(){box.innerHTML='';const[cx,cy]=LV[lvl],pic=PICS[pi],R=stage.getBoundingClientRect();
+    const bw=Math.min(R.width*.55,(R.height-30)*4/3),bh=bw*3/4,bx=24,by=(R.height-bh)/2,pw=bw/cx,ph=bh/cy;
+    board=document.createElement('div');board.style.cssText=`position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:#fff;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.1);opacity:1`;
+    board.innerHTML=`<div style="position:absolute;inset:0;opacity:.18">${picSVG(pic,true)}</div>`+Array.from({length:cx*cy},(_,i)=>`<div style="position:absolute;left:${(i%cx)*pw}px;top:${(i/cx|0)*ph}px;width:${pw}px;height:${ph}px;border:2px dashed rgba(0,0,0,.2);box-sizing:border-box"></div>`).join('');
+    board.querySelector('svg').style.cssText='width:100%;height:100%';box.appendChild(board);
+    const area={x:bx+bw+20,y:10,w:R.width-bx-bw-30,h:R.height-20};
+    pieces=Array.from({length:cx*cy},(_,i)=>{const el=document.createElement('div'),tx=(i%cx)*pw,ty=(i/cx|0)*ph;
+      el.style.cssText=`position:absolute;width:${pw}px;height:${ph}px;overflow:hidden;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.3);border:3px solid #fff;box-sizing:border-box;cursor:grab;transition:box-shadow .2s`;
+      el.innerHTML=`<div style="position:absolute;left:${-tx-3}px;top:${-ty-3}px;width:${bw}px;height:${bh}px">${picSVG(pic,true)}</div>`;el.querySelector('svg').style.cssText='width:100%;height:100%';
+      const sc=Math.min(1,area.w/pw*.9);const p={el,tx:bx+tx,ty:by+ty,x:area.x+Math.random()*Math.max(0,area.w-pw*sc),y:area.y+Math.random()*Math.max(0,area.h-ph),done:false,sc};
+      el.style.transform=`translate(${p.x}px,${p.y}px) scale(${sc}) rotate(${Math.random()*16-8}deg)`;el.style.transformOrigin='0 0';
+      let d=null;el.addEventListener('pointerdown',e=>{if(p.done)return;try{el.setPointerCapture(e.pointerId)}catch(_){}d=[e.clientX-p.x,e.clientY-p.y];el.style.zIndex=10;el.style.transform=`translate(${p.x}px,${p.y}px)`;beep(500,.04,'triangle')});
+      el.addEventListener('pointermove',e=>{if(!d)return;p.x=e.clientX-d[0];p.y=e.clientY-d[1];el.style.transform=`translate(${p.x}px,${p.y}px)`});
+      el.addEventListener('pointerup',()=>{if(!d)return;d=null;el.style.zIndex='';
+        if(Math.hypot(p.x-p.tx,p.y-p.ty)<Math.min(pw,ph)*.4){p.done=true;p.x=p.tx;p.y=p.ty;el.style.transition='transform .15s';el.style.transform=`translate(${p.x}px,${p.y}px)`;el.style.boxShadow='none';el.style.border='0';el.firstChild.style.left=-(p.tx-bx)+'px';el.firstChild.style.top=-(p.ty-by)+'px';tune([660,880]);
+          if(pieces.every(q=>q.done))setTimeout(win,500)}
+        else el.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.sc})`});
+      box.appendChild(el);return p})}
+  function win(){say('Hoera! De puzzel is af!');confettiOn(stage);const ov=overlay(stage,`<h3>Puzzel af!</h3><div class="choices"><button class="big">Volgende puzzel</button>${lvl<2?'<button class="choice" style="min-width:0">Meer stukjes</button>':''}</div>`);
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();pi=(pi+1)%PICS.length;build()};if(b[1])b[1].onclick=()=>{ov.remove();lvl++;pi=(pi+1)%PICS.length;build()}}
+  requestAnimationFrame(build);const ro=new ResizeObserver(()=>{if(pieces&&!pieces.some(p=>p.done))build()});ro.observe(stage);
+  return()=>ro.disconnect();
+}};
+
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
-const GAMES=[kidrace,memK,balloons,sorter,paint,runner,race,pool,memG,mathRace,maze,moles];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,xylo,counting,puzzle,runner,race,pool,memG,mathRace,maze,moles];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
