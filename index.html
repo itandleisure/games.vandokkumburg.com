@@ -21,7 +21,7 @@
 :root{color-scheme:light dark;--bg:#1b3a8c;--bg2:#13286a;--ink:#fff;--sun:#ffcf33;--red:#ff5a4e;--card:#fff8e6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-ms-touch-action:pan-y;-webkit-text-size-adjust:100%}
-canvas,button{touch-action:none}
+canvas{touch-action:none}button{touch-action:manipulation}
 #home{touch-action:pan-y}#game,#game *{touch-action:none}#game .scrolly{touch-action:pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer;border:0}
@@ -93,6 +93,10 @@ body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
 #rotate .ph{transform-origin:60px 60px;animation:turn 2s ease-in-out infinite}
 @keyframes turn{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 @media (orientation:portrait) and (max-width:600px){#rotate{display:flex}}
+@media (max-height:460px){
+  #home{padding-top:8px}.top{margin-bottom:8px;gap:10px}.buddy-home{width:56px}.top h1{font-size:26px}.hgroup p{display:none}
+  .round{min-width:44px;height:44px;padding:0 10px}.tabs{margin-bottom:10px}.tabs button{font-size:17px;min-height:40px;padding:4px 16px}
+  .tile .t{padding:6px 12px 8px}.tile b{font-size:20px}.tile small{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 /* ===== Grote spelers: strakke donkere game-stijl ===== */
 .tabs{display:inline-flex;background:rgba(0,0,0,.25);border-radius:18px;padding:5px;gap:4px;margin-bottom:18px}
 .tabs button{background:none;color:#fff;font-weight:800;font-size:20px;padding:8px 22px;border-radius:14px;min-height:48px;opacity:.75}
@@ -146,7 +150,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><button id="tab-klein" role="tab">Kleine spelers</button><button id="tab-groot" role="tab">Grote spelers</button></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 12 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 13 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1136,16 +1140,17 @@ const PLAYERS=[['Sven','#ff7a1a'],['Samantha','#9b4dea'],['Frans','#2f7cf6'],['Z
 let player=store.get('speler','Sven');
 const pcol=n=>(PLAYERS.find(p=>p[0]===n)||['','#888'])[1];
 const Scores={
-  add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,10);store.set('scores',all);return e.at},
-  top(g){return(store.get('scores',{})[g]||[])},all(){return store.get('scores',{})}};
+  add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,40);store.set('scores',all);return e.at},
+  top(g){return(store.get('scores',{})[g]||[])},
+  top4(g){const l=this.top(g),seen=new Set(),out=[];for(const e of l)if(!seen.has(e.n)){seen.add(e.n);out.push(e)}for(const[n]of PLAYERS)if(!seen.has(n))out.push({n,s:null});return out.slice(0,4)},all(){return store.get('scores',{})}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
-function board(g,unit,mark){const l=Scores.top(g).slice(0,5);if(!l.length)return'';
-  return`<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:6px 16px;min-width:min(320px,85vw);text-align:left"><div style="font-size:15px;opacity:.8">Topscores</div>${l.map((e,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:3px 0;font-size:18px;${e.at===mark?'color:var(--sun);font-weight:800':''}"><span style="width:20px">${i+1}.</span><span style="width:14px;height:14px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s}${unit}</b></div>`).join('')}</div>`}
+function board(g,unit,mark){const l=Scores.top4(g);
+  return`<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:6px 16px;min-width:min(320px,85vw);text-align:left"><div style="font-size:15px;opacity:.8">Topscores</div>${l.map((e,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:3px 0;font-size:18px;${e.at===mark?'color:var(--sun);font-weight:800':''}"><span style="width:20px">${i+1}.</span><span style="width:14px;height:14px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s==null?'–':e.s+unit}</b></div>`).join('')}</div>`}
 const sb=(g,s,low,unit)=>board(g,unit,Scores.add(g,s,low));
 function showRecords(){const all=Scores.all(),name=id=>{const[base,suf]=id.split(/:(.*)/);const g=GAMES.find(x=>x.id===base);return(g?g.name+(g.group==='klein'?' (klein)':''):base)+(suf?' · '+suf:'')};
   const ids=Object.keys(all).sort((a,b)=>name(a).localeCompare(name(b)));
-  const ov=overlay($('#home'),`<h3>Records</h3><div class="scrolly" style="max-height:60vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:min(900px,92vw)">${ids.length?ids.map(id=>{const l=all[id].slice(0,3),u=(all[id][0]||{}).low?'':'';
-    return`<div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 14px;text-align:left"><div style="font-weight:800;font-size:17px;margin-bottom:4px">${esc(name(id))}</div>${l.map((e,i)=>`<div style="display:flex;gap:8px;align-items:center;font-size:16px"><span>${['1e','2e','3e'][i]}</span><span style="width:12px;height:12px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s}</b></div>`).join('')}</div>`}).join(''):'<p>Nog geen scores. Speel een spel!</p>'}</div><button class="big">Sluiten</button>`);
+  const ov=overlay($('#home'),`<h3>Records</h3><div class="scrolly" style="max-height:60vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:min(900px,92vw)">${ids.length?ids.map(id=>{const l=Scores.top4(id);
+    return`<div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 14px;text-align:left"><div style="font-weight:800;font-size:17px;margin-bottom:4px">${esc(name(id))}</div>${l.map((e,i)=>`<div style="display:flex;gap:8px;align-items:center;font-size:16px"><span>${i+1}e</span><span style="width:12px;height:12px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s==null?'–':e.s}</b></div>`).join('')}</div>`}).join(''):'<p>Nog geen scores. Speel een spel!</p>'}</div><button class="big">Sluiten</button>`);
   ov.style.position='fixed';ov.style.zIndex=30;ov.style.background='rgba(8,14,40,.95)';ov.querySelector('.big').onclick=()=>ov.remove()}
 function drawPlayer(){const b=$('#who');b.innerHTML=`<span style="width:30px;height:30px;border-radius:50%;background:${pcol(player)};display:inline-flex;align-items:center;justify-content:center;font-weight:800">${esc(player[0])}</span>${esc(player)}`}
 function choosePlayer(){const ov=overlay($('#home'),`<h3>Wie speelt er?</h3><div class="choices">${PLAYERS.map(([n,c])=>`<button class="choice" data-n="${n}" style="min-width:150px"><span style="width:70px;height:70px;border-radius:50%;background:${c};color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center">${n[0]}</span>${n}</button>`).join('')}</div>`);
@@ -1210,8 +1215,8 @@ function renderHome(){document.body.classList.toggle('pro',tab==='groot');
   $('#tab-klein').setAttribute('aria-selected',tab==='klein');$('#tab-groot').setAttribute('aria-selected',tab==='groot');
   $('#tiles').innerHTML=`<div class="grid">${GAMES.filter(g=>g.group===tab).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
   document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{beep(660,.08,'triangle');location.hash=t.dataset.id})}
-$('#tab-klein').onclick=()=>{tab='klein';store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
-$('#tab-groot').onclick=()=>{tab='groot';store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
+const setTab=t=>{if(tab===t)return;tab=t;store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
+for(const t of['klein','groot']){const b=$('#tab-'+t);b.addEventListener('click',()=>setTab(t));b.addEventListener('pointerup',()=>setTab(t));b.addEventListener('touchend',()=>setTab(t))}
 $('#buddy').onclick=()=>{const b=$('#buddy');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(tab==='groot'){tune([392,523,784]);say('Klaar voor de start? Go!')}else{beep(700,.08,'square');setTimeout(()=>beep(900,.1,'square'),120);say('Woef woef! Hoi, ik ben Zoë!')}};
 renderHome();
 let stop=null;
