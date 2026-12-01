@@ -752,13 +752,27 @@ start(stage,K=false){
     const st=[[0,rows-1]];g[rows-1][0].v=1;const D={n:[0,-1,'s'],s:[0,1,'n'],e:[1,0,'w'],w:[-1,0,'e']};
     while(st.length){const[cx,cy]=st[st.length-1];const nb=Object.entries(D).filter(([k,[dx,dy]])=>g[cy+dy]&&g[cy+dy][cx+dx]&&!g[cy+dy][cx+dx].v);
       if(!nb.length){st.pop();continue}const[k,[dx,dy,o]]=nb[Math.random()*nb.length|0];g[cy][cx][k]=0;g[cy+dy][cx+dx][o]=0;g[cy+dy][cx+dx].v=1;st.push([cx+dx,cy+dy])}
+    // Finish (rechtsboven) moet een doodlopend eind zijn: anders liggen er gangen achter de vlag die je niet kunt bereiken.
+    const FX=cols-1,FY=0,DIRS=[['n',0,-1,'s'],['s',0,1,'n'],['e',1,0,'w'],['w',-1,0,'e']];
+    const reach=(bx,by)=>{const seen=new Set([by*cols+bx]),q=[[0,rows-1]];if(!(bx===0&&by===rows-1))seen.add((rows-1)*cols);else q.length=0;
+      while(q.length){const[cx,cy]=q.pop();for(const[k,dx,dy]of DIRS){const nx=cx+dx,ny=cy+dy;if(g[cy][cx][k]||!g[ny]||!g[ny][nx]||seen.has(ny*cols+nx))continue;seen.add(ny*cols+nx);q.push([nx,ny])}}return seen};
+    for(let guard=0;guard<cols*rows;guard++){const open=DIRS.filter(([k])=>!g[FY][FX][k]);if(open.length<=1)break;
+      // sluit een uitgang van de finish en verbind het afgesneden stuk ergens anders met de rest
+      const[k,dx,dy,o]=open[open.length-1];g[FY][FX][k]=1;g[FY+dy][FX+dx][o]=1;
+      const main=reach(FX,FY),opts=[];
+      for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){if(main.has(yy*cols+xx))continue;
+        for(const[k2,ddx,ddy,o2]of DIRS){const nx=xx+ddx,ny=yy+ddy;if(g[ny]&&g[ny][nx]&&main.has(ny*cols+nx)&&!(nx===FX&&ny===FY))opts.push([xx,yy,k2,nx,ny,o2])}}
+      if(!opts.length){g[FY][FX][k]=0;g[FY+dy][FX+dx][o]=0;break}
+      const[ax,ay,ak,bx2,by2,bo]=opts[Math.random()*opts.length|0];g[ay][ax][ak]=0;g[by2][bx2][bo]=0}
     pos={x:0,y:rows-1,dx:0,dy:rows-1};trail=[[0,rows-1]];won=false;t0=performance.now();
-    stars=[];for(let i=0;i<3;i++)stars.push({x:1+Math.random()*(cols-2)|0,y:Math.random()*rows|0,got:0});
+    // Sterren: altijd op een bereikbaar vakje, nooit op start of finish, nooit twee op hetzelfde vakje
+    const ok=reach(FX,FY),free=[];for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++)if(ok.has(yy*cols+xx)&&!(xx===0&&yy===rows-1)&&!(xx===FX&&yy===FY))free.push([xx,yy]);
+    stars=[];for(let i=0;i<3&&free.length;i++){const[sx,sy]=free.splice(Math.random()*free.length|0,1)[0];stars.push({x:sx,y:sy,got:0})}
     size();info([['d-l','Level '+lvl],['d-s','★ 0/3']])}
   function move(dx,dy){if(won)return false;const cl=g[pos.y][pos.x],k=dx>0?'e':dx<0?'w':dy>0?'s':'n';if(cl[k])return false;
     pos.x+=dx;pos.y+=dy;trail.push([pos.x,pos.y]);beep(400+pos.x*20,.03,'triangle',.05);
     for(const s of stars)if(!s.got&&s.x===pos.x&&s.y===pos.y){s.got=1;beep(1180,.1,'triangle');setInfo('d-s','★ '+stars.filter(s=>s.got).length+'/3')}
-    if(pos.x===cols-1&&pos.y===0)win();return true}
+    if(pos.x===cols-1&&pos.y===0){if(stars.every(s=>s.got))win();else{beep(220,.15,'square',.05);setInfo('d-s','Pak eerst alle sterren!');if(K)say('Pak eerst alle sterren!')}}return true}
   function win(){won=true;const sec=((performance.now()-t0)/1000).toFixed(1),n=stars.filter(s=>s.got).length;tune([523,659,784,1047]);lvl++;store.set(KEY,lvl);if(K)say('Hoera! Zoë heeft haar bot!');
     ov.innerHTML=`<h3>Gehaald!</h3><p>${sec} seconden · ${'★'.repeat(n)}${'☆'.repeat(3-n)}</p>${sb((K?'doolhof-klein':'doolhof')+':level '+(lvl-1),+sec,true,' sec')}<button class="big">Level ${lvl}</button><button class="choice" style="min-width:0">Terug naar level 1</button>`;ov.hidden=false;
     const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.hidden=true;build()};b[1].onclick=()=>{lvl=1;store.set(KEY,1);ov.hidden=true;build()}}
@@ -770,7 +784,7 @@ start(stage,K=false){
   c.addEventListener('pointerdown',e=>{const[tx,ty]=cellAt(e);if(Math.abs(tx-pos.x)+Math.abs(ty-pos.y)<=1){dragging=true;try{c.setPointerCapture(e.pointerId)}catch(_){};follow(e)}});
   c.addEventListener('pointermove',e=>{if(dragging)follow(e)});c.addEventListener('pointerup',()=>dragging=false);
   const key=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();move(...m)}};addEventListener('keydown',key);
-  const ov=overlay(stage,`<h3>Doolhof</h3><p>${K?'Zet je vinger op Zoë en breng haar naar het bot. Pak onderweg de sterren!':'Zet je vinger op de gele bal en veeg door de gangen naar de vlag. Pak onderweg de sterren!'}</p><button class="big">Start level ${lvl}</button>`);
+  const ov=overlay(stage,`<h3>Doolhof</h3><p>${K?'Zet je vinger op Zoë en breng haar naar het bot. Pak eerst alle sterren, dan mag je naar het bot!':'Zet je vinger op de gele bal en veeg door de gangen. Pak eerst alle sterren, dan mag je naar de vlag!'}</p><button class="big">Start level ${lvl}</button>`);
   ov.querySelector('button').onclick=()=>{ov.hidden=true;t0=performance.now()};
   build();
   const stop=loopOn(dt=>{x.fillStyle=K?'#c9f0c0':'#2b2140';x.fillRect(0,0,c.W,c.H);if(!g)return;
