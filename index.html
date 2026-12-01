@@ -54,6 +54,10 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;gap:14px;background:rgba(16,32,90,.9);text-align:center;padding:20px}
 .overlay[hidden]{display:none}
+.tnet{color:#9aa4b8;font-size:clamp(13px,2.2vw,16px);margin-top:-4px}.tnet b{color:#ff7a1a;letter-spacing:.15em}.ttt.k .tnet{color:#6a4a00}
+.ocode{display:flex;gap:8px}.ocode span{width:46px;height:56px;border-radius:10px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:700 30px "Chakra Petch",sans-serif;color:#fff}
+.okeys{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:560px}.okeys button{width:42px;height:42px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font:700 18px "Chakra Petch",sans-serif}
+
 .ppl{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:3px;background:rgba(0,0,0,.55);border-radius:10px;padding:3px 7px;height:28px;color:#fff;font-weight:800;font-size:14px}.ppl svg{height:20px;width:auto}
 
 @media (orientation:portrait){#galgbox{flex-direction:column;overflow-y:auto}#galgbox>*{max-width:100%!important}}
@@ -236,7 +240,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 25 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 26 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1234,11 +1238,24 @@ start(stage){
 }};
 
 /* ================= Spelers en highscores (via store, later te koppelen aan Supabase) ================= */
+/* ===== Supabase (gezinsproject, eigen schema's games en edu). Alles werkt ook zonder verbinding. ===== */
+const DEVNAME=(()=>{const ua=navigator.userAgent;return/iPhone/.test(ua)?'iPhone':(/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1))?'iPad':/Android/.test(ua)?'Android':'computer'})();
+const SB={url:'https://zopnuwnwceislikkvvsv.supabase.co',key:'sb_publishable_TfAtjPgAPcGi2t8iAHTUOQ_VfW_KHHW'};
+const cloud={ok:null,
+  async req(schema,path,opt={}){const h={apikey:SB.key,'Accept-Profile':schema,'Content-Profile':schema};if(opt.body){h['Content-Type']='application/json';h.Prefer='return=minimal'}
+    const r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok)throw new Error(r.status);cloud.ok=true;return opt.body?null:r.json()},
+  queue(rec){const q=store.get('outbox',[]);q.push(rec);store.set('outbox',q.slice(-200));this.flush()},
+  async flush(){const q=store.get('outbox',[]);if(!q.length||this.busy)return;this.busy=true;try{await this.req('games','scores',{method:'POST',body:q});store.set('outbox',[])}catch(e){cloud.ok=false}this.busy=false},
+  async pull(){try{const rows=await this.req('games','scores?select=game,player,score,low,created_at&order=created_at.desc&limit=3000');const all=store.get('scores',{});
+      const key=(g,e)=>g+'|'+e.n+'|'+e.s+'|'+Math.round(e.at/1000);const have=new Set();for(const g in all)for(const e of all[g])have.add(key(g,e));
+      for(const r of rows){const e={n:r.player,s:+r.score,at:Date.parse(r.created_at),low:r.low};if(have.has(key(r.game,e)))continue;have.add(key(r.game,e));(all[r.game]=all[r.game]||[]).push(e)}
+      for(const g in all){const low=all[g][0]&&all[g][0].low;all[g].sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=all[g].slice(0,60)}store.set('scores',all)}catch(e){cloud.ok=false}}};
 const PLAYERS=[['Sven','#ff7a1a'],['Samantha','#9b4dea'],['Frans','#2f7cf6'],['Zoë','#ff5fa2']];
 let player=store.get('speler','Sven');
 const pcol=n=>(PLAYERS.find(p=>p[0]===n)||['','#888'])[1];
 const Scores={
-  add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,40);store.set('scores',all);return e.at},
+  add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,60);store.set('scores',all);
+    if(isFinite(s))cloud.queue({game:g,player,score:s,low:!!low,device:DEVNAME,created_at:new Date(e.at).toISOString()});return e.at},
   top(g){return(store.get('scores',{})[g]||[])},
   top4(g){const l=this.top(g),seen=new Set(),out=[];for(const e of l)if(!seen.has(e.n)){seen.add(e.n);out.push(e)}for(const[n]of PLAYERS)if(!seen.has(n))out.push({n,s:null});return out.slice(0,4)},all(){return store.get('scores',{})}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -1580,26 +1597,41 @@ start(stage){
     '<svg viewBox="0 0 100 100"><path d="M58 12a38 38 0 1 0 30 60a30 30 0 0 1-30-60z" fill="#5b6cff"/><circle cx="72" cy="22" r="4" fill="#ffcf33"/><circle cx="84" cy="44" r="3" fill="#ffcf33"/></svg>']
     :['<svg viewBox="0 0 100 100"><path d="M22 22L78 78M78 22L22 78" stroke="#ff7a1a" stroke-width="14" stroke-linecap="round"/></svg>','<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#00beff" stroke-width="14"/></svg>'];
   const NM=K?['Zon','Maan']:['Kruisje','Rondje'];
-  let b,turn=0,first=0,cpu=false,hard=false,score=[0,0,0],done=false;
+  let b,turn=0,first=0,cpu=false,hard=false,score=[0,0,0],done=false,net=null,rnd=0;
   const win=(bb)=>{for(const l of L)if(bb[l[0]]!=null&&bb[l[0]]===bb[l[1]]&&bb[l[0]]===bb[l[2]])return l;return null};
   function mm(bb,p){const w=win(bb);if(w)return bb[w[0]]===1?10:-10;if(bb.every(v=>v!=null))return 0;let best=p===1?-99:99;
     for(let i=0;i<9;i++)if(bb[i]==null){bb[i]=p;const s=mm(bb,1-p);bb[i]=null;best=p===1?Math.max(best,s):Math.min(best,s)}return best}
   function cpuMove(){const free=b.map((v,i)=>v==null?i:-1).filter(i=>i>=0);let pick;
     if(hard||Math.random()<.55){let bs=-99;for(const i of free){b[i]=1;const s=mm(b,0)+Math.random()*.5;b[i]=null;if(s>bs){bs=s;pick=i}}}else pick=free[Math.random()*free.length|0];
     place(pick)}
-  function render(line){wrap.innerHTML=`<div class="tbar"><span class="${turn===0&&!done?'on':''}">${SYM[0]}${cpu?'Jij':NM[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}">${SYM[1]}${cpu?(K?'Zoë':'Sven'):NM[1]} <b>${score[1]}</b></span></div><div class="tgrid">${b.map((v,i)=>`<button data-i="${i}" class="${line&&line.includes(i)?'w':''}">${v==null?'':SYM[v]}</button>`).join('')}</div>`;
-    wrap.querySelectorAll('.tgrid button').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(done||b[i]!=null||(cpu&&turn===1))return;place(i)})}
+  function render(line){wrap.innerHTML=`<div class="tbar"><span class="${turn===0&&!done?'on':''}">${SYM[0]}${net?(net.me===0?'Jij':net.peerName||NM[0]):cpu?'Jij':NM[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}">${SYM[1]}${net?(net.me===1?'Jij':net.peerName||NM[1]):cpu?(K?'Zoë':'Sven'):NM[1]} <b>${score[1]}</b></span></div>${net?`<div class="tnet">Kamer <b>${net.code}</b> · ${!net.peer?'wachten op de ander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tgrid">${b.map((v,i)=>`<button data-i="${i}" class="${line&&line.includes(i)?'w':''}">${v==null?'':SYM[v]}</button>`).join('')}</div>`;
+    wrap.querySelectorAll('.tgrid button').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(done||b[i]!=null||(cpu&&turn===1)||(net&&(turn!==net.me||!net.peer)))return;place(i);if(net)net.send({t:'move',i})})}
   function place(i){b[i]=turn;beep(turn?520:700,.08,'triangle');const w=win(b);
     if(w){done=true;score[turn]++;render(w);tune([523,659,784,1047]);const nm=cpu?(turn===0?'Jij':K?'Zoë':'Sven'):NM[turn];say(cpu&&turn===0?'Jij wint!':nm+' wint!');setTimeout(()=>{if(!stopped)endRound(cpu&&turn===0?'Jij wint!':nm+' wint!')},1100);return}
     if(b.every(v=>v!=null)){done=true;score[2]++;render();beep(300,.2,'sine');setTimeout(()=>{if(!stopped)endRound('Gelijkspel!')},900);return}
     turn=1-turn;render();if(cpu&&turn===1)setTimeout(()=>{if(!stopped&&!done)cpuMove()},500)}
   function endRound(t){ov.innerHTML=`<h3>${t}</h3><p>${cpu?'Jij':NM[0]} ${score[0]} · ${score[1]} ${cpu?(K?'Zoë':'Sven'):NM[1]}</p><button class="big">Nog een rondje</button><button class="choice" style="min-width:0">Ander spel kiezen</button>`;ov.hidden=false;
-    const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;round()};bt[1].onclick=menu}
-  function round(){b=Array(9).fill(null);done=false;first=1-first;turn=first;render();if(cpu&&turn===1)setTimeout(()=>{if(!stopped)cpuMove()},600)}
-  function menu(){score=[0,0,0];ov.innerHTML=`<h3>${K?'Zon en maan':'Drie op een rij'}</h3><p>Wie maakt als eerste drie op een rij? Recht, of schuin!</p><div class="choices"><button class="choice" data-m="2">Met z'n tweeën</button><button class="choice" data-m="c">Tegen ${K?'Zoë':'Sven'}</button>${K?'':'<button class="choice" data-m="h">Tegen Sven (moeilijk)</button>'}</div>`;ov.hidden=false;
-    ov.querySelectorAll('button').forEach(e=>e.onclick=()=>{cpu=e.dataset.m!=='2';hard=e.dataset.m==='h';first=1;ov.hidden=true;round()})}
+    const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;if(net)net.send({t:'new',n:rnd+1});round()};bt[1].onclick=()=>{leave();menu()}}
+  function round(){rnd++;b=Array(9).fill(null);done=false;first=1-first;turn=first;render();if(cpu&&turn===1)setTimeout(()=>{if(!stopped)cpuMove()},600)}
+  function menu(){score=[0,0,0];ov.innerHTML=`<h3>${K?'Zon en maan':'Drie op een rij'}</h3><p>Wie maakt als eerste drie op een rij? Recht, of schuin!</p><div class="choices"><button class="choice" data-m="2">Met z'n tweeën</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button><button class="choice" data-m="c">Tegen ${K?'Zoë':'Sven'}</button>${K?'':'<button class="choice" data-m="h">Tegen Sven (moeilijk)</button>'}</div>`;ov.hidden=false;
+    ov.querySelectorAll('button').forEach(e=>e.onclick=()=>{if(e.dataset.m==='o')return online();cpu=e.dataset.m!=='2';hard=e.dataset.m==='h';first=1;rnd=0;ov.hidden=true;round()})}
+  function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Maak een kamer en geef de code aan de ander, of vul de code van de ander in.</p><div class="choices"><button class="choice" data-o="new">Kamer maken</button></div><div class="ocode">${[0,1,2,3].map(()=>'<span></span>').join('')}</div><div class="okeys">${'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del">⌫</button></div><button class="choice" data-o="back" style="min-width:0">Terug</button>`;
+    let code='';const show=()=>ov.querySelectorAll('.ocode span').forEach((sp,i)=>sp.textContent=code[i]||'');
+    ov.querySelector('[data-o=new]').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];join(c,0)};
+    ov.querySelector('[data-o=back]').onclick=menu;
+    ov.querySelectorAll('[data-k]').forEach(k=>k.onclick=()=>{if(k.dataset.k==='del')code=code.slice(0,-1);else if(code.length<4)code+=k.dataset.k;show();if(code.length===4)join(code,1)})}
+  async function join(code,me){ov.innerHTML=`<h3>Verbinden…</h3><p>Kamer ${code}</p>`;
+    try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sbc=window.__sbc||(window.__sbc=createClient(SB.url,SB.key));
+      const ch=sbc.channel('ttt-'+(K?'k-':'')+code,{config:{broadcast:{self:false},presence:{key:me+'-'+Math.random().toString(36).slice(2,7)}}});
+      net={code,me,peer:false,ch,send:m=>ch.send({type:'broadcast',event:'m',payload:m})};
+      ch.on('broadcast',{event:'m'},({payload:m})=>{if(!net)return;if(m.t==='move'&&!done&&turn!==net.me&&b[m.i]==null)place(m.i);if(m.t==='new'&&m.n>rnd){ov.hidden=true;round()}if(m.t==='hi'){net.peerName=m.name;render()}});
+      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;if(net.peer&&!was){net.send({t:'hi',name:player});tune([523,784])}render()});
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});score=[0,0,0];first=1;rnd=0;cpu=false;ov.hidden=true;round()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){fail()}})}
+    catch(e){fail()}}
+  function fail(){leave();ov.innerHTML=`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`;ov.hidden=false;ov.querySelector('.big').onclick=menu}
+  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}}
   let stopped=false;const ov=overlay(stage,'');menu();
-  return()=>{stopped=true};
+  return()=>{stopped=true;leave()};
 }}}
 const tttKid=tttGame(true),ttt=tttGame(false);
 
@@ -1921,18 +1953,24 @@ start(stage){
   let miss=0;function wrong(){miss++;streak=0;beep(220,.15,'triangle',.08)}
   function right(b){busy=true;const pts=Math.max(2,10-miss*3)+Math.min(5,streak);score+=pts;streak++;miss=0;if(b)b.classList.add('good');tune([659,880]);setInfo('pa-s','Punten '+score);
     box.insertAdjacentHTML('beforeend',`<div class="palok">+${pts}</div>`);setTimeout(next,1000)}
-  function finish(){tune([523,659,784,1047]);confettiOn(stage);ov.innerHTML=`<h3>¡Muy bien!</h3><p>${score} punten bij ${PAL.LV[lv].n}</p>${sb('palabras:'+PAL.LV[lv].n,score,false,' punten')}<button class="big">${lv<2?'Volgend niveau: '+PAL.LV[lv+1].n:'Nog een keer'}</button><button class="choice" style="min-width:0">Kies niveau</button>`;ov.hidden=false;
-    const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;if(lv<2)lv++;go()};bt[1].onclick=menu}
+  function finish(){tune([523,659,784,1047]);confettiOn(stage);ov.innerHTML=`<h3>¡Muy bien!</h3><p>${score} punten bij ${PAL.LV[lv].n}</p>${sb('palabras:'+PAL.LV[lv].n,score,false,' punten')}<button class="big">${lv<PAL.LV.length-1?'Volgend niveau: '+PAL.LV[lv+1].n:'Nog een keer'}</button><button class="choice" style="min-width:0">Kies niveau</button>`;ov.hidden=false;
+    const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;if(lv<PAL.LV.length-1)lv++;go()};bt[1].onclick=menu}
   function go(){round=0;score=0;streak=0;miss=0;store.set('pal_lv',lv);next()}
   const ov=overlay(stage,'');
   function menu(){ov.innerHTML=`<h3>Palabras</h3><p>Lees Spaanse woordjes. Met de luidspreker hoor je hoe je ze uitspreekt.</p><div class="choices">${PAL.LV.map((l,i)=>`<button class="choice" data-l="${i}" style="min-width:0">${l.n}</button>`).join('')}</div>`;ov.hidden=false;
     ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;ov.hidden=true;go()})}
-  lv=store.get('pal_lv',0);menu();
+  lv=Math.min(store.get('pal_lv',0),PAL.LV.length-1);menu();
   return()=>{stopped=true;try{speechSynthesis.cancel()}catch(e){}};
 }};
 
 const PPL_P='<path d="M12 4a3.5 3.5 0 110 7a3.5 3.5 0 010-7zM5 20c0-4 3-7 7-7s7 3 7 7z"/>';
 const PPL1=`<svg viewBox="0 0 24 24" fill="#fff">${PPL_P}</svg>`,PPL2=`<svg viewBox="0 0 38 24" fill="#fff"><g transform="translate(-3 0)">${PPL_P}</g><g transform="translate(14 0)" fill="#ffcf33">${PPL_P}</g></svg><b>2</b>`;
+/* Lesstof uit Supabase (schema edu); ingebouwde lijsten blijven de reserve */
+function eduApply(d){if(!d)return;try{if(d.a&&d.a.letters){const ok=d.a.letters.filter(L=>LT.up[L]&&LT.lo[L.toLowerCase()]);if(ok.length>=5)LT.ORDER.splice(0,LT.ORDER.length,...ok);Object.assign(LT.NAME,d.a.letter_names||{})}
+  if(d.w&&d.w.length){const lv=d.w.map(l=>({n:l.name,w:(l.words||[]).filter(w=>PAL.I[w])})).filter(l=>l.w.length>=3);if(lv.length)PAL.LV.splice(0,PAL.LV.length,...lv)}}catch(e){}}
+eduApply(store.get('edu',null));
+(async()=>{try{const[a]=await cloud.req('edu','alphabets?code=eq.es&select=letters,letter_names');const w=await cloud.req('edu','word_levels?lang=eq.es&select=level,name,words&order=level');const d={a,w};store.set('edu',d);eduApply(d)}catch(e){}})();
+cloud.flush();cloud.pull();addEventListener('online',()=>{cloud.flush();cloud.pull()});
 const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,letras,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,palabras];
 
 let tab=store.get('tab','klein');
