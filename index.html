@@ -54,6 +54,8 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;gap:14px;background:rgba(16,32,90,.9);text-align:center;padding:20px}
 .overlay[hidden]{display:none}
+.ppl{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:3px;background:rgba(0,0,0,.55);border-radius:10px;padding:3px 7px;height:28px;color:#fff;font-weight:800;font-size:14px}.ppl svg{height:20px;width:auto}
+
 @media (orientation:portrait){#galgbox{flex-direction:column;overflow-y:auto}#galgbox>*{max-width:100%!important}}
 @media (max-width:520px){.bar h2{display:none}.bar .pill{font-size:12px;padding:3px 7px}#ginfo{gap:4px!important;flex-wrap:wrap;justify-content:flex-end}}
 
@@ -234,7 +236,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 24 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 25 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1332,7 +1334,7 @@ start(stage){
 
 /* ================= Galgje (8+) ================= */
 const WORDS=['VOETBAL','TELEFOON','DINOSAURUS','PANNENKOEK','OLIFANT','RAKET','PIRAAT','KASTEEL','FIETS','TREIN','VLIEGTUIG','SCHILDPAD','AARDBEI','BANAAN','REGENBOOG','SNEEUWPOP','GIRAFFE','PINGUIN','ASTRONAUT','DOELPUNT','TRAMPOLINE','ZWEMBAD','VULKAAN','DRAAK','ROBOT','POMPOEN','SCHATKIST','KOMEET','HAMBURGER','POPCORN','KROKODIL','TOVENAAR','HELIKOPTER','BRANDWEER','ZONNEBRIL','SKATEBOARD','GITAAR','PLANEET','WATERVAL','EEKHOORN'];
-const hangman={id:'galgje',group:'groot',name:'Galgje',sub:'Raad het woord, alleen of tegen elkaar',tag:'8+',
+const hangman={duo:1,id:'galgje',group:'groot',name:'Galgje',sub:'Raad het woord, alleen of tegen elkaar',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M20 90h50M35 90V12h34v12" stroke="#e9eef8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="69" cy="32" r="8" fill="none" stroke="#ff7a1a" stroke-width="3"/><path d="M69 40v18M69 46l-8 6M69 46l8 6" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>${'R_K_T'.split('').map((c,i)=>`<text x="${92+i*13}" y="70" font-family="Chakra Petch" font-weight="700" font-size="15" fill="#fff">${c==='_'?'':c}</text><rect x="${91+i*13}" y="74" width="10" height="2" fill="#00beff"/>`).join('')}</svg>`,
 start(stage){
   const box=document.createElement('div');box.className='rk';box.id='galgbox';box.style.cssText='position:absolute;inset:0;display:flex;gap:2vw;align-items:center;justify-content:center;padding:12px';stage.appendChild(box);
@@ -1362,7 +1364,7 @@ start(stage){
 }};
 
 /* ================= Voetbal (tegen elkaar) ================= */
-const soccer={id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
+const soccer={duo:1,id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#1f7a3a"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*20}" width="10" height="100" fill="#238a42"/>`).join('')}<rect x="6" y="6" width="148" height="88" fill="none" stroke="#fff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="94" stroke="#fff" stroke-width="2"/><circle cx="80" cy="50" r="14" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="36" width="6" height="28" fill="#fff"/><rect x="154" y="36" width="6" height="28" fill="#fff"/><circle cx="40" cy="50" r="10" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><circle cx="120" cy="40" r="10" fill="#00beff" stroke="#fff" stroke-width="2"/><circle cx="92" cy="56" r="5" fill="#fff"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null;
@@ -1568,7 +1570,7 @@ start(stage){
 
 /* ---------- Boter, kaas en eieren: samen of tegen de computer ---------- */
 function tttGame(K){return{id:K?'drieopeenrij-klein':'drieopeenrij',group:K?'klein':'groot',name:K?'Zon en maan':'Drie op een rij',
-sub:K?'Om de beurt: wie heeft er drie op een rij?':'Boter, kaas en eieren met z\'n tweeën of tegen Sven',tag:K?'2 spelers':'2 spelers',
+sub:K?'Om de beurt: wie heeft er drie op een rij?':'Boter, kaas en eieren met z\'n tweeën of tegen Sven',tag:K?'4+':'6+',duo:1,
 art:K?`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe9b0"/><g stroke="#e0a000" stroke-width="4" stroke-linecap="round"><path d="M66 14v72M94 14v72M42 38h76M42 62h76"/></g><circle cx="54" cy="26" r="8" fill="#ffb020"/><path d="M80 44a8 8 0 1 0 6 12a6 6 0 0 1-6-12z" fill="#5b6cff"/><circle cx="106" cy="74" r="8" fill="#ffb020"/></svg>`
 :`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><g stroke="#00beff" stroke-opacity=".6" stroke-width="3"><path d="M66 12v76M94 12v76M40 37h80M40 63h80"/></g><g stroke="#ff7a1a" stroke-width="5" stroke-linecap="round"><path d="M46 18l12 12M58 18l-12 12M74 44l12 12M86 44l-12 12M102 70l12 12M114 70l-12 12"/></g><circle cx="108" cy="24" r="7" fill="none" stroke="#00beff" stroke-width="5"/><path d="M44 18L116 84" stroke="#fff" stroke-width="2" opacity=".6"/></svg>`,
 start(stage){
@@ -1929,6 +1931,8 @@ start(stage){
   return()=>{stopped=true;try{speechSynthesis.cancel()}catch(e){}};
 }};
 
+const PPL_P='<path d="M12 4a3.5 3.5 0 110 7a3.5 3.5 0 010-7zM5 20c0-4 3-7 7-7s7 3 7 7z"/>';
+const PPL1=`<svg viewBox="0 0 24 24" fill="#fff">${PPL_P}</svg>`,PPL2=`<svg viewBox="0 0 36 24" fill="#fff"><g transform="translate(-3 0)">${PPL_P}</g><g transform="translate(12 0)" fill="#ffcf33">${PPL_P}</g></svg><b>2</b>`;
 const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,letras,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,palabras];
 
 let tab=store.get('tab','klein');
@@ -1937,7 +1941,7 @@ function renderHome(){document.body.classList.toggle('pro',tab==='groot');
   $('#hsub').textContent=tab==='groot'?'Sven staat klaar. Wie verbreekt het record?':'Hoi! Ik ben Zoë. Kies maar een spelletje!';
   $('#buddy').innerHTML=tab==='groot'?SVEN:ZOE;
   $('#tab-klein').setAttribute('aria-selected',tab==='klein');$('#tab-groot').setAttribute('aria-selected',tab==='groot');
-  $('#tiles').innerHTML=`<div class="grid">${GAMES.filter(g=>g.group===tab).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
+  $('#tiles').innerHTML=`<div class="grid">${GAMES.filter(g=>g.group===tab).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="ppl" title="${g.duo?'1 of 2 spelers':'1 speler'}">${g.duo?PPL2:PPL1}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
   document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{beep(660,.08,'triangle');location.hash=t.dataset.id})}
 const setTab=t=>{if(tab===t)return;tab=t;store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
 for(const t of['klein','groot']){const b=$('#tab-'+t);b.addEventListener('click',e=>{e.preventDefault();setTab(t)});b.addEventListener('touchend',e=>{e.preventDefault();setTab(t)},{passive:false})}
