@@ -179,7 +179,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 16 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 17 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1267,7 +1267,7 @@ start(stage){
       if(hit===undefined||found.has(hit)){beep(220,.12,'triangle',.08);return}
       found.add(hit);tune([660,880]);setInfo('v-n','Gevonden: '+found.size+' / '+need);
       box.querySelectorAll('svg').forEach(s=>{const b=s.querySelector(`[data-i="${hit}"]`).getBBox();
-        s.insertAdjacentHTML('beforeend',`<ellipse cx="${b.x+b.width/2}" cy="${b.y+b.height/2}" rx="${b.width/2+7}" ry="${b.height/2+7}" fill="none" stroke="#ff2d55" stroke-width="5"/>`)});
+        s.insertAdjacentHTML('beforeend',`<ellipse cx="${b.x+b.width/2}" cy="${b.y+b.height/2}" rx="${b.width/2+7}" ry="${b.height/2+7}" fill="none" stroke="#1fb34a" stroke-width="5"/>`)});
       if(found.size===need)setTimeout(win,600)}))}
   function win(){const sec=Math.round((performance.now()-tS)/1000);confettiOn(stage);say('Hoera! Alles gevonden!');lvl=Math.min(4,lvl+1);store.set('q_verschillen',lvl);
     ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Alles gevonden!</h3>${sb('verschillen:'+need+' verschillen',sec,true,' sec')}<button class="big">Volgende plaat</button>`);
