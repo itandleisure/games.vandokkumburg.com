@@ -240,7 +240,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 26 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 27 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1604,7 +1604,7 @@ start(stage){
   function cpuMove(){const free=b.map((v,i)=>v==null?i:-1).filter(i=>i>=0);let pick;
     if(hard||Math.random()<.55){let bs=-99;for(const i of free){b[i]=1;const s=mm(b,0)+Math.random()*.5;b[i]=null;if(s>bs){bs=s;pick=i}}}else pick=free[Math.random()*free.length|0];
     place(pick)}
-  function render(line){wrap.innerHTML=`<div class="tbar"><span class="${turn===0&&!done?'on':''}">${SYM[0]}${net?(net.me===0?'Jij':net.peerName||NM[0]):cpu?'Jij':NM[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}">${SYM[1]}${net?(net.me===1?'Jij':net.peerName||NM[1]):cpu?(K?'Zoë':'Sven'):NM[1]} <b>${score[1]}</b></span></div>${net?`<div class="tnet">Kamer <b>${net.code}</b> · ${!net.peer?'wachten op de ander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tgrid">${b.map((v,i)=>`<button data-i="${i}" class="${line&&line.includes(i)?'w':''}">${v==null?'':SYM[v]}</button>`).join('')}</div>`;
+  function render(line){wrap.innerHTML=`<div class="tbar"><span class="${turn===0&&!done?'on':''}">${SYM[0]}${net?(net.me===0?'Jij':net.peerName||NM[0]):cpu?'Jij':NM[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}">${SYM[1]}${net?(net.me===1?'Jij':net.peerName||NM[1]):cpu?(K?'Zoë':'Sven'):NM[1]} <b>${score[1]}</b></span></div>${net?`<div class="tnet">Online · ${!net.peer?'wachten op een tegenstander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tgrid">${b.map((v,i)=>`<button data-i="${i}" class="${line&&line.includes(i)?'w':''}">${v==null?'':SYM[v]}</button>`).join('')}</div>`;
     wrap.querySelectorAll('.tgrid button').forEach(e=>e.onclick=()=>{const i=+e.dataset.i;if(done||b[i]!=null||(cpu&&turn===1)||(net&&(turn!==net.me||!net.peer)))return;place(i);if(net)net.send({t:'move',i})})}
   function place(i){b[i]=turn;beep(turn?520:700,.08,'triangle');const w=win(b);
     if(w){done=true;score[turn]++;render(w);tune([523,659,784,1047]);const nm=cpu?(turn===0?'Jij':K?'Zoë':'Sven'):NM[turn];say(cpu&&turn===0?'Jij wint!':nm+' wint!');setTimeout(()=>{if(!stopped)endRound(cpu&&turn===0?'Jij wint!':nm+' wint!')},1100);return}
@@ -1615,21 +1615,27 @@ start(stage){
   function round(){rnd++;b=Array(9).fill(null);done=false;first=1-first;turn=first;render();if(cpu&&turn===1)setTimeout(()=>{if(!stopped)cpuMove()},600)}
   function menu(){score=[0,0,0];ov.innerHTML=`<h3>${K?'Zon en maan':'Drie op een rij'}</h3><p>Wie maakt als eerste drie op een rij? Recht, of schuin!</p><div class="choices"><button class="choice" data-m="2">Met z'n tweeën</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button><button class="choice" data-m="c">Tegen ${K?'Zoë':'Sven'}</button>${K?'':'<button class="choice" data-m="h">Tegen Sven (moeilijk)</button>'}</div>`;ov.hidden=false;
     ov.querySelectorAll('button').forEach(e=>e.onclick=()=>{if(e.dataset.m==='o')return online();cpu=e.dataset.m!=='2';hard=e.dataset.m==='h';first=1;rnd=0;ov.hidden=true;round()})}
-  function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Maak een kamer en geef de code aan de ander, of vul de code van de ander in.</p><div class="choices"><button class="choice" data-o="new">Kamer maken</button></div><div class="ocode">${[0,1,2,3].map(()=>'<span></span>').join('')}</div><div class="okeys">${'ABCDEFGHJKLMNPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button data-k="del">⌫</button></div><button class="choice" data-o="back" style="min-width:0">Terug</button>`;
-    let code='';const show=()=>ov.querySelectorAll('.ocode span').forEach((sp,i)=>sp.textContent=code[i]||'');
-    ov.querySelector('[data-o=new]').onclick=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ';let c='';for(let i=0;i<4;i++)c+=A[Math.random()*A.length|0];join(c,0)};
-    ov.querySelector('[data-o=back]').onclick=menu;
-    ov.querySelectorAll('[data-k]').forEach(k=>k.onclick=()=>{if(k.dataset.k==='del')code=code.slice(0,-1);else if(code.length<4)code+=k.dataset.k;show();if(code.length===4)join(code,1)})}
-  async function join(code,me){ov.innerHTML=`<h3>Verbinden…</h3><p>Kamer ${code}</p>`;
-    try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sbc=window.__sbc||(window.__sbc=createClient(SB.url,SB.key));
+  let lobby=null;
+  async function sbClient(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Verbinden…</p>`;
+    try{const sbc=await sbClient();lobby=sbc.channel('lobby-ttt'+(K?'-k':''),{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
+      const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
+        ov.innerHTML=`<h3>Online spelen</h3><p>${open.length?'Tik op iemand om mee te spelen:':'Er wacht nog niemand. Start zelf een spel, dan ziet de ander jou hier staan.'}</p><div class="choices">${open.map(p=>`<button class="choice" data-r="${p.room}" style="min-width:0">${esc(p.name)} wacht op jou</button>`).join('')}</div><button class="big" data-o="new">Zelf een spel starten</button><button class="choice" data-o="back" style="min-width:0">Terug</button>`;
+        ov.querySelector('[data-o=new]').onclick=async()=>{const room=Math.random().toString(36).slice(2,8);lobby.mine=room;await lobby.track({name:player,room});join(room,0)};
+        ov.querySelector('[data-o=back]').onclick=()=>{leave();menu()};
+        ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;try{lobby.unsubscribe()}catch(e){}lobby=null;join(r,1)})};
+      lobby.on('presence',{event:'sync'},draw);lobby.subscribe(st=>{if(st==='SUBSCRIBED')draw();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  async function join(code,me){ov.innerHTML=`<h3>Verbinden…</h3>`;
+    try{const sbc=await sbClient();
       const ch=sbc.channel('ttt-'+(K?'k-':'')+code,{config:{broadcast:{self:false},presence:{key:me+'-'+Math.random().toString(36).slice(2,7)}}});
       net={code,me,peer:false,ch,send:m=>ch.send({type:'broadcast',event:'m',payload:m})};
       ch.on('broadcast',{event:'m'},({payload:m})=>{if(!net)return;if(m.t==='move'&&!done&&turn!==net.me&&b[m.i]==null)place(m.i);if(m.t==='new'&&m.n>rnd){ov.hidden=true;round()}if(m.t==='hi'){net.peerName=m.name;render()}});
-      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;if(net.peer&&!was){net.send({t:'hi',name:player});tune([523,784])}render()});
+      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;if(net.peer&&!was){net.send({t:'hi',name:player});tune([523,784]);if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}}render()});
       ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});score=[0,0,0];first=1;rnd=0;cpu=false;ov.hidden=true;round()}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){fail()}})}
     catch(e){fail()}}
   function fail(){leave();ov.innerHTML=`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`;ov.hidden=false;ov.querySelector('.big').onclick=menu}
-  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}}
+  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}}
   let stopped=false;const ov=overlay(stage,'');menu();
   return()=>{stopped=true;leave()};
 }}}
