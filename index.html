@@ -11,7 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: vrolijke speelhal voor een kind van 4 en 9, geen leeswerk nodig
    IDEA: een speelgoeddoos met grote, getekende spelkaarten
@@ -38,7 +38,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .tile{position:relative;background:var(--card);color:#22223a;border-radius:28px;padding:0;text-align:left;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.25),0 16px 30px rgba(0,0,0,.25);transition:transform .12s}
 .tile:active{transform:translateY(4px) scale(.98);box-shadow:0 4px 0 rgba(0,0,0,.25)}
 .tile svg{display:block;width:100%;aspect-ratio:16/10;height:auto}
-.tile .t{padding:10px 18px 14px}
+.tile .t{display:block;padding:10px 18px 14px}
 .tile b{display:block;font-size:28px;line-height:1.05;font-weight:800}
 .tile small{display:block;font-size:16px;color:#5a5a70}
 .tag{position:absolute;top:12px;right:12px;background:var(--red);color:#fff;font-weight:800;border-radius:99px;padding:2px 12px;font-size:15px}
@@ -71,6 +71,55 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .mc .f svg{width:78%;height:78%}
 .mc.done .f{animation:pop .5s}
 @keyframes pop{50%{transform:rotateY(180deg) scale(1.12)}}
+
+
+.top{flex-wrap:nowrap}
+.buddy-home{width:clamp(76px,10vw,110px);aspect-ratio:1;flex:none;background:none;padding:0}
+.buddy-home svg,.buddy-game svg{width:100%;height:100%;display:block}
+.hgroup{min-width:0}.hgroup p{margin:2px 0 0;font-size:clamp(16px,2vw,20px);opacity:.9}
+.hop{animation:hop .6s}
+@keyframes hop{30%{transform:translateY(-22px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}80%{transform:translateY(-6px)}}
+.buddy-home{animation:bob 3s ease-in-out infinite}.buddy-home.hop{animation:hop .6s}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.buddy-game{position:absolute;left:12px;bottom:10px;width:clamp(70px,9vw,100px);aspect-ratio:1;pointer-events:none;z-index:3}
+.buddy-game.pos-autootje{top:84px;bottom:auto}
+.buddy-game.pos-tekenen{left:auto;right:12px}
+body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
+@media (prefers-reduced-motion:reduce){.hop,.buddy-home{animation:none}}
+/* ===== Grote spelers: strakke donkere game-stijl ===== */
+.tabs{display:inline-flex;background:rgba(0,0,0,.25);border-radius:18px;padding:5px;gap:4px;margin-bottom:18px}
+.tabs button{background:none;color:#fff;font-weight:800;font-size:20px;padding:8px 22px;border-radius:14px;min-height:48px;opacity:.75}
+.tabs button[aria-selected=true]{background:var(--sun);color:#2a2000;opacity:1}
+.rk{background:radial-gradient(circle at 50% 0,#2c55c4,#13286a)}
+body.pro{--bg:#0b0e14;--bg2:#0f131b;--sun:#ff7a1a;font-family:"Chakra Petch",system-ui,sans-serif}
+body.pro #home{background:radial-gradient(ellipse at 15% -10%,rgba(255,122,26,.22),transparent 55%),radial-gradient(ellipse at 100% 110%,rgba(0,190,255,.18),transparent 55%),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/100% 32px,#0b0e14}
+body.pro .top h1{font-weight:700;letter-spacing:-.01em}
+body.pro .round{border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+body.pro .tabs{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);border-radius:12px}
+body.pro .tabs button{border-radius:8px;font-weight:700}
+body.pro .tabs button[aria-selected=true]{background:linear-gradient(135deg,#ff9a3c,#ff5a1a);color:#fff;box-shadow:0 0 18px rgba(255,106,26,.45)}
+body.pro .tile{background:#151a24;color:#fff;border-radius:14px;border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .15s,box-shadow .15s,border-color .15s}
+body.pro .tile:active,body.pro .tile:hover{border-color:rgba(255,122,26,.7);box-shadow:0 0 0 1px rgba(255,122,26,.5),0 0 28px rgba(255,106,26,.25)}
+body.pro .tile svg{filter:saturate(1.05) contrast(1.05)}
+body.pro .tile .t{padding:12px 16px 16px;border-top:2px solid #ff7a1a}
+body.pro .tile b{font-size:24px;font-weight:700}
+body.pro .tile small{color:#9aa4b8;font-size:15px}
+body.pro .tag{background:rgba(11,14,20,.8);border:1px solid rgba(255,255,255,.25);border-radius:6px;font-weight:600;font-size:13px;padding:1px 8px}
+body.pro .sec{color:#ff7a1a}
+body.pro .foot{color:#9aa4b8}
+body.pro .bar{background:#0f131b;border-bottom:2px solid #ff7a1a}
+body.pro .bar h2{font-weight:700}
+body.pro .pill{border-radius:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-weight:600}
+body.pro .overlay{background:rgba(6,8,12,.72);backdrop-filter:blur(3px)}
+body.pro .overlay h3{color:#fff;font-weight:700;text-shadow:0 0 24px rgba(255,122,26,.6)}
+body.pro .overlay p{color:#c9d1e0}
+body.pro .big{background:linear-gradient(135deg,#ff9a3c,#ff5a1a);color:#fff;border-radius:10px;font-weight:700;box-shadow:0 6px 0 #a33a00,0 0 26px rgba(255,106,26,.35)}
+body.pro .big:active{box-shadow:0 3px 0 #a33a00}
+body.pro .choice{background:#151a24;color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 6px 0 #05070a;font-weight:700}
+body.pro .rk{background:radial-gradient(ellipse at 50% 0,rgba(255,122,26,.18),transparent 60%),#0b0e14}
+body.pro #mem-board{background:radial-gradient(ellipse at 50% 0,rgba(0,190,255,.15),transparent 60%),#0b0e14}
+body.pro .mc .b{background:linear-gradient(135deg,rgba(255,122,26,.9),rgba(255,90,26,.6) 40%,transparent 40%) ,repeating-linear-gradient(45deg,#1c2230 0 8px,#151a24 8px 16px);border:2px solid rgba(255,122,26,.7);border-radius:10px;box-shadow:0 4px 0 #05070a}
+body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-radius:10px;box-shadow:0 0 18px rgba(0,190,255,.25)}
 @media (prefers-reduced-motion:reduce){.mc .in{transition:none}.mc.done .f{animation:none}}
 </style>
 </head>
@@ -79,13 +128,14 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 <!-- STARTSCHERM -->
 <section id="home" class="view on" aria-label="Kies een spel">
   <div class="top">
-    <h1>Kies een <span>spel!</span></h1>
+    <button class="buddy-home" id="buddy" aria-label="Zeg hoi"></button><div class="hgroup"><h1 id="htitle">Kies een <span>spel!</span></h1><p id="hsub"></p></div>
     <div class="sp"></div>
     <button class="round" id="fs" aria-label="Volledig scherm">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
     </button>
     <button class="round" id="snd" aria-label="Geluid aan of uit"></button>
   </div>
+  <div class="tabs" role="tablist"><button id="tab-klein" role="tab">Kleine spelers</button><button id="tab-groot" role="tab">Grote spelers</button></div>
   <div id="tiles"></div>
   <p class="foot">Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
@@ -115,7 +165,7 @@ function beep(f=440,d=.1,type='sine',vol=.15){
     g.gain.setValueAtTime(vol,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
     o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
-const tune=notes=>notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,'triangle'),i*120));
+const tune=notes=>{notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,'triangle'),i*120));const b=document.querySelector('.buddy-game');if(b){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}};
 function say(t){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${soundOn?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 drawSnd();
@@ -183,7 +233,9 @@ start(stage){
     x.fillStyle='rgba(255,255,255,.8)';for(let l=1;l<lanes;l++)for(let y=-60+off;y<H;y+=60)x.fillRect(L()+l*lw-3,y,6,30);
     for(const s of st.stars)star(laneX(s.l),s.y,lw*.22,s.a);
     for(const o of st.obs)car(laneX(o.l),o.y,o.c,true);
-    if(!(st.hurt>0&&Math.floor(st.hurt*10)%2))car(L()+st.px*road,H-carH()*1.1,'#ff5a4e');
+    if(!(st.hurt>0&&Math.floor(st.hurt*10)%2)){const zx=L()+st.px*road,zy=H-carH()*1.1;car(zx,zy,'#ff5a4e');const r=carW()*.32;
+      x.fillStyle='#b8784a';x.beginPath();x.ellipse(zx-r*.9,zy+r*.1,r*.35,r*.7,.3,0,7);x.ellipse(zx+r*.9,zy+r*.1,r*.35,r*.7,-.3,0,7);x.fill();
+      x.fillStyle='#fbe3c4';x.beginPath();x.arc(zx,zy,r,0,7);x.fill();x.fillStyle='#ff5fa2';x.fillRect(zx-r*.7,zy+r*.75,r*1.4,r*.25)}
   }
   let last=performance.now();
   function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();raf=requestAnimationFrame(loop)}
@@ -200,7 +252,7 @@ start(stage){
 
 /* ================= Spel 1: Race ================= */
 const race={id:'race',group:'groot',name:'Nachtrace',sub:'Snelheid, nitro en inhalen op het nachtcircuit',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#1c2347"/></linearGradient><linearGradient id="hl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c0" stop-opacity=".7"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient></defs><rect width="160" height="100" fill="url(#rg)"/><rect x="40" width="80" height="100" fill="#2a2d37"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="34" y="${i*10}" width="6" height="10" fill="${i%2?'#e8251a':'#fff'}"/><rect x="120" y="${i*10}" width="6" height="10" fill="${i%2?'#e8251a':'#fff'}"/>`).join('')}<g fill="#fff" opacity=".7">${[0,1,2,3].map(i=>`<rect x="79" y="${i*28}" width="3" height="14"/>`).join('')}</g><path d="M60 58l-12-58h28z" fill="url(#hl)"/><g transform="translate(52 58)"><rect width="18" height="32" rx="5" fill="#e8251a"/><rect x="2" y="29" width="14" height="4" rx="1" fill="#111"/><rect x="3" y="8" width="12" height="7" rx="2" fill="#9fd8ff"/><rect x="8" width="2" height="32" fill="#fff" opacity=".8"/></g><g transform="translate(92 14)"><rect width="18" height="30" rx="5" fill="#3b82f6"/><rect x="3" y="17" width="12" height="6" rx="2" fill="#9fd8ff"/><rect x="2" y="27" width="5" height="3" fill="#ff3b30"/><rect x="11" y="27" width="5" height="3" fill="#ff3b30"/></g><circle cx="16" cy="30" r="3" fill="#ffd34d"/><circle cx="144" cy="70" r="3" fill="#ffd34d"/><text x="150" y="94" text-anchor="end" font-family="Baloo 2" font-weight="800" font-size="13" fill="#ffd34d">240 km/u</text></svg>`,
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1026"/><stop offset="1" stop-color="#1c2347"/></linearGradient><linearGradient id="hl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff6c0" stop-opacity=".7"/><stop offset="1" stop-color="#fff6c0" stop-opacity="0"/></linearGradient></defs><rect width="160" height="100" fill="url(#rg)"/><rect x="40" width="80" height="100" fill="#2a2d37"/>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<rect x="34" y="${i*10}" width="6" height="10" fill="${i%2?'#e8251a':'#fff'}"/><rect x="120" y="${i*10}" width="6" height="10" fill="${i%2?'#e8251a':'#fff'}"/>`).join('')}<g fill="#fff" opacity=".7">${[0,1,2,3].map(i=>`<rect x="79" y="${i*28}" width="3" height="14"/>`).join('')}</g><path d="M60 58l-12-58h28z" fill="url(#hl)"/><g transform="translate(52 58)"><rect width="18" height="32" rx="5" fill="#e8251a"/><rect x="2" y="29" width="14" height="4" rx="1" fill="#111"/><rect x="3" y="8" width="12" height="7" rx="2" fill="#9fd8ff"/><rect x="8" width="2" height="32" fill="#fff" opacity=".8"/></g><g transform="translate(92 14)"><rect width="18" height="30" rx="5" fill="#3b82f6"/><rect x="3" y="17" width="12" height="6" rx="2" fill="#9fd8ff"/><rect x="2" y="27" width="5" height="3" fill="#ff3b30"/><rect x="11" y="27" width="5" height="3" fill="#ff3b30"/></g><circle cx="16" cy="30" r="3" fill="#ffd34d"/><circle cx="144" cy="70" r="3" fill="#ffd34d"/><text x="150" y="94" text-anchor="end" font-family="Chakra Petch" font-weight="800" font-size="13" fill="#ffd34d">240 km/u</text></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,road,lanes=4,lw;
   const resize=()=>{fit();W=c.W;H=c.H;road=Math.min(W*.6,H*1.1);lw=road/lanes};resize();
@@ -266,7 +318,7 @@ start(stage){
     x.fillStyle='rgba(255,255,255,.6)';for(let l=1;l<lanes;l++)for(let y=-80+off;y<H;y+=80)x.fillRect(L()+l*lw-2,y,4,40);
     for(const l of st.lamps)for(const sx of[L()-40,L()+road+40]){if(sx<10||sx>W-10)continue;const lg=x.createRadialGradient(sx,l.y,2,sx,l.y,70);lg.addColorStop(0,'rgba(255,211,77,.35)');lg.addColorStop(1,'rgba(255,211,77,0)');x.fillStyle=lg;x.fillRect(sx-70,l.y-70,140,140);x.fillStyle='#ffd34d';x.beginPath();x.arc(sx,l.y,5,0,7);x.fill()}
     for(const s of st.items){const ix=laneX(s.l),r=lw*.17;x.save();x.translate(ix,s.y);
-      if(s.k==='n'){x.fillStyle='#1167d8';rr(-r*.6,-r,r*1.2,r*2,r*.4);x.fillStyle='#7fd0ff';rr(-r*.35,-r*.7,r*.25,r*1.4,3);x.fillStyle='#fff';x.font=`800 ${r*.8}px "Baloo 2"`;x.textAlign='center';x.textBaseline='middle';x.fillText('N',r*.12,0)}
+      if(s.k==='n'){x.fillStyle='#1167d8';rr(-r*.6,-r,r*1.2,r*2,r*.4);x.fillStyle='#7fd0ff';rr(-r*.35,-r*.7,r*.25,r*1.4,3);x.fillStyle='#fff';x.font=`800 ${r*.8}px "Chakra Petch"`;x.textAlign='center';x.textBaseline='middle';x.fillText('N',r*.12,0)}
       else{x.scale(Math.abs(Math.cos(s.a)),1);x.fillStyle='#ffd34d';x.beginPath();x.arc(0,0,r*.9,0,7);x.fill();x.fillStyle='#e0a000';x.beginPath();x.arc(0,0,r*.6,0,7);x.fill()}
       x.restore()}
     for(const o of st.obs)car(L()+lw*(o.lx+.5),o.y,o.c,true,o.truck);
@@ -276,15 +328,15 @@ start(stage){
     if(boosting){for(let i=0;i<3;i++){x.fillStyle=`rgba(${i?'127,208,255':'255,255,255'},${.8-i*.2})`;x.beginPath();x.ellipse(myX+(i-1)*carW()*.25,myY+carH()/2+10+Math.random()*12,4,10+Math.random()*14,0,0,7);x.fill()}
       x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=2;for(let i=0;i<6;i++){const sx=Math.random()*W,sy=Math.random()*H;x.beginPath();x.moveTo(sx,sy);x.lineTo(sx,sy+60);x.stroke()}}
     if(!(st.hurt>0&&Math.floor(st.hurt*10)%2))car(myX,myY,'#e8251a');
-    for(const f of fx){x.globalAlpha=Math.max(0,f.a);x.fillStyle=f.col;x.font='800 22px "Baloo 2",sans-serif';x.textAlign='center';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;
+    for(const f of fx){x.globalAlpha=Math.max(0,f.a);x.fillStyle=f.col;x.font='800 22px "Chakra Petch",sans-serif';x.textAlign='center';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;
     // HUD
-    x.textAlign='left';x.fillStyle='#fff';x.font='800 clamp(30px,5vw,46px) "Baloo 2",sans-serif';x.font=`800 ${Math.max(30,Math.min(46,W*.05))}px "Baloo 2",sans-serif`;
-    x.fillText(Math.round(st.speed*.4),16,H-46);x.font='700 16px "Baloo 2",sans-serif';x.fillStyle='#ffd34d';x.fillText('km/u',18,H-24);
+    x.textAlign='left';x.fillStyle='#fff';x.font='800 clamp(30px,5vw,46px) "Chakra Petch",sans-serif';x.font=`800 ${Math.max(30,Math.min(46,W*.05))}px "Chakra Petch",sans-serif`;
+    x.fillText(Math.round(st.speed*.4),16,H-46);x.font='700 16px "Chakra Petch",sans-serif';x.fillStyle='#ffd34d';x.fillText('km/u',18,H-24);
     x.fillStyle='rgba(255,255,255,.85)';x.fillText(`Level ${st.level} · ${(st.dist/900).toFixed(1)} km`,16,28);
     for(let i=0;i<3;i++){x.fillStyle=i<st.hp?'#e8251a':'rgba(255,255,255,.2)';rr(16+i*26,38,20,30,6)}
     const bw=Math.min(160,W*.2),bx=W-bw-16;x.fillStyle='rgba(255,255,255,.15)';rr(bx,16,bw,14,7);x.fillStyle='#2f9bff';rr(bx,16,bw*st.nitro,14,7);
-    x.fillStyle='#fff';x.font='700 14px "Baloo 2"';x.textAlign='right';x.fillText('nitro',bx-6,28);
-    if(st.banner){x.globalAlpha=Math.min(1,st.banner.a);x.fillStyle='#ffd34d';x.font=`800 ${Math.min(80,W*.1)}px "Baloo 2"`;x.textAlign='center';x.fillText(st.banner.t,W/2,H*.4);x.globalAlpha=1}
+    x.fillStyle='#fff';x.font='700 14px "Chakra Petch"';x.textAlign='right';x.fillText('nitro',bx-6,28);
+    if(st.banner){x.globalAlpha=Math.min(1,st.banner.a);x.fillStyle='#ffd34d';x.font=`800 ${Math.min(80,W*.1)}px "Chakra Petch"`;x.textAlign='center';x.fillText(st.banner.t,W/2,H*.4);x.globalAlpha=1}
     nb.style.opacity=st.nitro>0?1:.45;
   }
   let last=performance.now();
@@ -373,7 +425,7 @@ start(stage){
     x.save();x.beginPath();x.arc(b.x,b.y,R,0,7);x.clip();x.fillStyle=stripe?'#f8f6ee':col;x.fillRect(b.x-R,b.y-R,R*2,R*2);
     if(stripe){x.fillStyle=col;x.fillRect(b.x-R,b.y-R*.55,R*2,R*1.1)}
     const sh=x.createRadialGradient(b.x-R*.4,b.y-R*.45,1,b.x,b.y,R*1.1);sh.addColorStop(0,'rgba(255,255,255,.55)');sh.addColorStop(.35,'rgba(255,255,255,0)');sh.addColorStop(1,'rgba(0,0,0,.35)');x.fillStyle=sh;x.fillRect(b.x-R,b.y-R,R*2,R*2);x.restore();
-    if(b.n){x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,R*.48,0,7);x.fill();x.fillStyle='#111';x.font=`800 ${R*.7}px "Baloo 2",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(b.n,b.x,b.y+1)}}
+    if(b.n){x.fillStyle='#fff';x.beginPath();x.arc(b.x,b.y,R*.48,0,7);x.fill();x.fillStyle='#111';x.font=`800 ${R*.7}px "Chakra Petch",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(b.n,b.x,b.y+1)}}
   function draw(){
     const d=Math.min(devicePixelRatio||1,2);x.setTransform(d,0,0,d,0,0);
     const bg=x.createRadialGradient(c.W/2,c.H/2,50,c.W/2,c.H/2,c.W*.7);bg.addColorStop(0,'#2b2f3a');bg.addColorStop(1,'#0e1016');x.fillStyle=bg;x.fillRect(0,0,c.W,c.H);
@@ -403,8 +455,8 @@ start(stage){
     for(const b of balls)if(!b.in)ball(b);
     x.restore();
     x.textAlign='center';x.textBaseline='alphabetic';
-    if(msg){msg.a-=1/60;x.globalAlpha=Math.min(1,Math.max(0,msg.a));x.fillStyle='#ffd34d';x.font='800 20px "Baloo 2",sans-serif';x.fillText(msg.t,c.W/2,22);x.globalAlpha=1;if(msg.a<=0)msg=null}
-    else if(!moving&&!aim&&ov.hidden&&!over){x.fillStyle='rgba(255,255,255,.75)';x.font='700 16px "Baloo 2",sans-serif';x.fillText('Trek je vinger weg van de witte bal en laat los',c.W/2,22)}
+    if(msg){msg.a-=1/60;x.globalAlpha=Math.min(1,Math.max(0,msg.a));x.fillStyle='#ffd34d';x.font='800 20px "Chakra Petch",sans-serif';x.fillText(msg.t,c.W/2,22);x.globalAlpha=1;if(msg.a<=0)msg=null}
+    else if(!moving&&!aim&&ov.hidden&&!over){x.fillStyle='rgba(255,255,255,.75)';x.font='700 16px "Chakra Petch",sans-serif';x.fillText('Trek je vinger weg van de witte bal en laat los',c.W/2,22)}
   }
   let raf;const loop=()=>{physics();draw();raf=requestAnimationFrame(loop)};
   ov=overlay(stage,'');
@@ -468,7 +520,9 @@ start(stage){
 }});
 const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4+',[{n:3,lab:'3 paar'},{n:4,lab:'4 paar'},{n:6,lab:'6 paar'}]);
 const memG=makeMem('memory-groot','groot','Memory XL','Veel kaartjes, train je geheugen','8+',[{n:8,lab:'8 paar'},{n:12,lab:'12 paar'},{n:15,lab:'15 paar'}]);
+memG.art=`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M0 0h160v100H0z" fill="url(#mg)" opacity=".5"/><defs><radialGradient id="mg" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#00beff" stop-opacity=".5"/><stop offset="1" stop-color="#00beff" stop-opacity="0"/></radialGradient></defs>${[0,1,2,3,4].map(i=>{const px=12+i*29,open=i===1||i===3;return open?`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#1b2130" stroke="#00beff" stroke-width="1.5"/><path d="M${px+12} 31l8 15h-16z" fill="#9b4dea"/>`:`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2"/><path d="M${px} 26a4 4 0 014-4h10l-14 14z" fill="#ff7a1a"/>`}).join('')}${[0,1,2,3,4].map(i=>`<rect x="${12+i*29}" y="62" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2" opacity=".6"/>`).join('')}</svg>`;
 
+const ZOE=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><path d="M34 96q26 18 52 0l-4 14H38z" fill="#fbe3c4"/><ellipse cx="44" cy="110" rx="9" ry="5" fill="#fff3e3"/><ellipse cx="76" cy="110" rx="9" ry="5" fill="#fff3e3"/><g class="ear-l"><ellipse cx="24" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(18 24 56)"/></g><g class="ear-r"><ellipse cx="96" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(-18 96 56)"/></g><circle cx="60" cy="56" r="36" fill="#fbe3c4"/><ellipse cx="74" cy="48" rx="13" ry="12" fill="#e9b98a"/><ellipse cx="60" cy="74" rx="20" ry="14" fill="#fff3e3"/><circle cx="46" cy="52" r="6" fill="#2b1b14"/><circle cx="74" cy="52" r="6" fill="#2b1b14"/><circle cx="48" cy="50" r="2" fill="#fff"/><circle cx="76" cy="50" r="2" fill="#fff"/><ellipse cx="60" cy="67" rx="7" ry="5" fill="#3a2418"/><path d="M52 76q8 8 16 0" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M57 79q3 9 6 0z" fill="#ff7a9a"/><circle cx="38" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><circle cx="82" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><path d="M34 90q26 10 52 0" stroke="#ff5fa2" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 94c-4-5-10-1-6 4l6 5 6-5c4-5-2-9-6-4z" fill="#ffcf33"/></svg>`,SVEN=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 14l14 34-24 4z" fill="#ff7a1a"/><path d="M22 14l7 18-10 2z" fill="#2b1b14"/><path d="M98 14l-14 34 24 4z" fill="#ff7a1a"/><path d="M98 14l-7 18 10 2z" fill="#2b1b14"/><path d="M14 52q46-30 92 0l-8 22-38 34-38-34z" fill="#ff7a1a"/><path d="M22 70l38 38 38-38-14 2-24 14-24-14z" fill="#fff"/><path d="M16 46q44-24 88 0l-2 9q-42-22-84 0z" fill="#e8251a"/><path d="M104 48l12 6-10 6z" fill="#e8251a"/><rect x="28" y="58" width="26" height="15" rx="6" fill="#0b0e14"/><rect x="66" y="58" width="26" height="15" rx="6" fill="#0b0e14"/><rect x="52" y="62" width="16" height="4" fill="#0b0e14"/><path d="M33 62l8 0M71 62l8 0" stroke="#00beff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="60" cy="94" rx="7" ry="5" fill="#2b1b14"/><path d="M52 101q10 6 18-2" stroke="#2b1b14" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
 /* ================= Gedeeld: canvas-spel met lus ================= */
 function loopOn(fn){let raf,last=performance.now();const f=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);return()=>cancelAnimationFrame(raf)}
 const NLC=[['rood','#ff4b3e'],['blauw','#2f7cf6'],['geel','#ffc400'],['groen','#2fb34a'],['paars','#9b4dea'],['oranje','#ff8c1a'],['roze','#ff6fb1']];
@@ -575,9 +629,9 @@ start(stage){
 
 /* ================= Rekenrace (8+) ================= */
 const mathRace={id:'rekenen',group:'groot',name:'Rekenrace',sub:'Zo veel mogelijk sommen in 60 seconden',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#13286a"/><text x="80" y="44" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="30" fill="#fff">7 × 8 =</text>${[['54',20],['56',62],['63',104]].map(([t,a],i)=>`<rect x="${a}" y="58" width="36" height="28" rx="8" fill="${i===1?'#2fb34a':'#ffcf33'}"/><text x="${a+18}" y="78" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#222">${t}</text>`).join('')}<rect x="10" y="8" width="140" height="6" rx="3" fill="#2c3f86"/><rect x="10" y="8" width="90" height="6" rx="3" fill="#ff5a4e"/></svg>`,
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><ellipse cx="80" cy="0" rx="90" ry="40" fill="#ff7a1a" opacity=".1"/><rect x="14" y="10" width="132" height="4" rx="2" fill="#222a38"/><rect x="14" y="10" width="86" height="4" rx="2" fill="#ff7a1a"/><text x="80" y="50" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="28" fill="#fff">7 × 8 = <tspan fill="#ff7a1a">?</tspan></text>${[['54',14],['56',48],['63',82],['48',116]].map(([t,a],i)=>`<rect x="${a}" y="64" width="30" height="24" rx="4" fill="${i===1?'#19c37d':'#1b2130'}" stroke="${i===1?'#19c37d':'#ff7a1a'}"/><text x="${a+15}" y="81" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="13" fill="#fff">${t}</text>`).join('')}</svg>`,
 start(stage){
-  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,28px);padding:16px;background:radial-gradient(circle at 50% 0,#2c55c4,#13286a)';stage.appendChild(box);
+  const box=document.createElement('div');box.className='rk';box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,3vh,28px);padding:16px';stage.appendChild(box);
   const ov=overlay(stage,'');
   const MODES=[['plus','Plus tot 20'],['min','Min tot 20'],['keer','Tafels'],['mix','Mix tot 100']];
   let mode,q,score,streak,tleft,timer,best=store.get('reken',{}),busy=false;
@@ -586,8 +640,8 @@ start(stage){
     else{a=r(10,60);b=r(5,40);if(Math.random()<.5){op='+';ans=a+b}else{if(b>a)[a,b]=[b,a];op='−';ans=a-b}}
     const opts=new Set([ans]);while(opts.size<4){const d=ans+r(-6,6)+(op==='×'&&Math.random()<.4?(Math.random()<.5?a:-a):0);if(d>=0&&d!==ans)opts.add(d)}
     return{t:`${a} ${op} ${b}`,ans,opts:[...opts].sort(()=>Math.random()-.5)}}
-  function render(fb){box.innerHTML=`<div style="width:min(700px,92%);height:22px;background:rgba(255,255,255,.15);border-radius:11px;overflow:hidden"><div style="height:100%;width:${tleft/60*100}%;background:${tleft>15?'#ffcf33':'#ff5a4e'};transition:width .9s linear"></div></div>
-    <div style="font-size:clamp(54px,11vw,110px);font-weight:800;line-height:1">${q.t} = <span style="color:#ffcf33">?</span></div>
+  function render(fb){box.innerHTML=`<div style="width:min(700px,92%);height:22px;background:rgba(255,255,255,.15);border-radius:11px;overflow:hidden"><div style="height:100%;width:${tleft/60*100}%;background:${tleft>15?'var(--sun)':'#ff3b30'};transition:width .9s linear"></div></div>
+    <div style="font-size:clamp(54px,11vw,110px);font-weight:800;line-height:1">${q.t} = <span style="color:var(--sun)">?</span></div>
     <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,2vw,18px);width:min(760px,96%)">${q.opts.map(o=>`<button class="big" data-v="${o}" style="font-size:clamp(28px,5vw,46px);min-height:clamp(70px,14vh,110px);padding:0">${o}</button>`).join('')}</div>
     <div style="font-size:20px;min-height:30px">${fb||(streak>=3?`${streak} op rij! Dubbele punten`:'')}</div>`;
     box.querySelectorAll('button').forEach(b=>b.onclick=()=>answer(+b.dataset.v,b))}
@@ -651,7 +705,7 @@ start(stage){
 
 /* ================= Mollen meppen (8+) ================= */
 const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'6+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#6bd34a"/>${[[35,40],[80,40],[125,40],[35,78],[80,78],[125,78]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="7" fill="#5a3a1c"/>${i===1||i===5?`<g><path d="M${a-12} ${b}v-14a12 12 0 0124 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/><ellipse cx="${a}" cy="${b-10}" rx="4" ry="3" fill="#ff8fa3"/></g>`:''}`).join('')}<rect x="108" y="10" width="40" height="12" rx="4" fill="#c0392b" transform="rotate(20 128 16)"/><rect x="124" y="16" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 16)"/></svg>`,
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#14301f"/></linearGradient></defs><rect width="160" height="100" fill="url(#ml)"/>${[[35,42],[80,42],[125,42],[35,82],[80,82],[125,82]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="6" fill="#0c1a10"/>${i===1?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#f5c400"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:i===5?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:''}`).join('')}<text x="80" y="20" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="14" fill="#ff7a1a">+5</text><rect x="110" y="8" width="36" height="12" rx="2" fill="#c0392b" transform="rotate(20 128 14)"/><rect x="125" y="14" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 14)"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
   const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
@@ -676,18 +730,18 @@ start(stage){
     if(run){tleft-=dt;setInfo('m-t',Math.ceil(tleft)+'s');if(tleft<=0)end();spawnT-=dt;const speed=1+(45-tleft)/30;
       if(spawnT<=0){const free=holes.filter(o=>!o.k);if(free.length){const o=free[Math.random()*free.length|0];const r=Math.random();o.k=r<.2?'egel':r<.28?'goud':'mol';o.t=(1.3+Math.random()*.6)/speed;o.hit=0;o.up=0}spawnT=(.55+Math.random()*.4)/speed}}
     for(const o of holes){if(!o.k)continue;o.t-=dt;o.up=o.t>0?Math.min(1,o.up+dt*7):o.up-dt*6;if(o.up<=0&&o.t<=0){o.k=null;o.up=0}}
-    const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,'#7ddc5c');g.addColorStop(1,'#4caf3a');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
+    const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,'#2f5d3a');g.addColorStop(1,'#14301f');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
     for(const o of holes){x.fillStyle='#3a2412';x.beginPath();x.ellipse(o.x,o.y,o.r*1.2,o.r*.42,0,0,7);x.fill()}
     for(const o of holes)if(o.k)mole(o);
     for(const o of holes){x.fillStyle='#6e4a26';x.beginPath();x.ellipse(o.x,o.y+o.r*.12,o.r*1.25,o.r*.3,0,0,Math.PI);x.fill()}
-    for(const f of fx){f.y-=60*dt;f.l-=dt;x.globalAlpha=Math.max(0,f.l);x.fillStyle=f.c;x.font='800 34px "Baloo 2"';x.textAlign='center';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;fx=fx.filter(f=>f.l>0);
+    for(const f of fx){f.y-=60*dt;f.l-=dt;x.globalAlpha=Math.max(0,f.l);x.fillStyle=f.c;x.font='800 34px "Chakra Petch"';x.textAlign='center';x.fillText(f.t,f.x,f.y)}x.globalAlpha=1;fx=fx.filter(f=>f.l>0);
     if(hammer){hammer.t-=dt;x.save();x.translate(hammer.x,hammer.y);x.rotate(hammer.t>0?-.2:-.9);x.fillStyle='#a87b4f';x.fillRect(-4,-10,8,60);x.fillStyle='#c0392b';x.beginPath();x.roundRect(-30,-30,60,26,6);x.fill();x.restore();if(hammer.t<-.3)hammer=null}});
   const ov=overlay(stage,`<h3>Mollen meppen</h3><p>Tik de mollen voor 1 punt, gouden mollen voor 5. Niet op de egel, dat kost 5 punten!</p><button class="big">Start</button>`);ov.querySelector('button').onclick=go;
   return()=>{stop();ro.disconnect()};
 }};
 
 /* ================= Vossensprint: eigen endless runner (8+) ================= */
-const runner={id:'vossensprint',group:'groot',name:'Vossensprint',sub:'Rennen, springen, bukken en power-ups',tag:'8+',
+const runner={id:'vossensprint',group:'groot',name:'Vossensprint',sub:'Ren met Sven de vos: springen, bukken, power-ups',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffb76b"/><rect y="34" width="160" height="66" fill="#3f8f3a"/><path d="M62 34h36l50 66H12z" fill="#c98b4f"/><path d="M74 34l-22 66M86 34l22 66" stroke="#e8b47a" stroke-width="2"/>${[[10,30],[22,26],[140,28],[150,32]].map(([a,b])=>`<path d="M${a} ${b+8}l8-22 8 22z" fill="#1f5e2a"/>`).join('')}<rect x="88" y="44" width="16" height="7" rx="3" fill="#7a4a24"/><circle cx="74" cy="56" r="4" fill="#f5c400"/><circle cx="72" cy="66" r="5" fill="#f5c400"/><g transform="translate(80 86)"><path d="M10 -6q14 4 8 -14" stroke="#ff7a1a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse rx="10" ry="12" cy="-10" fill="#ff7a1a"/><circle cy="-24" r="8" fill="#ff7a1a"/><path d="M-7 -28l2-10 5 7zM7 -28l-2-10-5 7z" fill="#ff7a1a"/></g></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,base,hor,gy0;const D=7,FAR=70;
@@ -793,14 +847,14 @@ start(stage){
       else drawObs(o)}
     if(!foxDrawn)fox();
     // HUD
-    let hy=16;x.textAlign='left';x.font='700 16px "Baloo 2"';
+    let hy=16;x.textAlign='left';x.font='700 16px "Chakra Petch"';
     for(const[k,lab,col,max]of[['mag','Magneet','#e8251a',8],['veer','Veerschoenen','#2fb34a',8],['raket','Raketbord','#2f7cf6',6]])if(st.pw[k]>0){x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.roundRect(12,hy,170,24,12);x.fill();x.fillStyle=col;x.beginPath();x.roundRect(12,hy,170*st.pw[k]/max,24,12);x.fill();x.fillStyle='#fff';x.fillText(lab,22,hy+17);hy+=30}
     if(st.pw.schild>0){x.fillStyle='#fff';x.fillText('Schild actief',16,hy+16)}
-    for(const f of st.fx){x.globalAlpha=Math.min(1,f.l);x.fillStyle='#fff';x.strokeStyle='#13286a';x.lineWidth=6;x.font=`800 ${Math.min(64,W*.07)}px "Baloo 2"`;x.textAlign='center';x.strokeText(f.t,W/2,H*.3);x.fillText(f.t,W/2,H*.3);x.globalAlpha=1}
+    for(const f of st.fx){x.globalAlpha=Math.min(1,f.l);x.fillStyle='#fff';x.strokeStyle='#13286a';x.lineWidth=6;x.font=`800 ${Math.min(64,W*.07)}px "Chakra Petch"`;x.textAlign='center';x.strokeText(f.t,W/2,H*.3);x.fillText(f.t,W/2,H*.3);x.globalAlpha=1}
   }
   const stop=loopOn(dt=>{update(dt);draw()});
   const ov=overlay(stage,'');
-  function showStart(){ov.innerHTML=`<h3>Vossensprint</h3><p>Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Verzamel gouden eikels en power-ups!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Vossensprint</h3><p>Help Sven de vos zo ver mogelijk te komen. Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Verzamel gouden eikels en power-ups!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   function go(){reset();st.run=true;ov.hidden=true;tune([523,659,784])}
   function over(){const sc=Math.floor(st.dist)+st.coins*10;bank+=st.coins;store.set('vosEikels',bank);let rec='';if(sc>best){best=sc;store.set('vos',best);setInfo('v-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
     ov.innerHTML=`<h3>Au, gestruikeld!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} eikels = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} gouden eikels</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
@@ -810,16 +864,28 @@ start(stage){
 
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
 const GAMES=[kidrace,memK,balloons,sorter,paint,runner,race,pool,memG,mathRace,maze,moles];
-const GROUPS=[['klein','Voor kleine handjes'],['groot','Voor de stoere spelers']];
 
-$('#tiles').innerHTML=GROUPS.map(([gid,lab])=>`<h2 class="sec">${lab}</h2><div class="grid">${GAMES.filter(g=>g.group===gid).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`).join('');
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{beep(660,.08,'triangle');location.hash=t.dataset.id});
+let tab=store.get('tab','klein');
+function renderHome(){document.body.classList.toggle('pro',tab==='groot');
+  $('#htitle').innerHTML=tab==='groot'?'Kies je <span>game</span>':'Kies een <span>spel!</span>';
+  $('#hsub').textContent=tab==='groot'?'Sven de vos staat klaar. Wie verbreekt het record?':'Hoi! Ik ben Zoë. Kies maar een spelletje!';
+  $('#buddy').innerHTML=tab==='groot'?SVEN:ZOE;
+  $('#tab-klein').setAttribute('aria-selected',tab==='klein');$('#tab-groot').setAttribute('aria-selected',tab==='groot');
+  $('#tiles').innerHTML=`<div class="grid">${GAMES.filter(g=>g.group===tab).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
+  document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{beep(660,.08,'triangle');location.hash=t.dataset.id})}
+$('#tab-klein').onclick=()=>{tab='klein';store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
+$('#tab-groot').onclick=()=>{tab='groot';store.set('tab',tab);beep(600,.05,'triangle');renderHome()};
+$('#buddy').onclick=()=>{const b=$('#buddy');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(tab==='groot'){tune([392,523,784]);say('Klaar voor de start? Go!')}else{beep(700,.08,'square');setTimeout(()=>beep(900,.1,'square'),120);say('Woef woef! Hoi, ik ben Zoë!')}};
+renderHome();
 let stop=null;
 function route(){
   if(stop){stop();stop=null}
   const stage=$('#stage');stage.innerHTML='';$('#ginfo').innerHTML='';
   const g=GAMES.find(g=>g.id===location.hash.slice(1));
   $('#home').classList.toggle('on',!g);$('#game').classList.toggle('on',!!g);
+  document.body.classList.toggle('pro',g?g.group==='groot':tab==='groot');
+  const ob=document.querySelector('.buddy-game');if(ob)ob.remove();
+  if(g&&g.group==='klein'){const b=document.createElement('div');b.className='buddy-game pos-'+g.id;b.innerHTML=ZOE;$('#game').appendChild(b)}
   if(g){$('#gtitle').textContent=g.name;requestAnimationFrame(()=>{stop=g.start(stage)})}
 }
 $('#back').onclick=()=>{beep(440,.08,'triangle');location.hash='';if(location.hash.length>1)route()};
