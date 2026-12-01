@@ -20,7 +20,8 @@
    TYPE: Baloo 2, rond en dik; LAYOUT: tegels in een raster, spellen schermvullend */
 :root{color-scheme:light dark;--bg:#1b3a8c;--bg2:#13286a;--ink:#fff;--sun:#ffcf33;--red:#ff5a4e;--card:#fff8e6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overscroll-behavior:none}
+html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-ms-touch-action:pan-y;-webkit-text-size-adjust:100%}
+canvas,button{touch-action:none}
 #home{touch-action:pan-y}#game,#game *{touch-action:none}#game .scrolly{touch-action:pan-y}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;cursor:pointer;border:0}
@@ -144,7 +145,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><button id="tab-klein" role="tab">Kleine spelers</button><button id="tab-groot" role="tab">Grote spelers</button></div>
   <div id="tiles"></div>
-  <p class="foot">Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 11 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -208,19 +209,19 @@ start(stage){
   function laneX(l){return L()+lw*(l+.5)}
   function update(dt){
     if(!st.run)return;
-    st.t+=dt;st.speed=Math.min(240,150+st.t*1.5);
+    st.t+=dt;st.speed=Math.min(380,190+st.t*3);
     st.px+=(st.tx-st.px)*Math.min(1,dt*10);
     const mv=st.speed*dt;st.dist+=mv;
     for(const t of st.trees){t.y+=mv;if(t.y>H+40){t.y=-40;t.o=Math.random()}}
-    st.spawn-=dt;if(st.spawn<=0){let l=Math.floor(Math.random()*lanes);if(st.obs.length&&st.obs[st.obs.length-1].l===l)l=(l+1+(Math.random()*2|0))%lanes;st.obs.push({l,y:-carH(),v:.45,c:colors[Math.random()*colors.length|0]});st.spawn=2.6+Math.random()*1.2}
+    st.spawn-=dt;if(st.spawn<=0){let l=Math.floor(Math.random()*lanes);if(st.obs.length&&st.obs[st.obs.length-1].l===l)l=(l+1+(Math.random()*2|0))%lanes;st.obs.push({l,y:-carH(),v:.45,c:colors[Math.random()*colors.length|0]});st.spawn=Math.max(1.4,2.4-st.t*.02)+Math.random()*.8}
     st.sspawn-=dt;if(st.sspawn<=0){st.stars.push({l:Math.random()*lanes|0,y:-30,a:0});st.sspawn=1.2+Math.random()*1.2}
     const myX=L()+st.px*road,myY=H-carH()*1.1;
     for(const o of st.obs){o.y+=mv*(1-o.v);
       if(!o.bump&&st.hurt<=0&&Math.abs(laneX(o.l)-myX)<carW()*.7&&Math.abs(o.y-myY)<carH()*.7){o.bump=1;st.hurt=1;beep(200,.25,'triangle',.15);say('Oeps!')}}
     st.obs=st.obs.filter(o=>o.y<H+carH()&&!(o.bump&&(o.fade=(o.fade||1)-dt*2)<=0));
-    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score>=20){st.run=false;tune([523,659,784,1047,1319]);say('Hoera! Twintig sterren!');setTimeout(()=>{ov.innerHTML=`<h3>Hoera!</h3><p>20 sterren gevangen!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}else if(st.score%5===0){tune([523,659,784]);say(st.score+' sterren!')}}}
+    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score>=30){st.run=false;tune([523,659,784,1047,1319]);say('Hoera! Dertig sterren!');setTimeout(()=>{ov.innerHTML=`<h3>Hoera!</h3><p>30 sterren gevangen!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}else if(st.score%5===0){tune([523,659,784]);say(st.score+' sterren!')}}}
     st.stars=st.stars.filter(s=>!s.got&&s.y<H+40);
-    st.hurt-=dt;setInfo('r-sc','★ '+st.score+' / 20');
+    st.hurt-=dt;setInfo('r-sc','★ '+st.score+' / 30');
   }
   function car(cx,cy,col,flip){const w=carW(),h=carH();x.save();x.translate(cx,cy);if(flip)x.rotate(Math.PI);
     x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.roundRect(-w/2+3,-h/2+5,w,h,w*.28);x.fill();
@@ -545,7 +546,7 @@ start(stage){
   for(let i=0;i<5;i++)clouds.push({x:Math.random(),y:Math.random()*.6,s:.6+Math.random()*.8});
   info([['b-n','0 / 50']]);let done=false;
   const ro=new ResizeObserver(fit);ro.observe(stage);
-  function spawn(){const k=NLC[Math.random()*NLC.length|0],r=Math.max(38,Math.min(70,c.W*.06));bs.push({x:r+Math.random()*(c.W-2*r),y:c.H+r*1.5,r,k,v:50+Math.random()*40,w:Math.random()*6,star:Math.random()<.08})}
+  function spawn(){const k=NLC[Math.random()*NLC.length|0],r=Math.max(38,Math.min(70,c.W*.06));bs.push({x:r+Math.random()*(c.W-2*r),y:c.H+r*1.5,r,k,v:70+n*1.2+Math.random()*50,w:Math.random()*6,star:Math.random()<.08})}
   function pop(b){if(done)return;b.dead=1;n++;setInfo('b-n',n+' / 50');beep(300+Math.random()*500,.12,'square',.12);
     for(let i=0;i<18;i++){const a=Math.random()*7,s=80+Math.random()*220;parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:b.star?NLC[i%7][1]:b.k[1],l:1})}
     if(b.star){tune([523,659,784,1047]);say('Hoera!');for(let i=0;i<60;i++)parts.push({x:Math.random()*c.W,y:-10,vx:0,vy:100+Math.random()*200,c:NLC[i%7][1],l:2.5})}else say(b.k[0]);
@@ -577,7 +578,7 @@ start(stage){
   const ro=new ResizeObserver(()=>{fit();layout()});ro.observe(stage);
   const SH=['rond','ster','hart','vierkant'];
   info([['s-n','★ 0']]);
-  function layout(){const k=lvl<1?3:lvl<2?4:5,cols=NLC.slice(0,k),w=Math.min(c.W/k,220);bins=cols.map((col,i)=>({col,x:c.W/2+(i-(k-1)/2)*w,w:w*.82,y:c.H-Math.min(150,c.H*.3)}))}
+  function layout(){const k=lvl<1?4:lvl<2?5:6,cols=NLC.slice(0,k),w=Math.min(c.W/k,220);bins=cols.map((col,i)=>({col,x:c.W/2+(i-(k-1)/2)*w,w:w*.82,y:c.H-Math.min(150,c.H*.3)}))}
   function next(){const b=bins[Math.random()*bins.length|0];item={col:b.col,sh:SH[Math.random()*4|0],x:c.W/2,y:Math.min(140,c.H*.28),hx:c.W/2,hy:Math.min(140,c.H*.28),r:Math.max(40,Math.min(62,c.H*.09))}}
   layout();next();
   const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -586,7 +587,7 @@ start(stage){
   c.addEventListener('pointerup',()=>{if(!drag)return;drag=null;const b=bins.find(b=>Math.abs(item.x-b.x)<b.w/2&&item.y>b.y-item.r*1.2);
     if(b&&b.col===item.col){score++;setInfo('s-n','★ '+score);say(['Goed zo!','Super!','Knap!'][score%3]+' '+b.col[0]);tune([660,880]);
       for(let i=0;i<20;i++){const a=Math.random()*7,s=100+Math.random()*200;parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-200,c:b.col[1],l:1})}
-      if(score%8===0&&lvl<2){lvl++;layout();cheer=2;say('Nog een bakje erbij!')}item=null;setTimeout(next,500)}
+      if(score%6===0&&lvl<2){lvl++;layout();cheer=2;say('Nog een bakje erbij!')}item=null;setTimeout(next,500)}
     else{if(b){beep(220,.2,'triangle',.12);say('Dit is '+item.col[0])}item.back=1}});
   function shape(sh,cx,cy,r,col){x.fillStyle=col;if(sh==='rond'){x.beginPath();x.arc(cx,cy,r,0,7)}else if(sh==='ster')starPath(x,cx,cy,r*1.2);else if(sh==='hart')heartPath(x,cx,cy+r*.1,r);else{x.beginPath();x.roundRect(cx-r*.85,cy-r*.85,r*1.7,r*1.7,r*.25)}x.fill();
     x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.arc(cx-r*.35,cy-r*.35,r*.2,0,7);x.fill()}
@@ -672,11 +673,11 @@ start(stage){
 /* ================= Doolhof (8+) ================= */
 const maze={id:'doolhof',group:'groot',name:'Doolhof',sub:'Veeg de bal naar de vlag, elk level groter',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#2b2140"/><g stroke="#8be0ff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M20 10h120v80H20zM40 10v40h20M80 30v60M60 70h40M100 10v40h20M120 70h20M40 70v20"/></g><circle cx="30" cy="80" r="6" fill="#ffcf33"/><path d="M128 18v16M128 18h10l-3 4 3 4h-10" stroke="#fff" stroke-width="2" fill="#ff5a4e"/><path d="M30 80h20v-10" stroke="#ffcf33" stroke-width="3" stroke-dasharray="3 3" fill="none" opacity=".6"/></svg>`,
-start(stage){
-  const {c,x,fit}=makeCanvas(stage);let lvl=store.get('maze',1),g,cols,rows,cell,ox,oy,pos,trail,t0,won=false,stars=[];
+start(stage,K=false){
+  const KEY=K?'mazeK':'maze';const {c,x,fit}=makeCanvas(stage);let lvl=store.get(KEY,1),g,cols,rows,cell,ox,oy,pos,trail,t0,won=false,stars=[];
   const ro=new ResizeObserver(()=>{fit();size()});ro.observe(stage);
   function size(){if(!g)return;cell=Math.min((c.W-30)/cols,(c.H-30)/rows);ox=(c.W-cell*cols)/2;oy=(c.H-cell*rows)/2}
-  function build(){cols=6+lvl*2;rows=Math.max(4,Math.round(cols*.55));
+  function build(){cols=K?Math.min(10,3+lvl):6+lvl*2;rows=K?Math.max(3,Math.round(cols*.6)):Math.max(4,Math.round(cols*.55));
     g=Array.from({length:rows},()=>Array.from({length:cols},()=>({n:1,e:1,s:1,w:1,v:0})));
     const st=[[0,rows-1]];g[rows-1][0].v=1;const D={n:[0,-1,'s'],s:[0,1,'n'],e:[1,0,'w'],w:[-1,0,'e']};
     while(st.length){const[cx,cy]=st[st.length-1];const nb=Object.entries(D).filter(([k,[dx,dy]])=>g[cy+dy]&&g[cy+dy][cx+dx]&&!g[cy+dy][cx+dx].v);
@@ -688,9 +689,9 @@ start(stage){
     pos.x+=dx;pos.y+=dy;trail.push([pos.x,pos.y]);beep(400+pos.x*20,.03,'triangle',.05);
     for(const s of stars)if(!s.got&&s.x===pos.x&&s.y===pos.y){s.got=1;beep(1180,.1,'triangle');setInfo('d-s','★ '+stars.filter(s=>s.got).length+'/3')}
     if(pos.x===cols-1&&pos.y===0)win();return true}
-  function win(){won=true;const sec=((performance.now()-t0)/1000).toFixed(1),n=stars.filter(s=>s.got).length;tune([523,659,784,1047]);lvl++;store.set('maze',lvl);
+  function win(){won=true;const sec=((performance.now()-t0)/1000).toFixed(1),n=stars.filter(s=>s.got).length;tune([523,659,784,1047]);lvl++;store.set(KEY,lvl);if(K)say('Hoera! Zoë heeft haar bot!');
     ov.innerHTML=`<h3>Gehaald!</h3><p>${sec} seconden · ${'★'.repeat(n)}${'☆'.repeat(3-n)}</p><button class="big">Level ${lvl}</button><button class="choice" style="min-width:0">Terug naar level 1</button>`;ov.hidden=false;
-    const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.hidden=true;build()};b[1].onclick=()=>{lvl=1;store.set('maze',1);ov.hidden=true;build()}}
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.hidden=true;build()};b[1].onclick=()=>{lvl=1;store.set(KEY,1);ov.hidden=true;build()}}
   // Vinger: de bal volgt je vinger door de gangen
   let dragging=false;
   const cellAt=e=>{const r=c.getBoundingClientRect();return[Math.floor((e.clientX-r.left-ox)/cell),Math.floor((e.clientY-r.top-oy)/cell)]};
@@ -699,19 +700,20 @@ start(stage){
   c.addEventListener('pointerdown',e=>{const[tx,ty]=cellAt(e);if(Math.abs(tx-pos.x)+Math.abs(ty-pos.y)<=1){dragging=true;try{c.setPointerCapture(e.pointerId)}catch(_){};follow(e)}});
   c.addEventListener('pointermove',e=>{if(dragging)follow(e)});c.addEventListener('pointerup',()=>dragging=false);
   const key=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();move(...m)}};addEventListener('keydown',key);
-  const ov=overlay(stage,`<h3>Doolhof</h3><p>Zet je vinger op de gele bal en veeg door de gangen naar de vlag. Pak onderweg de sterren!</p><button class="big">Start level ${lvl}</button>`);
+  const ov=overlay(stage,`<h3>Doolhof</h3><p>${K?'Zet je vinger op Zoë en breng haar naar het bot. Pak onderweg de sterren!':'Zet je vinger op de gele bal en veeg door de gangen naar de vlag. Pak onderweg de sterren!'}</p><button class="big">Start level ${lvl}</button>`);
   ov.querySelector('button').onclick=()=>{ov.hidden=true;t0=performance.now()};
   build();
-  const stop=loopOn(dt=>{x.fillStyle='#2b2140';x.fillRect(0,0,c.W,c.H);if(!g)return;
+  const stop=loopOn(dt=>{x.fillStyle=K?'#c9f0c0':'#2b2140';x.fillRect(0,0,c.W,c.H);if(!g)return;
     pos.dx+=(pos.x-pos.dx)*Math.min(1,dt*18);pos.dy+=(pos.y-pos.dy)*Math.min(1,dt*18);
     x.fillStyle='rgba(255,207,51,.18)';for(const[a,b]of trail)x.fillRect(ox+a*cell+2,oy+b*cell+2,cell-4,cell-4);
-    x.fillStyle='#ff5a4e';x.fillRect(ox+(cols-1)*cell+cell*.35,oy+cell*.2,cell*.4,cell*.25);x.fillStyle='#fff';x.fillRect(ox+(cols-1)*cell+cell*.32,oy+cell*.18,3,cell*.62);
+    if(K){const gx=ox+(cols-.5)*cell,gy=oy+cell*.5,r=cell*.12;x.fillStyle='#fff';x.strokeStyle='#c9a27a';x.lineWidth=2;x.fillRect(gx-cell*.22,gy-r*.6,cell*.44,r*1.2);for(const sx of[-1,1])for(const sy of[-1,1]){x.beginPath();x.arc(gx+sx*cell*.24,gy+sy*r*.7,r,0,7);x.fill()}}
+    else{x.fillStyle='#ff5a4e';x.fillRect(ox+(cols-1)*cell+cell*.35,oy+cell*.2,cell*.4,cell*.25);x.fillStyle='#fff';x.fillRect(ox+(cols-1)*cell+cell*.32,oy+cell*.18,3,cell*.62);}
     for(const s of stars)if(!s.got){x.fillStyle='#ffcf33';starPath(x,ox+(s.x+.5)*cell,oy+(s.y+.5)*cell,cell*.28);x.fill()}
-    x.strokeStyle='#8be0ff';x.lineWidth=Math.max(3,cell*.1);x.lineCap='round';x.beginPath();
+    x.strokeStyle=K?'#2f7cf6':'#8be0ff';x.lineWidth=Math.max(3,cell*.1);x.lineCap='round';x.beginPath();
     for(let yy=0;yy<rows;yy++)for(let xx=0;xx<cols;xx++){const cl=g[yy][xx],X=ox+xx*cell,Y=oy+yy*cell;
       if(cl.n){x.moveTo(X,Y);x.lineTo(X+cell,Y)}if(cl.w){x.moveTo(X,Y);x.lineTo(X,Y+cell)}if(yy===rows-1&&cl.s){x.moveTo(X,Y+cell);x.lineTo(X+cell,Y+cell)}if(xx===cols-1&&cl.e){x.moveTo(X+cell,Y);x.lineTo(X+cell,Y+cell)}}
     x.stroke();
-    const bx=ox+(pos.dx+.5)*cell,by=oy+(pos.dy+.5)*cell;x.fillStyle='rgba(255,207,51,.3)';x.beginPath();x.arc(bx,by,cell*.42,0,7);x.fill();x.fillStyle='#ffcf33';x.beginPath();x.arc(bx,by,cell*.3,0,7);x.fill();x.fillStyle='#fff8';x.beginPath();x.arc(bx-cell*.1,by-cell*.1,cell*.08,0,7);x.fill()});
+    const bx=ox+(pos.dx+.5)*cell,by=oy+(pos.dy+.5)*cell;if(K){const r=cell*.3;x.fillStyle='#b8784a';x.beginPath();x.ellipse(bx-r*.95,by,r*.35,r*.7,.3,0,7);x.ellipse(bx+r*.95,by,r*.35,r*.7,-.3,0,7);x.fill();x.fillStyle='#fbe3c4';x.beginPath();x.arc(bx,by,r,0,7);x.fill();x.fillStyle='#2b1b14';x.beginPath();x.arc(bx-r*.35,by-r*.15,r*.13,0,7);x.arc(bx+r*.35,by-r*.15,r*.13,0,7);x.fill();x.beginPath();x.ellipse(bx,by+r*.25,r*.2,r*.14,0,0,7);x.fill();return}x.fillStyle='rgba(255,207,51,.3)';x.beginPath();x.arc(bx,by,cell*.42,0,7);x.fill();x.fillStyle='#ffcf33';x.beginPath();x.arc(bx,by,cell*.3,0,7);x.fill();x.fillStyle='#fff8';x.beginPath();x.arc(bx-cell*.1,by-cell*.1,cell*.08,0,7);x.fill()});
   return()=>{stop();ro.disconnect();removeEventListener('keydown',key)};
 }};
 
@@ -719,7 +721,7 @@ start(stage){
 const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#14301f"/></linearGradient></defs><rect width="160" height="100" fill="url(#ml)"/>${[[35,42],[80,42],[125,42],[35,82],[80,82],[125,82]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="6" fill="#0c1a10"/>${i===1?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#f5c400"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:i===5?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:''}`).join('')}<text x="80" y="20" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="14" fill="#ff7a1a">+5</text><rect x="110" y="8" width="36" height="12" rx="2" fill="#c0392b" transform="rotate(20 128 14)"/><rect x="125" y="14" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 14)"/></svg>`,
 start(stage,K=false){
-  const {c,x,fit}=makeCanvas(stage);const GOAL=30;let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
+  const {c,x,fit}=makeCanvas(stage);const GOAL=40;let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
   const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
   function lay(){const cols=c.W>c.H*1.3?4:3,rws=3,w=c.W/cols,h=(c.H-20)/rws;holes=holes.length===cols*rws?holes:Array.from({length:cols*rws},()=>({up:0,t:0,k:null,hit:0}));
     holes.forEach((o,i)=>{o.x=w*(i%cols+.5);o.y=20+h*(Math.floor(i/cols)+.72);o.r=Math.min(w,h)*.32})}
@@ -739,7 +741,7 @@ start(stage,K=false){
     else{x.beginPath();x.arc(-r*.3,-r*1.35,r*.1,0,7);x.arc(r*.3,-r*1.35,r*.1,0,7);x.fill()}
     x.fillStyle='#ff8fa3';x.beginPath();x.ellipse(0,-r*.9,r*.16,r*.12,0,0,7);x.fill();x.restore()}
   const stop=loopOn(dt=>{
-    if(run){if(!K){tleft-=dt;setInfo('m-t',Math.ceil(tleft)+'s');if(tleft<=0)end()}spawnT-=dt;const speed=K?.55:1+(45-tleft)/30;
+    if(run){if(!K){tleft-=dt;setInfo('m-t',Math.ceil(tleft)+'s');if(tleft<=0)end()}spawnT-=dt;const speed=K?.7+score*.012:1+(45-tleft)/30;
       if(spawnT<=0){const free=holes.filter(o=>!o.k);if(free.length){const o=free[Math.random()*free.length|0];const r=Math.random();o.k=K?(r<.15?'goud':'mol'):r<.2?'egel':r<.28?'goud':'mol';o.t=(1.3+Math.random()*.6)/speed;o.hit=0;o.up=0}spawnT=(.55+Math.random()*.4)/speed}}
     for(const o of holes){if(!o.k)continue;o.t-=dt;o.up=o.t>0?Math.min(1,o.up+dt*7):o.up-dt*6;if(o.up<=0&&o.t<=0){o.k=null;o.up=0}}
     const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,K?'#7ddc5c':'#2f5d3a');g.addColorStop(1,K?'#4caf3a':'#14301f');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
@@ -954,7 +956,7 @@ start(stage){
     ['vissen',()=>`<path d="M10 50c18-28 54-30 70 0-16 30-52 28-70 0zM80 50l16-16v32z" fill="#ff8c1a"/><circle cx="30" cy="44" r="5" fill="#222"/>`]];
   let round=0,max=5,ans,kind;const NAMES=['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'];
   const dots=n=>`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:90px">${'<span style="width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block"></span>'.repeat(n)}</div>`;
-  function q(){round++;max=round>6?10:round>3?7:5;ans=1+Math.random()*max|0;kind=KIND[Math.random()*KIND.length|0];
+  function q(){round++;max=round>4?10:round>2?8:6;ans=1+Math.random()*max|0;kind=KIND[Math.random()*KIND.length|0];
     const opts=new Set([ans]);while(opts.size<3){const d=Math.max(1,Math.min(max,ans+(Math.random()*5|0)-2));opts.add(d)}
     const pos=[];while(pos.length<ans){const p=[8+Math.random()*80,6+Math.random()*70];if(pos.every(o=>Math.hypot(o[0]-p[0],(o[1]-p[1])*1.2)>15))pos.push(p);else if(Math.random()<.02)pos.length=0}
     box.innerHTML=`<div id="tl" style="flex:1;position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.1)">${pos.map(([a,b],i)=>`<svg data-k="${i}" viewBox="0 0 100 100" style="position:absolute;left:${a}%;top:${b}%;width:clamp(50px,10vw,90px);transition:transform .2s">${kind[1]()}</svg>`).join('')}</div>
@@ -979,7 +981,7 @@ const puzzle={id:'puzzel',group:'klein',name:'Puzzel',sub:'Sleep de stukjes op d
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ff4b3e" stroke="#fff" stroke-width="3"/></g></svg>`,
 start(stage){
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;background:#ffe0ec;touch-action:none';stage.appendChild(box);
-  let lvl=0,pi=0,pieces,slots,board;const LV=[[2,2],[3,2],[3,3]];
+  let lvl=0,pi=0,pieces,slots,board;const LV=[[3,2],[3,3],[4,3]];
   function build(){box.innerHTML='';const[cx,cy]=LV[lvl],pic=PICS[pi],R=stage.getBoundingClientRect();
     const bw=Math.min(R.width*.55,(R.height-30)*4/3),bh=bw*3/4,bx=24,by=(R.height-bh)/2,pw=bw/cx,ph=bh/cy;
     board=document.createElement('div');board.style.cssText=`position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:#fff;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.1);opacity:1`;
@@ -1133,8 +1135,54 @@ function showRecords(){const R=[['Sven Sprint',store.get('vos',0)],['Sven Sprint
   const ov=overlay($('#home'),`<h3>Records</h3><div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 18px;min-width:min(420px,90vw)">${R.map(([n,v])=>`<div style="display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:19px"><span>${n}</span><b>${v}</b></div>`).join('')}</div><button class="big">Sluiten</button>`);
   ov.style.position="fixed";ov.style.zIndex=30;ov.style.background="rgba(8,14,40,.94)";ov.querySelector('.big').onclick=()=>ov.remove()}
 
+/* ================= Denkspelletjes voor 4+ (met oplopende niveaus) ================= */
+const shapeSVG=(sh,col,stroke)=>`<svg viewBox="0 0 100 100" style="width:100%;height:100%" fill="${col}"${stroke?` stroke="${stroke}" stroke-width="4"`:''}>${SHAPES[sh]}</svg>`;
+const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+function quizGame(stage,make,o){
+  stage.style.background=o.bg;let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false;
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:16px 16px 16px 110px';stage.appendChild(box);
+  const upd=()=>info([['q-l','Niveau '+lvl],['q-g','★ '+good+' / 10']]);
+  function next(){const q=make(lvl);busy=false;
+    box.innerHTML=`${q.top?`<div style="display:flex;gap:clamp(6px,1.5vw,16px);align-items:center;justify-content:center;flex-wrap:wrap">${q.top}</div>`:''}
+      <div style="display:flex;gap:clamp(10px,2.5vw,26px);justify-content:center;flex-wrap:wrap">${q.opts.map((h,i)=>`<button data-i="${i}" style="width:${q.size||'clamp(96px,15vw,150px)'};aspect-ratio:1;background:#fff;border-radius:24px;padding:12px;box-shadow:0 7px 0 rgba(0,0,0,.15);transition:transform .15s">${h}</button>`).join('')}</div>`;
+    if(q.say)say(q.say);
+    box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.i;
+      if(i===q.ans){busy=true;good++;streak++;b.style.transform='scale(1.12)';b.style.background='#c9f7c0';tune([660,880]);
+        if(streak>=4&&lvl<o.max){lvl++;streak=0;store.set('q_'+o.key,lvl);setTimeout(()=>say('Knap! Nu wordt het iets moeilijker'),500)}
+        upd();setTimeout(()=>good>=10?fin():next(),1100)}
+      else{streak=0;b.style.opacity=.35;beep(220,.2,'triangle',.12);say('Probeer nog eens')}})}
+  function fin(){confettiOn(stage);say('Hoera! Tien goed!');const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Tien goed!</h3><p>Niveau ${lvl}</p><button class="big">Nog een keer</button>`);
+    ov.querySelector('button').onclick=()=>{ov.remove();good=0;upd();next()}}
+  upd();next();return()=>{stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
+}
+const SH_ALL=Object.keys(SHAPES);
+const shadow={id:'schaduw',group:'klein',name:'Schaduw zoeken',sub:'Welke schaduw hoort bij het plaatje?',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe9b8"/><g transform="translate(60 6) scale(.4)" fill="#ff4b3e">${SHAPES.vis}</g><g transform="translate(14 56) scale(.34)" fill="#222">${SHAPES.ster}</g><g transform="translate(62 56) scale(.34)" fill="#222">${SHAPES.vis}</g><g transform="translate(110 56) scale(.34)" fill="#222">${SHAPES.huis}</g></svg>`,
+start(stage){return quizGame(stage,l=>{const n=l<2?3:l<4?4:5,shs=pick(SH_ALL,n),t=shs[0],col=NLC[Math.random()*7|0][1],opts=pick(shs,n);
+  return{top:`<div style="width:clamp(110px,18vw,170px);aspect-ratio:1;background:#fff;border-radius:28px;padding:14px;box-shadow:0 7px 0 rgba(0,0,0,.15)">${shapeSVG(t,col)}</div>`,opts:opts.map(s=>shapeSVG(s,'#2a2a2a')),ans:opts.indexOf(t),say:'Welke schaduw hoort erbij?',size:'clamp(80px,13vw,130px)'}},{key:'schaduw',bg:'#ffe9b8',max:5})}};
+const pattern={id:'patroon',group:'klein',name:'Patroon',sub:'Wat komt er hierna?',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e3f1ff"/>${['#ff4b3e','#2f7cf6','#ff4b3e','#2f7cf6','#ff4b3e'].map((c,i)=>`<circle cx="${18+i*26}" cy="40" r="10" fill="${c}"/>`).join('')}<rect x="134" y="28" width="22" height="24" rx="5" fill="#fff" stroke="#888" stroke-dasharray="3 3"/><text x="145" y="46" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#888">?</text><circle cx="60" cy="80" r="10" fill="#ffc400"/><circle cx="100" cy="80" r="10" fill="#2f7cf6"/></svg>`,
+start(stage){return quizGame(stage,l=>{
+  const pats=l<2?['AB']:l<3?['AB','AAB','ABB']:l<4?['AAB','ABB','ABC']:['ABC','AABB','ABAC'],p=pats[Math.random()*pats.length|0];
+  const useShape=l>=3,cols=pick(NLC,3).map(k=>k[1]),shs=pick(['rondje','ster','hartje','driehoek','vierkant','maan'],3);
+  const item=k=>({c:useShape?cols[0]:cols[k],s:useShape?shs[k]:'rondje'});const len=l<2?5:7,seq=[];for(let i=0;i<=len;i++)seq.push('ABC'.indexOf(p[i%p.length]));
+  const show=seq.slice(0,len),ansK=seq[len],cand=[...new Set([ansK,0,1,2])].slice(0,3).sort(()=>Math.random()-.5);
+  const cell=h=>`<div style="width:clamp(48px,8vw,84px);aspect-ratio:1">${h}</div>`,draw=k=>{const it=item(k);return shapeSVG(it.s,it.c)};
+  return{top:show.map(k=>cell(draw(k))).join('')+`<div style="width:clamp(48px,8vw,84px);aspect-ratio:1;border:4px dashed #888;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#888">?</div>`,
+    opts:cand.map(draw),ans:cand.indexOf(ansK),say:'Wat komt er hierna?',size:'clamp(84px,13vw,130px)'}},{key:'patroon',bg:'#e3f1ff',max:5})}};
+const oddOne={id:'nietbij',group:'klein',name:'Wat hoort er niet bij?',sub:'Eén plaatje is anders, welke?',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/>${[0,1,2,3].map(i=>`<g transform="translate(${10+i*37} 30) scale(.34)" fill="${i===2?'#2f7cf6':'#ff4b3e'}">${SHAPES.hartje}</g>`).join('')}</svg>`,
+start(stage){return quizGame(stage,l=>{const n=l<3?4:5,oi=Math.random()*n|0;let items;
+  if(l<2){const s=pick(SH_ALL,1)[0],PR=[['#ff4b3e','#2f7cf6'],['#ffc400','#9b4dea'],['#2fb34a','#ff6fb1'],['#2f7cf6','#ff8c1a'],['#ff4b3e','#2fb34a'],['#ffc400','#2f7cf6']],[c1,c2]=pick(PR,1)[0].sort(()=>Math.random()-.5);items=Array.from({length:n},(_,i)=>shapeSVG(s,i===oi?c2:c1))}
+  else if(l<4){const[s1,s2]=pick(SH_ALL,2),c=NLC[Math.random()*7|0][1];items=Array.from({length:n},(_,i)=>shapeSVG(i===oi?s2:s1,c))}
+  else{const[s1,s2]=pick(SH_ALL,2),cs=pick(NLC,n).map(k=>k[1]);items=Array.from({length:n},(_,i)=>shapeSVG(i===oi?s2:s1,cs[i]))}
+  return{opts:items,ans:oi,say:'Welke hoort er niet bij?'}},{key:'nietbij',bg:'#ffe0ec',max:5})}};
+const mazeKid={id:'doolhof-klein',group:'klein',name:'Doolhof',sub:'Breng Zoë naar haar bot',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#c9f0c0"/><g stroke="#2f7cf6" stroke-width="5" stroke-linecap="round" fill="none"><path d="M20 10h120v80H20zM60 10v50M100 40v50"/></g><circle cx="40" cy="72" r="11" fill="#fbe3c4"/><ellipse cx="30" cy="72" rx="4" ry="8" fill="#b8784a"/><ellipse cx="50" cy="72" rx="4" ry="8" fill="#b8784a"/><circle cx="36" cy="70" r="1.6" fill="#222"/><circle cx="44" cy="70" r="1.6" fill="#222"/><g fill="#fff" stroke="#c9a27a"><rect x="112" y="22" width="18" height="6"/><circle cx="112" cy="22" r="4"/><circle cx="112" cy="28" r="4"/><circle cx="130" cy="22" r="4"/><circle cx="130" cy="28" r="4"/></g></svg>`,
+start(s){return maze.start(s,true)}};
+
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,runner,race,pool,memG,mathRace,maze,moles,clawPro];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,runner,race,pool,memG,mathRace,maze,moles,clawPro];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
@@ -1162,7 +1210,7 @@ function route(){
 $('#back').onclick=()=>{beep(440,.08,'triangle');location.hash='';if(location.hash.length>1)route()};
 addEventListener('hashchange',route);route();
 /* Zoomen blokkeren: knijpen, dubbeltikken en ctrl+scroll */
-const noZoom=e=>{if(e.touches&&e.touches.length>1&&!document.getElementById('game').classList.contains('on'))e.preventDefault()};
+const noZoom=e=>{if(e.touches&&e.touches.length>1)e.preventDefault()};
 document.addEventListener('touchstart',noZoom,{passive:false});document.addEventListener('touchmove',noZoom,{passive:false});
 ['gesturestart','gesturechange','gestureend'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
 let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&e.target.closest&&!e.target.closest('button,canvas,svg,.mc'))e.preventDefault();lastTouch=n},{passive:false});
@@ -1172,7 +1220,8 @@ const isPhone=Math.min(screen.width,screen.height)<600;
 if(isPhone)document.addEventListener('pointerdown',function once(){document.removeEventListener('pointerdown',once,true);
   try{const d=document.documentElement;(d.requestFullscreen?d.requestFullscreen():Promise.reject()).then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}},true);
 document.addEventListener('dblclick',e=>e.preventDefault());
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
+  let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}}catch(e){}
 }
 </script>
 <div id="rotate" aria-live="polite"><svg viewBox="0 0 120 120" width="140" height="140"><g class="ph"><rect x="38" y="16" width="44" height="88" rx="8" fill="none" stroke="#fff" stroke-width="5"/><circle cx="60" cy="94" r="4" fill="#fff"/></g><path d="M96 40a40 40 0 01-8 52" stroke="#ffcf33" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M80 88l9 6 3-11" stroke="#ffcf33" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Draai je telefoon even dwars</p></div>
