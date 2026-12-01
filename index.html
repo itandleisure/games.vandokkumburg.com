@@ -522,7 +522,7 @@ const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4
 const memG=makeMem('memory-groot','groot','Memory XL','Veel kaartjes, train je geheugen','8+',[{n:8,lab:'8 paar'},{n:12,lab:'12 paar'},{n:15,lab:'15 paar'}]);
 memG.art=`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M0 0h160v100H0z" fill="url(#mg)" opacity=".5"/><defs><radialGradient id="mg" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#00beff" stop-opacity=".5"/><stop offset="1" stop-color="#00beff" stop-opacity="0"/></radialGradient></defs>${[0,1,2,3,4].map(i=>{const px=12+i*29,open=i===1||i===3;return open?`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#1b2130" stroke="#00beff" stroke-width="1.5"/><path d="M${px+12} 31l8 15h-16z" fill="#9b4dea"/>`:`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2"/><path d="M${px} 26a4 4 0 014-4h10l-14 14z" fill="#ff7a1a"/>`}).join('')}${[0,1,2,3,4].map(i=>`<rect x="${12+i*29}" y="62" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2" opacity=".6"/>`).join('')}</svg>`;
 
-const ZOE=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><path d="M34 96q26 18 52 0l-4 14H38z" fill="#fbe3c4"/><ellipse cx="44" cy="110" rx="9" ry="5" fill="#fff3e3"/><ellipse cx="76" cy="110" rx="9" ry="5" fill="#fff3e3"/><g class="ear-l"><ellipse cx="24" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(18 24 56)"/></g><g class="ear-r"><ellipse cx="96" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(-18 96 56)"/></g><circle cx="60" cy="56" r="36" fill="#fbe3c4"/><ellipse cx="74" cy="48" rx="13" ry="12" fill="#e9b98a"/><ellipse cx="60" cy="74" rx="20" ry="14" fill="#fff3e3"/><circle cx="46" cy="52" r="6" fill="#2b1b14"/><circle cx="74" cy="52" r="6" fill="#2b1b14"/><circle cx="48" cy="50" r="2" fill="#fff"/><circle cx="76" cy="50" r="2" fill="#fff"/><ellipse cx="60" cy="67" rx="7" ry="5" fill="#3a2418"/><path d="M52 76q8 8 16 0" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M57 79q3 9 6 0z" fill="#ff7a9a"/><circle cx="38" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><circle cx="82" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><path d="M34 90q26 10 52 0" stroke="#ff5fa2" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 94c-4-5-10-1-6 4l6 5 6-5c4-5-2-9-6-4z" fill="#ffcf33"/></svg>`,SVEN=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 14l14 34-24 4z" fill="#ff7a1a"/><path d="M22 14l7 18-10 2z" fill="#2b1b14"/><path d="M98 14l-14 34 24 4z" fill="#ff7a1a"/><path d="M98 14l-7 18 10 2z" fill="#2b1b14"/><path d="M14 52q46-30 92 0l-8 22-38 34-38-34z" fill="#ff7a1a"/><path d="M22 70l38 38 38-38-14 2-24 14-24-14z" fill="#fff"/><path d="M16 46q44-24 88 0l-2 9q-42-22-84 0z" fill="#e8251a"/><path d="M104 48l12 6-10 6z" fill="#e8251a"/><rect x="28" y="58" width="26" height="15" rx="6" fill="#0b0e14"/><rect x="66" y="58" width="26" height="15" rx="6" fill="#0b0e14"/><rect x="52" y="62" width="16" height="4" fill="#0b0e14"/><path d="M33 62l8 0M71 62l8 0" stroke="#00beff" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="60" cy="94" rx="7" ry="5" fill="#2b1b14"/><path d="M52 101q10 6 18-2" stroke="#2b1b14" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+const ZOE=`<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="34" ry="5" fill="rgba(0,0,0,.18)"/><path d="M34 96q26 18 52 0l-4 14H38z" fill="#fbe3c4"/><ellipse cx="44" cy="110" rx="9" ry="5" fill="#fff3e3"/><ellipse cx="76" cy="110" rx="9" ry="5" fill="#fff3e3"/><g class="ear-l"><ellipse cx="24" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(18 24 56)"/></g><g class="ear-r"><ellipse cx="96" cy="56" rx="12" ry="24" fill="#b8784a" transform="rotate(-18 96 56)"/></g><circle cx="60" cy="56" r="36" fill="#fbe3c4"/><ellipse cx="74" cy="48" rx="13" ry="12" fill="#e9b98a"/><ellipse cx="60" cy="74" rx="20" ry="14" fill="#fff3e3"/><circle cx="46" cy="52" r="6" fill="#2b1b14"/><circle cx="74" cy="52" r="6" fill="#2b1b14"/><circle cx="48" cy="50" r="2" fill="#fff"/><circle cx="76" cy="50" r="2" fill="#fff"/><ellipse cx="60" cy="67" rx="7" ry="5" fill="#3a2418"/><path d="M52 76q8 8 16 0" stroke="#3a2418" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M57 79q3 9 6 0z" fill="#ff7a9a"/><circle cx="38" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><circle cx="82" cy="66" r="5" fill="#ffb3b3" opacity=".7"/><path d="M34 90q26 10 52 0" stroke="#ff5fa2" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M60 94c-4-5-10-1-6 4l6 5 6-5c4-5-2-9-6-4z" fill="#ffcf33"/></svg>`,SVEN=`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M22 120q0-26 38-28 38 2 38 28z" fill="#1c2230"/><path d="M40 96l-4 16M80 96l4 16" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/><path d="M52 92h16v8H52z" fill="#e0a56a"/><circle cx="60" cy="62" r="30" fill="#f1c27d"/><path d="M30 56q4-30 30-30t30 30q-14-10-30-10t-30 10z" fill="#3a2418"/><path d="M28 50q2-30 32-30t32 30q-30-10-64 0z" fill="#ff7a1a"/><rect x="50" y="40" width="20" height="6" rx="3" fill="#1c2230"/><path d="M24 58q0-40 36-40t36 40" stroke="#00beff" stroke-width="5" fill="none"/><rect x="18" y="52" width="12" height="22" rx="5" fill="#0b0e14" stroke="#00beff" stroke-width="2.5"/><rect x="90" y="52" width="12" height="22" rx="5" fill="#0b0e14" stroke="#00beff" stroke-width="2.5"/><path d="M42 58l12 2M78 58l-12 2" stroke="#3a2418" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="48" cy="66" rx="4" ry="3.2" fill="#2b1b14"/><ellipse cx="72" cy="66" rx="4" ry="3.2" fill="#2b1b14"/><path d="M58 70q2 5 0 7" stroke="#d9a066" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M50 81q10 5 20-2" stroke="#3a2418" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 /* ================= Gedeeld: canvas-spel met lus ================= */
 function loopOn(fn){let raf,last=performance.now();const f=t=>{const dt=Math.min(.05,(t-last)/1000);last=t;fn(dt);raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f);return()=>cancelAnimationFrame(raf)}
 const NLC=[['rood','#ff4b3e'],['blauw','#2f7cf6'],['geel','#ffc400'],['groen','#2fb34a'],['paars','#9b4dea'],['oranje','#ff8c1a'],['roze','#ff6fb1']];
@@ -740,15 +740,15 @@ start(stage){
   return()=>{stop();ro.disconnect()};
 }};
 
-/* ================= Vossensprint: eigen endless runner (8+) ================= */
-const runner={id:'vossensprint',group:'groot',name:'Vossensprint',sub:'Ren met Sven de vos: springen, bukken, power-ups',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffb76b"/><rect y="34" width="160" height="66" fill="#3f8f3a"/><path d="M62 34h36l50 66H12z" fill="#c98b4f"/><path d="M74 34l-22 66M86 34l22 66" stroke="#e8b47a" stroke-width="2"/>${[[10,30],[22,26],[140,28],[150,32]].map(([a,b])=>`<path d="M${a} ${b+8}l8-22 8 22z" fill="#1f5e2a"/>`).join('')}<rect x="88" y="44" width="16" height="7" rx="3" fill="#7a4a24"/><circle cx="74" cy="56" r="4" fill="#f5c400"/><circle cx="72" cy="66" r="5" fill="#f5c400"/><g transform="translate(80 86)"><path d="M10 -6q14 4 8 -14" stroke="#ff7a1a" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse rx="10" ry="12" cy="-10" fill="#ff7a1a"/><circle cy="-24" r="8" fill="#ff7a1a"/><path d="M-7 -28l2-10 5 7zM7 -28l-2-10-5 7z" fill="#ff7a1a"/></g></svg>`,
+/* ================= Sven Sprint: eigen endless runner (8+) ================= */
+const runner={id:'vossensprint',group:'groot',name:'Sven Sprint',sub:'Rennen, springen, bukken en munten scoren',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1f3a"/><stop offset="1" stop-color="#ff7a3c"/></linearGradient></defs><rect width="160" height="34" fill="url(#sk)"/><rect y="34" width="160" height="66" fill="#1f4a2a"/><path d="M62 34h36l50 66H12z" fill="#7a5a44"/><path d="M74 34l-22 66M86 34l22 66" stroke="#a07a5a" stroke-width="1.5"/>${[[8,32],[22,28],[138,30],[152,33]].map(([a,b])=>`<path d="M${a} ${b+6}l7-20 7 20z" fill="#0f2a17"/>`).join('')}${[[77,44,2.5],[75,52,3],[73,62,3.6],[71,74,4.2],[100,58,3.4],[104,70,4]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#ffc400" stroke="#c98a00" stroke-width="1"/>`).join('')}<g transform="translate(80 98)"><rect x="-9" y="-14" width="6" height="14" fill="#2a3550"/><rect x="3" y="-18" width="6" height="12" fill="#2a3550"/><rect x="-10" y="-3" width="8" height="4" rx="2" fill="#fff"/><rect x="2" y="-8" width="8" height="4" rx="2" fill="#fff"/><rect x="-12" y="-36" width="24" height="23" rx="5" fill="#1c2230"/><rect x="-12" y="-27" width="24" height="3" fill="#ff7a1a"/><circle cy="-43" r="8" fill="#3a2418"/><path d="M-8 -45a8 8 0 0116 0z" fill="#ff7a1a"/><path d="M-9 -44q9-14 18 0" stroke="#00beff" stroke-width="2" fill="none"/></g></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,base,hor,gy0;const D=7,FAR=70;
   const resize=()=>{fit();W=c.W;H=c.H;base=Math.min(W*.2,H*.32);hor=H*.3;gy0=H*.97};resize();
   const ro=new ResizeObserver(resize);ro.observe(stage);
-  let st,best=store.get('vos',0),bank=store.get('vosEikels',0);
-  info([['v-c','Eikels: 0'],['v-s','0'],['v-b','Record '+best]]);
+  let st,best=store.get('vos',0),bank=store.get('svenMunten',0);
+  info([['v-c','Munten: 0'],['v-s','0'],['v-b','Record '+best]]);
   const P=(lx,y,z)=>{const s=D/(Math.max(z,-D+.5)+D);return{x:W/2+(lx-1)*base*s,y:hor+(gy0-hor)*s-y*base*s,s}};
   function reset(){st={lane:1,lx:1,y:0,vy:0,duck:0,dist:0,speed:14,obs:[],coins:0,run:false,next:20,t:0,pw:{mag:0,veer:0,raket:0,schild:0},fx:[],trees:[],anim:0,dead:false};
     for(let i=0;i<24;i++)st.trees.push({side:i%2,z:i*3,o:Math.random()})}
@@ -758,7 +758,10 @@ start(stage){
     for(let i=0;i<nBlock;i++){const kind=['rots','kar','stam','tak'][Math.random()*4|0];st.obs.push({lane:lanes[i],z,kind,v:kind==='kar'?5:0})}
     const free=lanes[2];
     if(Math.random()<.12){st.obs.push({lane:free,z:z+2,kind:'pw',p:['mag','veer','raket','schild'][Math.random()*4|0]})}
-    else for(let k=0;k<5;k++)st.obs.push({lane:free,z:z+k*1.6,kind:'eikel',y:.4});
+    for(let l=0;l<3;l++){const blk=st.obs.find(o=>o.z===z&&o.lane===l);
+      if(!blk){if(l===free&&st.obs.some(o=>o.kind==='pw'&&o.z===z+2))continue;const n=6+(Math.random()*5|0);for(let k=0;k<n;k++)st.obs.push({lane:l,z:z-6+k*1.3,kind:'eikel',y:.45})}
+      else if(blk.kind==='stam')for(let k=0;k<5;k++)st.obs.push({lane:l,z:z-2.6+k*1.3,kind:'eikel',y:.45+Math.sin(k/4*Math.PI)*1.5})
+      else if(blk.kind==='tak')for(let k=0;k<3;k++)st.obs.push({lane:l,z:z-1.3+k*1.3,kind:'eikel',y:.25})}
   }
   function act(a){if(!st.run)return;if(a==='l'&&st.lane>0){st.lane--;beep(500,.04,'triangle',.08)}if(a==='r'&&st.lane<2){st.lane++;beep(560,.04,'triangle',.08)}
     if(a==='u'&&st.y<=.01&&!st.pw.raket){st.vy=st.pw.veer>0?11:7.5;st.duck=0;beep(700,.08,'triangle',.08)}
@@ -773,31 +776,33 @@ start(stage){
   function update(dt){
     st.fx.forEach(f=>f.l-=dt);st.fx=st.fx.filter(f=>f.l>0);
     if(!st.run)return;
-    st.t+=dt;st.speed=Math.min(32,14+st.t*.25);const mv=st.speed*dt*(st.pw.raket>0?1.4:1);st.dist+=mv;st.anim+=mv*.9;
+    st.t+=dt;st.speed=Math.min(48,18+st.t*.45);const mv=st.speed*dt*(st.pw.raket>0?1.4:1);st.dist+=mv;st.anim+=mv*.9;
     for(const k in st.pw)if(st.pw[k]>0)st.pw[k]-=dt;st.inv=Math.max(0,(st.inv||0)-dt);
     st.lx+=(st.lane-st.lx)*Math.min(1,dt*14);
     if(st.pw.raket>0){st.y+=(3-st.y)*Math.min(1,dt*4);st.vy=0}else{st.vy-=24*dt;st.y=Math.max(0,st.y+st.vy*dt);if(st.y===0)st.vy=0}
     st.duck=Math.max(0,st.duck-dt);
     for(const t of st.trees){t.z-=mv;if(t.z<-2){t.z+=72;t.o=Math.random()}}
-    st.next-=mv;if(st.next<=0){spawnRow(FAR);st.next=Math.max(9,16-st.t*.06)}
+    st.next-=mv;if(st.next<=0){spawnRow(FAR);st.next=Math.max(8,14-st.t*.07)}
     for(const o of st.obs){o.z-=mv+o.v*dt;
       if(o.kind==='eikel'||o.kind==='pw'){const near=Math.abs(o.z)<.8,laneOk=Math.abs(o.lane-st.lx)<.5||(st.pw.mag>0&&o.kind==='eikel'&&o.z<6);
         if(st.pw.mag>0&&o.kind==='eikel'&&o.z<6){o.lane+=(st.lx-o.lane)*Math.min(1,dt*8);o.y+=(st.y+.4-o.y)*Math.min(1,dt*8)}
         const yOk=o.kind==='pw'||Math.abs((o.y||0)-st.y)<1.2||st.pw.mag>0;
-        if(!o.got&&near&&laneOk&&yOk){o.got=1;if(o.kind==='eikel'){st.coins++;beep(1300,.05,'triangle',.07)}else{st.pw[o.p]=o.p==='schild'?999:o.p==='raket'?6:8;tune([660,880,1100]);
+        if(!o.got&&near&&laneOk&&yOk){o.got=1;if(o.kind==='eikel'){st.coins++;beep(1500+(st.coins%5)*80,.04,'triangle',.05)}else{st.pw[o.p]=o.p==='schild'?999:o.p==='raket'?6:8;tune([660,880,1100]);
           st.fx.push({t:{mag:'Magneet!',veer:'Veerschoenen!',raket:'Raketbord!',schild:'Schild!'}[o.p],l:1.4});
-          if(o.p==='raket')for(let k=0;k<20;k++)st.obs.push({lane:(k/7|0)%3,z:8+k*1.6,kind:'eikel',y:3.4})}}
+          if(o.p==='raket')for(let k=0;k<45;k++)st.obs.push({lane:k%3,z:6+(k/3|0)*1.4,kind:'eikel',y:3.4})}}
         continue}
       if(o.hitDone||st.inv>0)continue;
       if(Math.abs(o.z)<.55&&Math.abs(o.lane-st.lx)<.55){
         let bad=false;if(o.kind==='stam')bad=st.y<.55;else if(o.kind==='tak')bad=st.duck<=0&&st.y<2.2;else bad=st.y<1.25;
         if(bad){o.hitDone=1;hit()}}}
     st.obs=st.obs.filter(o=>o.z>-3&&!o.got);
-    setInfo('v-c','Eikels: '+st.coins);setInfo('v-s',Math.floor(st.dist));
+    setInfo('v-c','Munten: '+st.coins);setInfo('v-s',Math.floor(st.dist));
   }
   function poly(pts,col){x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p.x,p.y):x.moveTo(p.x,p.y));x.fill()}
   function drawObs(o){const p=P(o.lane,0,o.z),b=base*p.s;if(p.s<=0)return;
-    if(o.kind==='eikel'){const q=P(o.lane,o.y,o.z),r=b*.14,sq=Math.abs(Math.cos(st.anim*.5+o.z));x.save();x.translate(q.x,q.y);x.scale(.4+.6*sq,1);x.fillStyle='#f5c400';x.beginPath();x.ellipse(0,r*.3,r,r*1.1,0,0,7);x.fill();x.fillStyle='#8a5a2b';x.beginPath();x.ellipse(0,-r*.5,r*1.15,r*.55,0,Math.PI,0);x.fill();x.restore();return}
+    if(o.kind==='eikel'){const q=P(o.lane,o.y,o.z),r=b*.12,sq=Math.cos(st.anim*.6+o.z*.7);x.save();x.translate(q.x,q.y);x.scale(Math.max(.15,Math.abs(sq)),1);
+      x.fillStyle='#c98a00';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle='#ffc400';x.beginPath();x.arc(0,0,r*.82,0,7);x.fill();
+      x.fillStyle='#ffe066';starPath(x,0,0,r*.5);x.fill();x.fillStyle='rgba(255,255,255,.55)';x.fillRect(-r*.55,-r*.6,r*.2,r*.8);x.restore();return}
     if(o.kind==='pw'){const q=P(o.lane,.7+Math.sin(st.anim)*.1,o.z),r=b*.25;x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(q.x,q.y,r,0,7);x.fill();x.lineWidth=Math.max(1,r*.12);x.strokeStyle='#fff';x.stroke();
       x.save();x.translate(q.x,q.y);const k=r*.6;
       if(o.p==='mag'){x.strokeStyle='#e8251a';x.lineWidth=k*.5;x.beginPath();x.arc(0,0,k*.7,Math.PI,0,true);x.stroke();x.fillStyle='#ccc';x.fillRect(-k*.95,-k*.3,k*.5,k*.4);x.fillRect(k*.45,-k*.3,k*.5,k*.4)}
@@ -815,28 +820,33 @@ start(stage){
     else{x.fillStyle='#8b2d2d';x.beginPath();x.moveTo(p.x-b*.48,p.y-b*1.15);x.lineTo(p.x+b*.48,p.y-b*1.15);x.lineTo(p.x+b*.4,p.y-b*.2);x.lineTo(p.x-b*.4,p.y-b*.2);x.fill();
       x.fillStyle='#5a1d1d';x.fillRect(p.x-b*.48,p.y-b*1.2,b*.96,b*.1);x.fillStyle='#ffd34d';x.beginPath();x.arc(p.x-b*.2,p.y-b*.7,b*.07,0,7);x.arc(p.x+b*.2,p.y-b*.7,b*.07,0,7);x.fill();
       x.fillStyle='#222';x.beginPath();x.arc(p.x-b*.3,p.y-b*.12,b*.12,0,7);x.arc(p.x+b*.3,p.y-b*.12,b*.12,0,7);x.fill()}}
-  function fox(){const p=P(st.lx,st.y,0),b=base*p.s,duck=st.duck>0&&st.y<.1,hgt=duck?.55:1,run=Math.sin(st.anim*2.2);
-    const g=P(st.lx,0,0);x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.ellipse(g.x,g.y,b*.3*(1-Math.min(.6,st.y*.15)),b*.07,0,0,7);x.fill();
+  function fox(){const p=P(st.lx,st.y,0),b=base*p.s,duck=st.duck>0&&st.y<.1,h=duck?.58:1,run=Math.sin(st.anim*2.4),air=st.y>.05;
+    const g=P(st.lx,0,0);x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(g.x,g.y,b*.26*(1-Math.min(.6,st.y*.15)),b*.06,0,0,7);x.fill();
     x.save();x.translate(p.x,p.y);if(st.inv>0&&Math.floor(st.inv*10)%2)x.globalAlpha=.4;
     if(st.pw.raket>0){x.fillStyle='#2f7cf6';x.beginPath();x.roundRect(-b*.4,-b*.05,b*.8,b*.12,b*.06);x.fill();x.fillStyle=Math.random()<.5?'#ff8c1a':'#ffd34d';x.beginPath();x.moveTo(-b*.15,b*.07);x.lineTo(0,b*(.35+Math.random()*.15));x.lineTo(b*.15,b*.07);x.fill()}
-    if(st.pw.veer>0){x.strokeStyle='#2fb34a';x.lineWidth=b*.04;for(const s of[-1,1]){x.beginPath();for(let i=0;i<5;i++)x.lineTo(s*b*.12+(i%2?b*.04:-b*.04),-i*b*.04);x.stroke()}}
-    const lg=st.y>0?0:run*b*.06;x.fillStyle='#3a2418';x.fillRect(-b*.15,-b*.25*hgt+lg,b*.09,b*.25*hgt-lg);x.fillRect(b*.06,-b*.25*hgt-lg,b*.09,b*.25*hgt+lg);
-    x.strokeStyle='#ff7a1a';x.lineWidth=b*.13;x.lineCap='round';x.beginPath();x.moveTo(0,-b*.35*hgt);x.quadraticCurveTo(b*.35+run*b*.08,-b*.3*hgt,b*.3+run*b*.12,-b*.75*hgt);x.stroke();
-    x.fillStyle='#fff';x.beginPath();x.arc(b*.3+run*b*.12,-b*.78*hgt,b*.07,0,7);x.fill();
-    x.fillStyle='#ff7a1a';x.beginPath();x.ellipse(0,-b*.5*hgt,b*.2,b*.3*hgt,0,0,7);x.fill();
-    x.fillStyle='#2f7cf6';x.beginPath();x.ellipse(0,-b*.52*hgt,b*.16,b*.2*hgt,0,0,7);x.fill();
-    const hy=-b*(.88*hgt+.05);x.fillStyle='#ff7a1a';x.beginPath();x.arc(0,hy,b*.17,0,7);x.fill();
-    x.beginPath();x.moveTo(-b*.15,hy-b*.05);x.lineTo(-b*.11,hy-b*.3);x.lineTo(-b*.02,hy-b*.12);x.fill();x.beginPath();x.moveTo(b*.15,hy-b*.05);x.lineTo(b*.11,hy-b*.3);x.lineTo(b*.02,hy-b*.12);x.fill();
-    x.fillStyle='#3a2418';x.beginPath();x.moveTo(-b*.12,hy-b*.1);x.lineTo(-b*.11,hy-b*.24);x.lineTo(-b*.05,hy-b*.12);x.fill();x.beginPath();x.moveTo(b*.12,hy-b*.1);x.lineTo(b*.11,hy-b*.24);x.lineTo(b*.05,hy-b*.12);x.fill();
-    x.fillStyle='#e8251a';x.fillRect(-b*.17,hy-b*.02,b*.34,b*.06);
-    if(st.pw.schild>0){x.strokeStyle='rgba(120,200,255,.8)';x.lineWidth=b*.03;x.beginPath();x.ellipse(0,-b*.55*hgt,b*.42,b*.65*hgt,0,0,7);x.stroke()}
+    if(st.pw.veer>0){x.strokeStyle='#19c37d';x.lineWidth=b*.035;for(const s2 of[-1,1]){x.beginPath();for(let i=0;i<5;i++)x.lineTo(s2*b*.08+(i%2?b*.035:-b*.035),-i*b*.035);x.stroke()}}
+    const lift1=air?b*.06:Math.max(0,run)*b*.12,lift2=air?b*.02:Math.max(0,-run)*b*.12,legH=b*.36*h,hipY=-b*.4*h;
+    x.fillStyle='#2a3550';x.fillRect(-b*.13,hipY,b*.11,legH-lift1+b*.04*h);x.fillRect(b*.02,hipY,b*.11,legH-lift2+b*.04*h);
+    for(const[xo,lf]of[[-b*.145,lift1],[b*.005,lift2]]){x.fillStyle='#fff';x.beginPath();x.roundRect(xo,-lf-b*.06,b*.14,b*.07,b*.03);x.fill();x.fillStyle='#ff7a1a';x.fillRect(xo,-lf-b*.005,b*.14,b*.018)}
+    const ty=-b*.8*h,th=b*.44*h;
+    x.strokeStyle='#1c2230';x.lineCap='round';x.lineWidth=b*.1;
+    for(const sd of[-1,1]){const sw=air?-.12:sd*run*.1;x.beginPath();x.moveTo(sd*b*.18,ty+b*.07);x.lineTo(sd*b*.27,ty+th*.55+sw*b);x.stroke();x.fillStyle='#e0a56a';x.beginPath();x.arc(sd*b*.27,ty+th*.55+sw*b+b*.04,b*.045,0,7);x.fill()}
+    x.fillStyle='#1c2230';x.beginPath();x.roundRect(-b*.2,ty,b*.4,th,b*.08);x.fill();
+    x.fillStyle='#ff7a1a';x.fillRect(-b*.2,ty+th*.45,b*.4,b*.035);x.fillStyle='#141925';x.beginPath();x.ellipse(0,ty+b*.05,b*.14,b*.07,0,0,7);x.fill();
+    x.fillStyle='#ff7a1a';x.font=`700 ${b*.12}px "Chakra Petch",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText('S',0,ty+th*.72);
+    const hy=ty-b*.12;x.fillStyle='#e0a56a';x.fillRect(-b*.045,hy+b*.06,b*.09,b*.08);
+    x.fillStyle='#3a2418';x.beginPath();x.arc(0,hy,b*.14,0,7);x.fill();
+    x.fillStyle='#ff7a1a';x.beginPath();x.arc(0,hy-b*.01,b*.145,Math.PI*1.05,Math.PI*1.95);x.fill();x.fillStyle='#d65f0a';x.beginPath();x.ellipse(0,hy+b*.02,b*.11,b*.035,0,0,7);x.fill();
+    x.strokeStyle='#00beff';x.lineWidth=b*.03;x.beginPath();x.arc(0,hy,b*.16,Math.PI*1.1,Math.PI*1.9);x.stroke();
+    x.fillStyle='#0b0e14';for(const sd of[-1,1]){x.beginPath();x.roundRect(sd*b*.16-b*.04,hy-b*.04,b*.08,b*.1,b*.03);x.fill()}x.strokeStyle='#00beff';x.lineWidth=b*.015;for(const sd of[-1,1]){x.beginPath();x.roundRect(sd*b*.16-b*.04,hy-b*.04,b*.08,b*.1,b*.03);x.stroke()}
+    if(st.pw.schild>0){x.strokeStyle='rgba(0,190,255,.85)';x.lineWidth=b*.03;x.beginPath();x.ellipse(0,-b*.5*h,b*.42,b*.62*h,0,0,7);x.stroke()}
     x.restore()}
   function draw(){
-    const sky=x.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#ff9a5a');sky.addColorStop(1,'#ffd99a');x.fillStyle=sky;x.fillRect(0,0,W,hor+1);
-    x.fillStyle='#ffe9a8';x.beginPath();x.arc(W*.78,hor*.6,hor*.25,0,7);x.fill();
-    x.fillStyle='#6a9c5a';x.beginPath();x.moveTo(0,hor);for(let i=0;i<=10;i++)x.lineTo(i*W/10,hor-20-Math.sin(i*1.7)*18);x.lineTo(W,hor);x.fill();
-    x.fillStyle='#3f8f3a';x.fillRect(0,hor,W,H-hor);
-    const a=P(-.5,0,FAR),b2=P(2.5,0,FAR),c1=P(-.5,0,-1),d=P(2.5,0,-1);poly([a,b2,d,c1],'#c98b4f');
+    const sky=x.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#1b1f3a');sky.addColorStop(.6,'#7a3a5a');sky.addColorStop(1,'#ff7a3c');x.fillStyle=sky;x.fillRect(0,0,W,hor+1);
+    x.fillStyle='#ffb45a';x.beginPath();x.arc(W*.78,hor*.85,hor*.2,0,7);x.fill();
+    x.fillStyle='#2a3a4a';x.beginPath();x.moveTo(0,hor);for(let i=0;i<=10;i++)x.lineTo(i*W/10,hor-20-Math.sin(i*1.7)*18);x.lineTo(W,hor);x.fill();
+    x.fillStyle='#1f4a2a';x.fillRect(0,hor,W,H-hor);
+    const a=P(-.5,0,FAR),b2=P(2.5,0,FAR),c1=P(-.5,0,-1),d=P(2.5,0,-1);poly([a,b2,d,c1],'#7a5a44');
     for(let k=0;k<FAR/4+1;k++){const z0=k*4-(st.dist%8),z1=z0+2;if(z1<-1)continue;const q=[P(-.5,0,Math.max(-1,z0)),P(2.5,0,Math.max(-1,z0)),P(2.5,0,z1),P(-.5,0,z1)];poly(q,'rgba(255,255,255,.07)')}
     x.strokeStyle='rgba(255,230,190,.6)';x.lineWidth=2;for(const l of[.5,1.5]){const f=P(l,0,FAR),n=P(l,0,-1);x.beginPath();x.moveTo(f.x,f.y);x.lineTo(n.x,n.y);x.stroke()}
     const items=[...st.trees.map(t=>({tree:1,...t})),...st.obs].sort((p,q)=>q.z-p.z);
@@ -854,10 +864,10 @@ start(stage){
   }
   const stop=loopOn(dt=>{update(dt);draw()});
   const ov=overlay(stage,'');
-  function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Vossensprint</h3><p>Help Sven de vos zo ver mogelijk te komen. Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Verzamel gouden eikels en power-ups!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Sven Sprint</h3><p>Ren zo ver mogelijk en scoor zo veel mogelijk munten. Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Pak power-ups: magneet, veerschoenen, raketbord en schild. Het gaat steeds sneller!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   function go(){reset();st.run=true;ov.hidden=true;tune([523,659,784])}
-  function over(){const sc=Math.floor(st.dist)+st.coins*10;bank+=st.coins;store.set('vosEikels',bank);let rec='';if(sc>best){best=sc;store.set('vos',best);setInfo('v-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
-    ov.innerHTML=`<h3>Au, gestruikeld!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} eikels = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} gouden eikels</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  function over(){const sc=Math.floor(st.dist)+st.coins*10;bank+=st.coins;store.set('svenMunten',bank);let rec='';if(sc>best){best=sc;store.set('vos',best);setInfo('v-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
+    ov.innerHTML=`<h3>Gecrasht!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} munten = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} munten</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   reset();showStart();
   return()=>{stop();ro.disconnect();removeEventListener('keydown',key)};
 }};
@@ -868,7 +878,7 @@ const GAMES=[kidrace,memK,balloons,sorter,paint,runner,race,pool,memG,mathRace,m
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
   $('#htitle').innerHTML=tab==='groot'?'Kies je <span>game</span>':'Kies een <span>spel!</span>';
-  $('#hsub').textContent=tab==='groot'?'Sven de vos staat klaar. Wie verbreekt het record?':'Hoi! Ik ben Zoë. Kies maar een spelletje!';
+  $('#hsub').textContent=tab==='groot'?'Sven staat klaar. Wie verbreekt het record?':'Hoi! Ik ben Zoë. Kies maar een spelletje!';
   $('#buddy').innerHTML=tab==='groot'?SVEN:ZOE;
   $('#tab-klein').setAttribute('aria-selected',tab==='klein');$('#tab-groot').setAttribute('aria-selected',tab==='groot');
   $('#tiles').innerHTML=`<div class="grid">${GAMES.filter(g=>g.group===tab).map(g=>`<button class="tile" data-id="${g.id}">${g.art}<span class="tag">${g.tag}</span><span class="t"><b>${g.name}</b><small>${g.sub}</small></span></button>`).join('')}</div>`;
