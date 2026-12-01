@@ -23,7 +23,7 @@
 html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-ms-touch-action:pan-y;-webkit-text-size-adjust:100%}
 canvas{touch-action:none}button{touch-action:manipulation}
 #home{touch-action:pan-y}#game,#game *{touch-action:none}#game .scrolly{touch-action:pan-y}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 button{font:inherit;cursor:pointer;border:0}
 button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .view{position:fixed;inset:0;display:none;flex-direction:column}
@@ -54,6 +54,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;gap:14px;background:rgba(16,32,90,.9);text-align:center;padding:20px}
 .overlay[hidden]{display:none}
+.devbtn{background:rgba(255,255,255,.12);color:inherit;border-radius:8px;padding:2px 10px;font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.2)}
 .party{position:absolute;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(40,20,90,.82),rgba(10,10,40,.92))}
 .party canvas{position:absolute;inset:0;width:100%;height:100%}
 .pb{position:absolute;bottom:-90px;width:clamp(36px,6vw,60px);animation:prise linear infinite}
@@ -125,6 +126,27 @@ body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
   #home{padding-top:8px}.top{margin-bottom:8px;gap:10px}.buddy-home{width:56px}.top h1{font-size:26px}.hgroup p{display:none}
   .round{min-width:44px;height:44px;padding:0 10px}.tabs{margin-bottom:10px}.tabs a{font-size:17px;min-height:40px;padding:4px 16px}
   .tile .t{padding:6px 12px 8px}.tile b{font-size:20px}.tile small{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+/* Telefoon-stand (automatisch herkend of zelf gekozen) */
+html.dev-phone .overlay{gap:8px;padding:10px 16px}
+html.dev-phone .overlay h3{font-size:28px}
+html.dev-phone .overlay p{font-size:16px}
+html.dev-phone .overlay img,html.dev-phone .overlay svg{max-height:70px;width:auto}
+html.dev-phone .overlay .big,html.dev-phone .overlay .choice{font-size:17px;min-height:40px;padding:6px 16px}
+html.dev-phone .sboard{padding:3px 12px!important}
+html.dev-phone .sboard>div{font-size:14px!important;padding:0!important}
+html.dev-phone #home{padding-top:8px}
+html.dev-phone .top{margin-bottom:8px;gap:10px}
+html.dev-phone .buddy-home{width:56px}
+html.dev-phone .top h1{font-size:26px}
+html.dev-phone .hgroup p{display:none}
+html.dev-phone .round{min-width:44px;height:44px;padding:0 10px}
+html.dev-phone .tabs{margin-bottom:10px}
+html.dev-phone .tabs a{font-size:17px;min-height:40px;padding:4px 16px}
+html.dev-phone .tile .t{padding:6px 12px 8px}
+html.dev-phone .tile b{font-size:20px}
+html.dev-phone .tile small{display:none}
+html.dev-phone .grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+
 /* ===== Grote spelers: strakke donkere game-stijl ===== */
 .tabs{position:relative;z-index:5;display:inline-flex;background:rgba(0,0,0,.25);border-radius:18px;padding:5px;gap:4px;margin-bottom:18px}
 .tabs a{display:inline-flex;align-items:center;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none;color:#fff;font-weight:800;font-size:20px;padding:8px 22px;border-radius:14px;min-height:48px;opacity:.75}
@@ -178,7 +200,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 19 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 20 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1306,10 +1328,11 @@ start(stage){
 }};
 
 /* ================= Voetbal (tegen elkaar) ================= */
-const soccer={id:'voetbal',group:'groot',name:'Voetbal',sub:'Met z\'n tweeën op één tablet, of tegen de computer',tag:'6+',
+const soccer={id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#1f7a3a"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*20}" width="10" height="100" fill="#238a42"/>`).join('')}<rect x="6" y="6" width="148" height="88" fill="none" stroke="#fff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="94" stroke="#fff" stroke-width="2"/><circle cx="80" cy="50" r="14" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="36" width="6" height="28" fill="#fff"/><rect x="154" y="36" width="6" height="28" fill="#fff"/><circle cx="40" cy="50" r="10" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><circle cx="120" cy="40" r="10" fill="#00beff" stroke="#fff" stroke-width="2"/><circle cx="92" cy="56" r="5" fill="#fff"/></svg>`,
 start(stage){
-  const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,sc=[0,0],ov,GOALS=5,goalT=0;
+  const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null;
+  const CPU=[{n:'Makkelijk',f:1.6,react:.45,err:.14,pred:0,aim:false},{n:'Normaal',f:2.8,react:.25,err:.07,pred:.05,aim:true},{n:'Moeilijk',f:4.5,react:.12,err:.03,pred:.12,aim:true},{n:'Expert',f:7,react:.05,err:.01,pred:.2,aim:true}];
   const resize=()=>{fit();W=c.W;H=c.H;const fw=Math.min(W-40,(H-30)*1.6);F={w:fw,h:fw/1.6,x:(W-fw)/2,y:(H-fw/1.6)/2}};resize();const ro=new ResizeObserver(resize);ro.observe(stage);
   const R=()=>F.h*.07,BR=()=>F.h*.035,GH=()=>F.h*.36;
   const ps=[{x:.2,y:.5,vx:0,vy:0,col:'#ff7a1a',tx:.2,ty:.5,id:null},{x:.8,y:.5,vx:0,vy:0,col:'#00beff',tx:.8,ty:.5,id:null}];
@@ -1320,22 +1343,29 @@ start(stage){
   c.addEventListener('pointermove',e=>{const p=toF(e);for(const[i,pl]of ps.entries())if(pl.id===e.pointerId){pl.tx=i?Math.max(.52,Math.min(1,p.x)):Math.max(0,Math.min(.48,p.x));pl.ty=Math.max(0,Math.min(1,p.y))}});
   const up=e=>{for(const pl of ps)if(pl.id===e.pointerId)pl.id=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   function update(dt){if(goalT>0){goalT-=dt;if(goalT<=0)kick(lastScorer);return}if(!run)return;
-    if(vsCpu){const p=ps[1],tgtX=ball.x>.5?ball.x+.05:.85;p.tx+=(Math.max(.55,Math.min(.97,tgtX))-p.tx)*dt*2.2;p.ty+=(ball.y-p.ty)*dt*2.6}
+    if(vsCpu){const p=ps[1],P=CPU[cpuL],ar=F.w/F.h;cpuT-=dt;
+      if(cpuT<=0){cpuT=P.react;const bx=ball.x+ball.vx*P.pred,by=ball.y+ball.vy*P.pred;let gx,gy;
+        if(bx>.5){if(P.aim){const dx=(bx-0)*ar,dy=by-.5,d=Math.hypot(dx,dy)||1,off=(R()+BR())/F.h*.8;const ux=dx/d,uy=dy/d,bhx=bx+ux*off*1.3/ar,bhy=by+uy*off*1.3;
+            const px=(p.x-bx)*ar,py=p.y-by,pd=Math.hypot(px,py)||1,align=(px*ux+py*uy)/pd;
+            if(align>.85){gx=bx-ux*off*1.5/ar;gy=by-uy*off*1.5}else{gx=bhx;gy=bhy}}else{gx=bx+.04;gy=by}}
+        else{gx=.88;gy=.5+(by-.5)*.6}
+        cpuG={x:gx+(Math.random()-.5)*P.err,y:gy+(Math.random()-.5)*P.err}}
+      if(cpuG){p.tx+=(Math.max(.53,Math.min(.98,cpuG.x))-p.tx)*Math.min(1,dt*P.f);p.ty+=(Math.max(0,Math.min(1,cpuG.y))-p.ty)*Math.min(1,dt*P.f)}}
     const ar=F.w/F.h;
     for(const p of ps){const nx=p.x+(p.tx-p.x)*Math.min(1,dt*14),ny=p.y+(p.ty-p.y)*Math.min(1,dt*14);p.vx=(nx-p.x)/dt;p.vy=(ny-p.y)/dt;p.x=nx;p.y=ny;
       const dx=(ball.x-p.x)*ar,dy=ball.y-p.y,d=Math.hypot(dx,dy),min=(R()+BR())/F.h;
       if(d<min&&d>0){const nx2=dx/d,ny2=dy/d;ball.x=p.x+nx2*min/ar;ball.y=p.y+ny2*min;const rel=(ball.vx-p.vx)*nx2*ar+(ball.vy-p.vy)*ny2;if(rel<0){ball.vx-=1.8*rel*nx2/ar;ball.vy-=1.8*rel*ny2}beep(300,.04,'square',.06)}}
     const sp=Math.hypot(ball.vx*ar,ball.vy);if(sp>2.2){ball.vx*=2.2/sp;ball.vy*=2.2/sp}
-    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.6,dt);ball.vy*=Math.pow(.6,dt);
+    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.72,dt);ball.vy*=Math.pow(.72,dt);
     const br=BR()/F.h,gh=GH()/F.h/2;
     if(ball.y<br){ball.y=br;ball.vy=Math.abs(ball.vy)*.9}if(ball.y>1-br){ball.y=1-br;ball.vy=-Math.abs(ball.vy)*.9}
     const inGoal=Math.abs(ball.y-.5)<gh;
     if(ball.x<0&&inGoal)return goal(1);if(ball.x>1&&inGoal)return goal(0);
     if(!inGoal){if(ball.x<br/ar){ball.x=br/ar;ball.vx=Math.abs(ball.vx)*.9}if(ball.x>1-br/ar){ball.x=1-br/ar;ball.vx=-Math.abs(ball.vx)*.9}}}
   let lastScorer=0;
-  function goal(i){sc[i]++;lastScorer=i;tune([523,659,784,1047]);say('Goal!');info([['s0','Oranje '+sc[0]],['s1',(vsCpu?'Computer ':'Blauw ')+sc[1]]]);
+  function goal(i){sc[i]++;lastScorer=i;tune([523,659,784,1047]);say('Goal!');setInfo('s0','Oranje '+sc[0]);setInfo('s1',(vsCpu?'Computer ':'Blauw ')+sc[1]);
     if(sc[i]>=GOALS){run=false;const msg=vsCpu?(i===0?'Jij wint!':'De computer wint!'):(i===0?'Oranje wint!':'Blauw wint!');
-      ov=overlay(stage,`<h3>${msg}</h3><p>${sc[0]} - ${sc[1]}</p>${vsCpu&&i===0?sb('voetbal',sc[0]-sc[1],false,' verschil'):''}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere stand</button>`);
+      ov=overlay(stage,`<h3>${msg}</h3><p>${sc[0]} - ${sc[1]}</p>${vsCpu&&i===0?sb('voetbal:'+CPU[cpuL].n,sc[0]-sc[1],false,' verschil'):''}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere stand</button>`);
       const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();start2(vsCpu)};b[1].onclick=()=>{ov.remove();menu()}}else goalT=1.4}
   function draw(){x.fillStyle='#14301f';x.fillRect(0,0,W,H);
     for(let i=0;i<10;i++){x.fillStyle=i%2?'#1f7a3a':'#238a42';x.fillRect(F.x+i*F.w/10,F.y,F.w/10+1,F.h)}
@@ -1346,9 +1376,9 @@ start(stage){
     x.fillStyle='#fff';x.font=`700 ${Math.min(60,F.h*.12)}px "Chakra Petch"`;x.textAlign='center';x.globalAlpha=.25;x.fillText(sc[0]+'  '+sc[1],F.x+F.w/2,F.y+F.h*.14);x.globalAlpha=1;
     if(goalT>0){x.fillStyle='#ffcf33';x.font=`700 ${Math.min(90,F.h*.2)}px "Chakra Petch"`;x.fillText('GOAL!',F.x+F.w/2,F.y+F.h*.55)}}
   const stop=loopOn(dt=>{update(dt);draw()});
-  function start2(cpu){vsCpu=cpu;sc=[0,0];run=true;goalT=0;kick(Math.random()<.5?0:1);info([['s0','Oranje 0'],['s1',(cpu?'Computer ':'Blauw ')+'0']]);tune([523,659,784])}
-  function menu(){run=false;ov=overlay(stage,`<h3>Voetbal</h3><p>Sleep je speler over jouw helft. Wie het eerst 5 keer scoort, wint.</p><div class="choices"><button class="choice">Tegen elkaar<small style="font-weight:500;font-size:15px">oranje links, blauw rechts</small></button><button class="choice">Tegen de computer</button></div>`);
-    const b=ov.querySelectorAll('.choice');b[0].onclick=()=>{ov.remove();start2(false)};b[1].onclick=()=>{ov.remove();start2(true)}}
+  function start2(cpu){vsCpu=cpu;sc=[0,0];run=true;goalT=0;kick(Math.random()<.5?0:1);info([['s0','Oranje 0'],['s1',(cpu?'Computer ':'Blauw ')+'0']].concat(cpu?[['s2',CPU[cpuL].n]]:[]));cpuG=null;tune([523,659,784])}
+  function menu(){run=false;ov=overlay(stage,`<h3>Voetbal</h3><p>Sleep je speler over jouw helft. Wie het eerst 5 keer scoort, wint.</p><p style="font-size:16px;opacity:.85">Tegen de computer</p><div class="choices">${CPU.map((l,i)=>`<button class="choice" data-l="${i}" style="min-width:0${i===cpuL?';outline:3px solid #ff7a1a':''}">${l.n}</button>`).join('')}</div><div class="choices"><button class="choice" data-l="2p" style="min-width:0">Met z'n tweeën<small style="font-weight:500;font-size:14px;display:block">oranje links, blauw rechts</small></button></div>`);
+    ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ov.remove();const l=b.dataset.l;if(l==='2p')start2(false);else{cpuL=+l;store.set('voetbal_lvl',cpuL);start2(true)}})}
   kick(0);menu();return()=>{stop();ro.disconnect()};
 }};
 
@@ -1638,8 +1668,81 @@ start(stage){
   });
   return()=>{stop();ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
 }};
+/* ---------- Bouwmeester: blokjes nabouwen ---------- */
+const BM_COL={r:'#d9312b',b:'#1f6fd1',y:'#f5c400',g:'#2f9e44',w:'#f2f2ee',k:'#2b2d33',s:'#8b939e',o:'#f07d1a',n:'#7a4a24'};
+const BM_MODELS=[
+ {n:'Huis',m:['....rr....','...rrrr...','..rrrrrr..','.rrrrrrrr.','..wwwwww..','..wbwwnw..','..wwwwnw..']},
+ {n:'Boom',m:['...ggg...','..ggggg..','.ggggggg.','.ggggggg.','..ggggg..','....n....','....n....','...nnn...']},
+ {n:'Raket',m:['....r....','...rrr...','...www...','...wbw...','...www...','...www...','..rwwwr..','.rrwwwrr.','..o.o.o..']},
+ {n:'Auto',m:['...bbbb.....','..bwwbwwb...','.bbbbbbbbbb.','.bbbbbbbbbbo','..kk....kk..']},
+ {n:'Robot',m:['....yy....','...ssss...','...sbsb...','...ssss...','..rrrrrr..','ssrrwwrrss','s.rrrrrr.s','..ss..ss..','..ss..ss..','.kkk..kkk.']},
+ {n:'Kasteel',m:['s.s.s..s.s.s','sssss..sssss','ssssssssssss','sssyssssysss','ssssssssssss','sssssnnsssss','sssssnnsssss']},
+ {n:'Vuurtoren',m:['....y....','...kkk...','...yyy...','..kkkkk..','...rrr...','...www...','...rrr...','...www...','...rrr...','.bbbbbbb.']},
+ {n:'Zeilboot',m:['....w.....','....ww....','....www...','....wwww..','....n.....','nnnnnnnnnn','.nnnnnnnn.','bbbbbbbbbb']}];
+const bouw={id:'bouwmeester',group:'groot',name:'Bouwmeester',sub:'Bouw het voorbeeld na met bouwsteentjes',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/>${[[30,70,'#d9312b',3],[30,58,'#d9312b',3],[42,46,'#d9312b',1],[90,70,'#1f6fd1',4],[96,58,'#f5c400',3],[102,46,'#2f9e44',2],[108,34,'#f2f2ee',1]].map(([a,b,c,l])=>`<rect x="${a}" y="${b}" width="${l*12}" height="12" rx="1.5" fill="${c}" stroke="rgba(0,0,0,.35)"/>`+Array.from({length:l},(_,i)=>`<rect x="${a+i*12+3}" y="${b-3}" width="6" height="3" fill="${c}" stroke="rgba(0,0,0,.35)"/>`).join('')).join('')}<rect x="20" y="82" width="120" height="6" fill="#2a3344"/></svg>`,
+start(stage){
+  const {c,x,fit}=makeCanvas(stage);let L={};const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
+  const GW=12,GH=10;let mi=store.get('bouw_i',0),model,grid,bricks,col='r',len=2,help=true,t0=0,done=false,flash=0,err=null;
+  const KEYS=Object.keys(BM_COL);
+  function lay(){const W=c.W,H=c.H,side=Math.min(150,W*.17);const cell=Math.floor(Math.min((W-side-W*.3-40)/GW,(H-20)/GH));
+    L={side,cell,gx:W*.3+20,gy:(H-cell*GH)/2,mc:Math.floor(Math.min((W*.3-24)/GW,(H*.6)/GH)),px:W-side+6};L.mx=12;L.my=H*.2}
+  function load(){const m=BM_MODELS[mi%BM_MODELS.length];const h=m.m.length,w=m.m[0].length,ox=Math.floor((GW-w)/2);
+    model=Array.from({length:GH},()=>Array(GW).fill('.'));m.m.forEach((r,y)=>r.split('').forEach((ch,xx)=>{model[GH-h+y][ox+xx]=ch}));
+    grid=Array.from({length:GH},()=>Array(GW).fill(null));bricks=[];done=false;t0=performance.now();help=mi<3;
+    const used=new Set(m.m.join('').replace(/\./g,''));col=[...used][0];
+    info([['bm-n',m.n+' ('+(mi%BM_MODELS.length+1)+'/'+BM_MODELS.length+')'],['bm-p','0%']]);lay()}
+  const need=()=>{let n=0;for(const r of model)for(const ch of r)if(ch!=='.')n++;return n};
+  function progress(){let ok=0,bad=0;for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const g=grid[y][xx],m=model[y][xx];if(g&&g.c===m)ok++;else if(g)bad++}
+    const p=Math.max(0,Math.round((ok-bad)/need()*100));setInfo('bm-p',p+'%');return ok===need()&&bad===0}
+  function attached(cells){return cells.some(([xx,y])=>y===GH-1||[[0,1],[0,-1],[1,0],[-1,0]].some(([a,b])=>{const X=xx+a,Y=y+b;return Y>=0&&Y<GH&&X>=0&&X<GW&&grid[Y][X]&&!cells.some(([p,q])=>p===X&&q===Y)}))}
+  function place(cx,cy){if(done)return;const g=grid[cy][cx];
+    if(g){const b=g.b;for(const[xx,y]of b.cells)grid[y][xx]=null;bricks.splice(bricks.indexOf(b),1);beep(300,.06,'triangle',.06);progress();return}
+    let sx=Math.min(cx,GW-len);const cells=[];for(let i=0;i<len;i++)cells.push([sx+i,cy]);
+    if(cells.some(([xx,y])=>grid[y][xx])){const alt=[];for(let i=0;i<len;i++)alt.push([cx-len+1+i,cy]);if(cx-len+1>=0&&!alt.some(([xx,y])=>grid[y][xx]))cells.splice(0,len,...alt);else{err={cells,t:.4};beep(160,.12,'square',.06);return}}
+    if(!attached(cells)){err={cells,t:.5};beep(160,.12,'square',.06);return}
+    const b={cells,c:col};bricks.push(b);for(const[xx,y]of cells)grid[y][xx]={c:col,b};beep(520+len*60,.05,'triangle',.07);
+    if(progress())win()}
+  function win(){done=true;const sec=Math.round((performance.now()-t0)/1000);const m=BM_MODELS[mi%BM_MODELS.length];tune([523,659,784,1047,1319]);confettiOn(stage);mi++;store.set('bouw_i',mi);
+    setTimeout(()=>{ov.innerHTML=`<h3>${m.n} klaar!</h3><p>Gebouwd in ${sec} seconden met ${bricks.length} steentjes.</p>${sb('bouwmeester:'+m.n,sec,true,' sec')}<button class="big">Volgende bouwwerk</button><button class="choice" style="min-width:0">Kies bouwwerk</button>`;ov.hidden=false;
+      const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;load()};bt[1].onclick=menu},900)}
+  function menu(){ov.innerHTML=`<h3>Bouwmeester</h3><p>Kies een kleur en een lengte, tik in het bouwveld om een steentje te plaatsen. Tik op een steentje om het weg te halen. Steentjes moeten ergens aan vast zitten.</p><div class="choices">${BM_MODELS.map((m,i)=>`<button class="choice" data-i="${i}" style="min-width:0">${m.n}</button>`).join('')}</div>`;ov.hidden=false;
+    ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{mi=+b.dataset.i;store.set('bouw_i',mi);ov.hidden=true;load()})}
+  // knoppen rechts (kleuren, lengtes, hulplijnen) worden op canvas getekend
+  function hitUI(px,py){const {px:X,side}=L;const sw=(side-12)/3;
+    for(let i=0;i<KEYS.length;i++){const bx=X+(i%3)*sw,by=12+Math.floor(i/3)*sw;if(px>=bx&&px<bx+sw&&py>=by&&py<by+sw){col=KEYS[i];beep(700,.03,'triangle',.05);return true}}
+    const ly=12+Math.ceil(KEYS.length/3)*sw+10;for(let l=1;l<=4;l++){const by=ly+(l-1)*(sw*.62);if(px>=X&&px<X+side-12&&py>=by&&py<by+sw*.55){len=l;beep(600,.03,'triangle',.05);return true}}
+    const hy=ly+4*sw*.62+6;if(px>=X&&px<X+side-12&&py>=hy&&py<hy+sw*.6){help=!help;beep(500,.04,'triangle',.05);return true}
+    return false}
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(hitUI(px,py))return;
+    const cx=Math.floor((px-L.gx)/L.cell),cy=Math.floor((py-L.gy)/L.cell);if(cx>=0&&cx<GW&&cy>=0&&cy<GH)place(cx,cy)});
+  const ov=overlay(stage,'');menu();load();ov.hidden=false;
+  function brick(X,Y,w,s,colr,top){x.fillStyle=colr;x.fillRect(X+1,Y+1,w-2,s-2);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X+1,Y+1,w-2,s*.14);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+1,Y+s-s*.14-1,w-2,s*.14);
+    x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=1;x.strokeRect(X+1.5,Y+1.5,w-3,s-3)}
+  function studs(X,Y,n,s,colr){for(let i=0;i<n;i++){const cx=X+i*s+s/2;x.fillStyle=colr;x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.18);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.05);x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(cx-s*.22+.5,Y-s*.16+.5,s*.44-1,s*.18)}}
+  function drawSet(ox,oy,s,getC,segs){for(const sg of segs){const X=ox+sg.x*s,Y=oy+sg.y*s;const top=sg.cells.filter(([xx,y])=>y===0||!getC(xx,y-1));for(const[xx,y]of top)studs(ox+xx*s,Y,1,s,BM_COL[sg.c]);brick(X,Y,sg.l*s,s,BM_COL[sg.c])}}
+  function modelSegs(){const out=[];for(let y=0;y<GH;y++){let xx=0;while(xx<GW){const ch=model[y][xx];if(ch==='.'){xx++;continue}let l=1;while(xx+l<GW&&model[y][xx+l]===ch&&l<4)l++;const cells=[];for(let i=0;i<l;i++)cells.push([xx+i,y]);out.push({x:xx,y,l,c:ch,cells});xx+=l}}return out}
+  const stop=loopOn(dt=>{x.fillStyle='#0b0e14';x.fillRect(0,0,c.W,c.H);if(!model)return;
+    // voorbeeld
+    const ms=L.mc,mw=ms*GW,mh=ms*GH,mx=L.mx,my=(c.H-mh)/2;x.fillStyle='#151c2a';x.fillRect(mx-6,my-24,mw+12,mh+30);x.fillStyle='#c9d1e0';x.font=`700 ${Math.max(12,ms*.8)}px "Chakra Petch",sans-serif`;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Voorbeeld',mx,my-8);
+    drawSet(mx,my,ms,(a,b)=>model[b]&&model[b][a]!=='.',modelSegs());
+    // bouwveld
+    const s=L.cell,gx=L.gx,gy=L.gy;x.fillStyle='#121826';x.fillRect(gx,gy,s*GW,s*GH);x.strokeStyle='rgba(0,190,255,.08)';x.beginPath();for(let i=0;i<=GW;i++){x.moveTo(gx+i*s,gy);x.lineTo(gx+i*s,gy+s*GH)}for(let j=0;j<=GH;j++){x.moveTo(gx,gy+j*s);x.lineTo(gx+s*GW,gy+j*s)}x.stroke();
+    x.fillStyle='#2a3344';x.fillRect(gx-8,gy+s*GH,s*GW+16,8);
+    if(help)for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const m=model[y][xx];if(m!=='.'&&!(grid[y][xx]&&grid[y][xx].c===m)){x.strokeStyle=BM_COL[m];x.globalAlpha=.45;x.setLineDash([3,3]);x.strokeRect(gx+xx*s+3,gy+y*s+3,s-6,s-6);x.setLineDash([]);x.globalAlpha=1}}
+    drawSet(gx,gy,s,(a,b)=>grid[b]&&grid[b][a],bricks.map(b=>({x:b.cells[0][0],y:b.cells[0][1],l:b.cells.length,c:b.c,cells:b.cells})));
+    if(help)for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const g=grid[y][xx];if(g&&g.c!==model[y][xx]){x.strokeStyle='#ff4b3e';x.lineWidth=3;x.beginPath();x.moveTo(gx+xx*s+s*.3,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.7,gy+y*s+s*.7);x.moveTo(gx+xx*s+s*.7,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.3,gy+y*s+s*.7);x.stroke()}}
+    if(err&&err.t>0){err.t-=dt;x.fillStyle='rgba(255,75,62,.35)';for(const[xx,y]of err.cells)if(xx>=0&&xx<GW)x.fillRect(gx+xx*s,gy+y*s,s,s)}
+    // gereedschap
+    const X=L.px,side=L.side,sw=(side-12)/3;
+    KEYS.forEach((k,i)=>{const bx=X+(i%3)*sw,by=12+Math.floor(i/3)*sw;brick(bx+3,by+3+sw*.1,sw-6,sw-6-sw*.1,BM_COL[k]);if(k===col){x.strokeStyle='#ff7a1a';x.lineWidth=3;x.strokeRect(bx+1,by+1,sw-2,sw-2)}});
+    const ly=12+Math.ceil(KEYS.length/3)*sw+10;for(let l=1;l<=4;l++){const by=ly+(l-1)*(sw*.62),bs=Math.min(sw*.5,(side-24)/4);brick(X+6,by+sw*.06,bs*l,bs,BM_COL[col]);if(l===len){x.strokeStyle='#ff7a1a';x.lineWidth=3;x.strokeRect(X+1,by,side-14,sw*.58)}}
+    const hy=ly+4*sw*.62+6;x.fillStyle=help?'rgba(0,190,255,.25)':'rgba(255,255,255,.06)';x.fillRect(X,hy,side-12,sw*.6);x.fillStyle='#e9eef8';x.font=`700 ${Math.max(11,sw*.26)}px "Chakra Petch",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(help?'Hulp: aan':'Hulp: uit',X+(side-12)/2,hy+sw*.3)
+  });
+  return()=>{stop();ro.disconnect()};
+}};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
@@ -1677,6 +1780,22 @@ addEventListener('hashchange',route);route();
   document.addEventListener('click',e=>{if(e.isTrusted&&Date.now()-lastTap<700){e.preventDefault();e.stopImmediatePropagation()}},true);
   const top=()=>{if(scrollX||scrollY)scrollTo(0,0)};addEventListener('orientationchange',()=>setTimeout(top,300));addEventListener('resize',top);addEventListener('scroll',top);
 })();
+/* Apparaat herkennen: iPhone, Android-telefoon, iPad of tablet. Zelf te wijzigen onderaan het startscherm. */
+const DEV=(()=>{const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1,small=Math.min(screen.width,screen.height)<600;
+  const ios=/iPhone|iPod/.test(ua)||(/iPad/.test(ua)||(/Macintosh/.test(ua)&&touch)),android=/Android/i.test(ua);
+  const name=/iPhone|iPod/.test(ua)?'iPhone':ios?'iPad':android?(small?'Android-telefoon':'Android-tablet'):touch?(small?'telefoon':'tablet'):'computer';
+  return{ios,android,name,phone:small&&(ios||android||touch)}})();
+function applyDev(){const pick=store.get('device','auto'),phone=pick==='auto'?DEV.phone:pick==='telefoon';
+  document.documentElement.classList.toggle('dev-phone',phone);document.documentElement.classList.toggle('dev-tablet',!phone);document.documentElement.classList.toggle('ios',DEV.ios);
+  const b=$('#dev');if(b)b.textContent=pick==='auto'?'Apparaat: '+DEV.name+' (automatisch)':'Apparaat: '+pick+' (zelf gekozen)'}
+$('#dev').onclick=()=>{const o=['auto','telefoon','tablet'],cur=store.get('device','auto');store.set('device',o[(o.indexOf(cur)+1)%3]);applyDev();beep(600,.05,'triangle')};
+applyDev();
+/* iPhone/iPad: knijp-zoom extra hard blokkeren en eventuele zoom meteen terugzetten */
+if(DEV.ios){const vp=document.querySelector('meta[name=viewport]');
+  document.addEventListener('touchmove',e=>{if(e.scale!==undefined&&e.scale!==1)e.preventDefault()},{passive:false});
+  ['gesturestart','gesturechange'].forEach(t=>window.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+  const reset=()=>{if(window.visualViewport&&visualViewport.scale>1.01){vp.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no';}};
+  window.addEventListener('gestureend',e=>{e.preventDefault();reset()},{passive:false});if(window.visualViewport)visualViewport.addEventListener('resize',reset)}
 /* Zoomen blokkeren: knijpen, dubbeltikken en ctrl+scroll */
 const noZoom=e=>{if(e.touches&&e.touches.length>1)e.preventDefault()};
 document.addEventListener('touchstart',noZoom,{passive:false});document.addEventListener('touchmove',noZoom,{passive:false});
