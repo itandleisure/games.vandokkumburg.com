@@ -54,10 +54,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;gap:14px;background:rgba(16,32,90,.9);text-align:center;padding:20px}
 .overlay[hidden]{display:none}
-.palnl{font:700 clamp(22px,5vh,34px)/1.1 "Chakra Petch",sans-serif;color:#c9d1e0;background:#151c2a;border-radius:14px;padding:14px 22px}
-.palsnd-big{width:clamp(80px,18vh,120px)!important;height:clamp(80px,18vh,120px)!important}
-.palok small{display:block;font-size:22px;color:#fff;text-shadow:none;margin-top:4px}
-.palsec{margin:4px 0 -4px!important;font-size:14px!important;opacity:.75}.palgrid{max-width:900px}.palgrid .choice{min-width:0!important;font-size:15px!important;padding:6px 12px!important;min-height:38px!important}.palgrid .choice.on{outline:2px solid #ff7a1a}
 
 .tnet{color:#9aa4b8;font-size:clamp(13px,2.2vw,16px);margin-top:-4px}.tnet b{color:#ff7a1a;letter-spacing:.15em}.ttt.k .tnet{color:#6a4a00}
 .ocode{display:flex;gap:8px}.ocode span{width:46px;height:56px;border-radius:10px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font:700 30px "Chakra Petch",sans-serif;color:#fff}
@@ -71,26 +67,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .bmtools.port{left:0;right:0;top:auto;width:auto;height:var(--bmh,180px);padding:6px 10px 10px;justify-content:flex-start}
 .bmtools.port .bmc{grid-template-columns:repeat(9,1fr)}.bmtools.port .bmc button{height:clamp(28px,8vw,40px)}.bmtools.port .bml{grid-template-columns:repeat(4,1fr)}.bmtools.port .bml button{height:clamp(44px,12vw,58px)}
 
-.buddy-game.pos-letras{display:none}
-.pal{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2.5vh,20px);padding:10px;background:#0b0e14;color:#fff}
-.palq{display:flex;align-items:center;gap:16px}.palword{font:700 clamp(44px,10vh,88px)/1 "Chakra Petch",sans-serif;letter-spacing:.06em;background:#151c2a;border:2px solid rgba(0,190,255,.4);border-radius:16px;padding:8px 28px}
-.palbig{width:clamp(90px,26vh,190px);aspect-ratio:1;background:#fff;border-radius:18px;padding:8px}.palbig svg,.palpic svg{width:100%;height:100%}
-.palsnd{width:clamp(48px,10vh,64px);height:clamp(48px,10vh,64px);border-radius:50%;background:#2f7cf6;display:flex;align-items:center;justify-content:center}.palsnd svg{width:55%;height:55%}
-.palopts{display:flex;gap:clamp(10px,2vw,20px);flex-wrap:wrap;justify-content:center}
-.palpic{width:clamp(84px,24vh,170px);aspect-ratio:1;background:#fff;border-radius:16px;padding:8px;border:4px solid transparent}
-.palw,.palt{min-width:clamp(90px,14vw,150px);font:700 clamp(24px,6vh,40px)/1 "Chakra Petch",sans-serif;color:#fff;background:#151c2a;border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 18px}
-.palt{min-width:clamp(52px,9vh,72px)}.palt.used{opacity:.25}
-.palslots{display:flex;gap:8px}.palslots span{width:clamp(40px,8vh,60px);height:clamp(48px,10vh,70px);border-bottom:4px solid #ff7a1a;display:flex;align-items:center;justify-content:center;font:700 clamp(26px,6vh,44px)/1 "Chakra Petch",sans-serif}.palslots span.ok{color:#3ee06a}
-.palpic.good,.palw.good{border-color:#3ee06a;box-shadow:0 0 20px rgba(62,224,106,.6)}.palpic.bad,.palw.bad,.palt.bad{border-color:#ff4b3e;animation:shake .3s}
-.palhint{margin:0;color:#9aa4b8;font-size:clamp(13px,2.4vh,17px)}
-.palok{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font:700 64px "Chakra Petch",sans-serif;color:#3ee06a;text-shadow:0 0 24px rgba(62,224,106,.6);animation:tpop .4s;pointer-events:none}
-@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 
-.ltbar{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:10px max(10px,env(safe-area-inset-right)) 10px max(10px,env(safe-area-inset-left));pointer-events:none}
-.ltcol{display:flex;flex-direction:column;gap:10px;pointer-events:auto}.ltbar.port{align-items:flex-end}.ltbar.port .ltcol{flex-direction:row;gap:8px}.ltbar.port .ltcol button{width:clamp(50px,13vw,64px);height:clamp(50px,13vw,64px)}
-.ltcol button{width:clamp(54px,9vw,80px);height:clamp(54px,9vw,80px);border-radius:18px;background:#2f7cf6;box-shadow:0 5px 0 #1d4fa8;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:800 clamp(24px,4vw,34px)/1 "Baloo 2",sans-serif}
-.ltcol button svg{width:55%;height:55%}.ltcol button.ltnext{background:#2fb34a;box-shadow:0 5px 0 #1d7a30}.ltcol button.ltmode{background:#ff5fa2;box-shadow:0 5px 0 #c23a7a}.ltmode small{font-size:.45em;opacity:.9}
-.ltgrid{display:grid;grid-template-columns:repeat(9,1fr);gap:8px;max-width:min(720px,94vw)}.ltgrid button{aspect-ratio:1;border-radius:14px;background:#fff;color:#1b2a6a;font:800 clamp(20px,3.6vw,34px)/1 "Baloo 2",sans-serif;box-shadow:0 4px 0 #c9b98a;min-height:0}.ltgrid button.on{background:#ffd400}
 
 .bmtools{position:absolute;right:0;top:0;bottom:0;width:var(--bmw,150px);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 10px 8px 0}
 .bmc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bmc button{height:clamp(26px,7.5vh,44px);border-radius:8px;border:2px solid rgba(255,255,255,.15);min-height:0}.bmc button.on{outline:3px solid #ff7a1a;outline-offset:1px}
@@ -245,7 +222,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 28 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 29 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1826,173 +1803,11 @@ start(stage){
   });
   return()=>{stop();ro.disconnect()};
 }};
-/* Spaanse leerstof (silabische methode, CEIP/LOMLOE-volgorde), ook in Supabase schema edu */
-const ES={"order":["A","E","I","O","U","M","P","L","S","T","N","D","R","C","F","B","V","Ñ","G","J","H","Y","Z","Q","K","X","W"],"hint":{"A":"a","E":"e","I":"ie","O":"o","U":"oe","M":"m","P":"p","L":"l","S":"s","T":"t","N":"n","D":"zachte d","R":"kort gerold; aan het begin of als rr lang gerold","C":"k voor a/o/u; als z (th of s) voor e/i","F":"f","B":"b (zelfde klank als v)","V":"b (zelfde klank als b)","Ñ":"nj, zoals in \"oranje\"","G":"g als in \"goal\" voor a/o/u; als j (keel-ch) voor e/i; gue/gui = g","J":"keel-ch, zoals de Nederlandse g","H":"altijd stom","Y":"j; alleen als woord \"y\" = ie","Z":"th (Spanje) of s (Latijns-Amerika)","Q":"k, alleen in que/qui (u is stom)","K":"k (alleen in leenwoorden)","X":"ks","W":"w/oe (leenwoorden)"},"stages":[{"n":"Las vocales","nl":"De klinkers","w":[],"s":["a","e","i","o","u"]},{"n":"La m","nl":"De m","w":["mamá","mimo","ama"],"s":["ma","me","mi","mo","mu"]},{"n":"La p","nl":"De p","w":["papá","mapa","puma","pipa","mopa"],"s":["pa","pe","pi","po","pu"]},{"n":"La l","nl":"De l","w":["lupa","pala","pelo","ola","ala","mula","lima","paloma"],"s":["la","le","li","lo","lu"]},{"n":"La s","nl":"De s","w":["sapo","oso","mesa","sopa","piso","masa"],"s":["sa","se","si","so","su"]},{"n":"La t","nl":"De t","w":["pato","moto","tomate","pelota","maleta","patata","pata","tapa","seta"],"s":["ta","te","ti","to","tu"]},{"n":"La n","nl":"De n","w":["mano","luna","mono","pino","nata","lana","enano","piano"],"s":["na","ne","ni","no","nu"]},{"n":"La d","nl":"De d","w":["dedo","dado","nido","moneda","dama"],"s":["da","de","di","do","du"]},{"n":"La r y la rr","nl":"De r en rr","w":["pera","loro","toro","rana","rosa","rata","ropa","perro","torre"],"s":["ra","re","ri","ro","ru","rra","rre","rri","rro","rru"]},{"n":"ca co cu","nl":"ca co cu","w":["casa","cama","cuna","coco","copa","cola","cara","saco","taco"],"s":["ca","co","cu"]},{"n":"La f","nl":"De f","w":["foca","foto","sofá","café","faro"],"s":["fa","fe","fi","fo","fu"]},{"n":"La b y la v","nl":"De b en v","w":["boca","bota","bebé","lobo","nube","burro","vaca","uva","vela","vaso","nave"],"s":["ba","be","bi","bo","bu","va","ve","vi","vo","vu"]},{"n":"La ñ","nl":"De ñ","w":["niño","niña","piña","uña","araña","moño","leña"],"s":["ña","ñe","ñi","ño","ñu"]},{"n":"La ll","nl":"De ll","w":["silla","olla","llave","pollo","botella","anillo","caballo"],"s":["lla","lle","lli","llo","llu"]},{"n":"La ch","nl":"De ch","w":["coche","leche","noche","ocho","chupete","techo","ducha","cuchara","chocolate"],"s":["cha","che","chi","cho","chu"]},{"n":"ga go gu","nl":"ga go gu","w":["gato","gota","goma","lago","mago","gusano","lechuga"],"s":["ga","go","gu"]},{"n":"La j (ja je ji jo ju)","nl":"De j","w":["ojo","caja","jirafa","abeja","tijera","oveja","conejo","gelatina"],"s":["ja","je","ji","jo","ju","ge","gi"]},{"n":"La h muda","nl":"De stomme h","w":["hoja","helado","humo","hilo","hada","búho"],"s":["ha","he","hi","ho","hu"]},{"n":"La y","nl":"De y","w":["payaso","yoyó","rayo","yate","yema"],"s":["ya","ye","yi","yo","yu"]},{"n":"za zo zu, ce ci","nl":"za zo zu, ce ci","w":["zapato","taza","zorro","cereza","cine","cebolla","cielo","pozo"],"s":["za","zo","zu","ce","ci"]},{"n":"que qui, gue gui","nl":"que qui, gue gui","w":["queso","raqueta","paquete","máquina","guitarra","juguete","águila","cigüeña"],"s":["que","qui","gue","gui","güe","güi"]},{"n":"x, k, w","nl":"x, k, w","w":["taxi","kiwi","koala","kilo","wifi"],"s":["xa","ka","ki","wa"]},{"n":"Sílabas inversas y mixtas","nl":"Omgekeerde en gesloten lettergrepen","w":["sol","pan","mar","sal","pez","red","papel","ratón","balón","botón","limón","jamón","camión","león","árbol","pastel","cesta","martillo","sandía","lápiz","hormiga","tortuga","elefante","mosca","cohete","isla","pingüino"],"s":["al","el","il","ol","ul","an","en","in","on","un","as","es","is","os","us","ar","er","ir","or","ur","sol","sal","mar","pan","mal","pez","con","par","por","sin"]},{"n":"Sílabas trabadas","nl":"Medeklinkercombinaties (pl, br, tr...)","w":["plato","pluma","playa","blusa","tabla","clavo","bicicleta","flor","flecha","globo","regla","princesa","brazo","libro","cebra","tren","tres","estrella","dragón","cocodrilo","cruz","fresa","grifo","tigre","cangrejo"],"s":["pla","ple","pli","plo","plu","bla","ble","bli","blo","blu","cla","cle","cli","clo","clu","fla","fle","fli","flo","flu","gla","gle","gli","glo","glu","pra","pre","pri","pro","pru","bra","bre","bri","bro","bru","tra","tre","tri","tro","tru","dra","dre","dri","dro","dru","cra","cre","cri","cro","cru","fra","fre","fri","fro","fru","gra","gre","gri","gro","gru"]}],"len":[{"n":"3 letras","w":["ala","ama","mar","ojo","ola","oso","pan","pez","red","sal","sol","uva","uña"]},{"n":"4 letras","w":["bebé","boca","bota","búho","café","caja","cama","cara","casa","cine","coco","cola","copa","cruz","cuna","dado","dama","dedo","faro","flor","foca","foto","gato","goma","gota","hada","hilo","hoja","humo","isla","kilo","kiwi","lago","lana","leña","león","lima","lobo","loro","luna","lupa","mago","mamá","mano","mapa","masa","mesa","mimo","mono","mopa","moto","moño","mula","nata","nave","nido","niña","niño","nube","ocho","olla","pala","papá","pata","pato","pelo","pera","pino","pipa","piso","piña","pozo","puma","rana","rata","rayo","ropa","rosa","saco","sapo","seta","sofá","sopa","taco","tapa","taxi","taza","toro","tren","tres","vaca","vaso","vela","wifi","yate","yema","yoyó"]},{"n":"5 letras","w":["abeja","araña","balón","blusa","botón","brazo","burro","cebra","cesta","cielo","clavo","coche","ducha","enano","fresa","globo","grifo","jamón","koala","leche","libro","limón","llave","lápiz","mosca","noche","oveja","papel","perro","piano","plato","playa","pluma","pollo","queso","ratón","regla","silla","tabla","techo","tigre","torre","zorro","árbol"]},{"n":"6+ letras","w":["anillo","bicicleta","botella","caballo","camión","cangrejo","cebolla","cereza","chocolate","chupete","cigüeña","cocodrilo","cohete","conejo","cuchara","dragón","elefante","estrella","flecha","gelatina","guitarra","gusano","helado","hormiga","jirafa","juguete","lechuga","maleta","martillo","moneda","máquina","paloma","paquete","pastel","patata","payaso","pelota","pingüino","princesa","raqueta","sandía","tijera","tomate","tortuga","zapato","águila"]}],"nl":{"avión":"vliegtuig","elefante":"olifant","iglesia":"kerk","oso":"beer","uva":"druif","mamá":"mama","mimo":"mime / knuffel","ama":"houdt van","papá":"papa","mapa":"kaart","puma":"poema","pipa":"zonnepit","mopa":"dweil","lupa":"vergrootglas","pala":"schep","pelo":"haar","ola":"golf","ala":"vleugel","mula":"muildier","lima":"limoen","paloma":"duif","sapo":"pad","mesa":"tafel","sopa":"soep","piso":"flat","masa":"deeg","pato":"eend","moto":"motor","tomate":"tomaat","pelota":"bal","maleta":"koffer","patata":"aardappel","pata":"poot","tapa":"deksel","seta":"paddenstoel","mano":"hand","luna":"maan","mono":"aap","pino":"den","nata":"slagroom","lana":"wol","enano":"dwerg","piano":"piano","dedo":"vinger","dado":"dobbelsteen","nido":"nest","moneda":"munt","dama":"dame","pera":"peer","loro":"papegaai","toro":"stier","rana":"kikker","rosa":"roos","rata":"rat","ropa":"kleren","perro":"hond","torre":"toren","casa":"huis","cama":"bed","cuna":"wieg","coco":"kokosnoot","copa":"beker","cola":"staart","cara":"gezicht","saco":"zak","taco":"taco","foca":"zeehond","foto":"foto","sofá":"bank","café":"koffie","faro":"vuurtoren","boca":"mond","bota":"laars","bebé":"baby","lobo":"wolf","nube":"wolk","burro":"ezel","vaca":"koe","vela":"kaars","vaso":"glas","nave":"ruimteschip","niño":"jongen","niña":"meisje","piña":"ananas","uña":"nagel","araña":"spin","moño":"strik","leña":"brandhout","silla":"stoel","olla":"pan","llave":"sleutel","pollo":"kuiken","botella":"fles","anillo":"ring","caballo":"paard","coche":"auto","leche":"melk","noche":"nacht","ocho":"acht","chupete":"speen","techo":"dak","ducha":"douche","cuchara":"lepel","chocolate":"chocola","gato":"kat","gota":"druppel","goma":"gum","lago":"meer","mago":"tovenaar","gusano":"worm","lechuga":"sla","ojo":"oog","caja":"doos","jirafa":"giraffe","abeja":"bij","tijera":"schaar","oveja":"schaap","conejo":"konijn","gelatina":"pudding/gelatine","hoja":"blad","helado":"ijsje","humo":"rook","hilo":"draad","hada":"fee","búho":"uil","payaso":"clown","yoyó":"jojo","rayo":"bliksem","yate":"jacht","yema":"eigeel","zapato":"schoen","taza":"kopje","zorro":"vos","cereza":"kers","cine":"bioscoop","cebolla":"ui","cielo":"lucht","pozo":"put","queso":"kaas","raqueta":"racket","paquete":"pakje","máquina":"machine","guitarra":"gitaar","juguete":"speelgoed","águila":"adelaar","cigüeña":"ooievaar","taxi":"taxi","kiwi":"kiwi","koala":"koala","kilo":"kilo","wifi":"wifi","sol":"zon","pan":"brood","mar":"zee","sal":"zout","pez":"vis","red":"net","papel":"papier","ratón":"muis","balón":"bal","botón":"knoop","limón":"citroen","jamón":"ham","camión":"vrachtwagen","león":"leeuw","árbol":"boom","pastel":"taart","cesta":"mand","martillo":"hamer","sandía":"watermeloen","lápiz":"potlood","hormiga":"mier","tortuga":"schildpad","mosca":"vlieg","cohete":"raket","isla":"eiland","pingüino":"pinguïn","plato":"bord","pluma":"veer","playa":"strand","blusa":"blouse","tabla":"plank","clavo":"spijker","bicicleta":"fiets","flor":"bloem","flecha":"pijl","globo":"ballon","regla":"liniaal","princesa":"prinses","brazo":"arm","libro":"boek","cebra":"zebra","tren":"trein","tres":"drie","estrella":"ster","dragón":"draak","cocodrilo":"krokodil","cruz":"kruis","fresa":"aardbei","grifo":"kraan","tigre":"tijger","cangrejo":"krab"}};
-/* ---------- Letras: Spaanse letters overtrekken ---------- */
-const LT=(()=>{const L=(a,b,c,d)=>{const n=Math.max(2,Math.ceil(Math.hypot(c-a,d-b)/1.5));return Array.from({length:n+1},(_,i)=>[a+(c-a)*i/n,b+(d-b)*i/n])};
-  const A=(cx,cy,rx,ry,a0,a1)=>{const n=Math.max(4,Math.ceil(Math.abs(a1-a0)/180*Math.PI*Math.max(rx,ry)/1.5));return Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]})};
-  const T=(x0,x1,y)=>{const n=30;return Array.from({length:n+1},(_,i)=>{const t=i/n;return[x0+(x1-x0)*t,y-Math.sin(t*Math.PI*2)*3]})};
-  const S=(...p)=>p.flat();
-  const N=[[L(25,90,25,10),L(25,10,75,90),L(75,90,75,10)].flat()],n=[L(30,40,30,90),S(A(50,60,20,20,180,360),L(70,60,70,90))];
-  const O=[A(50,50,32,40,-90,-450)],P=[L(25,90,25,10),S(L(25,10,52,10),A(52,32,22,22,-90,90),L(52,54,25,54))];
-  const up={A:[L(50,10,20,90),L(50,10,80,90),L(32,60,68,60)],B:[L(25,10,25,90),S(L(25,10,55,10),A(55,30,20,20,-90,90),L(55,50,25,50)),S(L(25,50,58,50),A(58,70,22,20,-90,90),L(58,90,25,90))],
-    C:[A(55,50,32,40,-40,-320)],D:[L(25,10,25,90),S(L(25,10,45,10),A(45,50,32,40,-90,90),L(45,90,25,90))],E:[S(L(70,10,28,10),L(28,10,28,90),L(28,90,70,90)),L(28,50,62,50)],
-    F:[S(L(70,10,28,10),L(28,10,28,90)),L(28,50,62,50)],G:[S(A(55,50,32,40,-40,-360),L(87,50,60,50))],H:[L(25,10,25,90),L(75,10,75,90),L(25,50,75,50)],
-    I:[L(50,10,50,90),L(35,10,65,10),L(35,90,65,90)],J:[S(L(65,10,65,70),A(45,70,20,20,0,180))],K:[L(28,10,28,90),L(72,10,28,55),L(42,42,74,90)],L:[S(L(30,10,30,90),L(30,90,72,90))],
-    M:[S(L(20,90,20,10),L(20,10,50,60),L(50,60,80,10),L(80,10,80,90))],N,'Ñ':[...N,T(32,68,0)],O,P,Q:[...O,L(55,68,80,95)],R:[...P,L(45,54,75,90)],
-    S:[S(A(50,30,22,20,-20,-270),A(50,70,24,20,-90,150))],T:[L(20,10,80,10),L(50,10,50,90)],U:[S(L(25,10,25,60),A(50,60,25,30,180,0),L(75,60,75,10))],
-    V:[S(L(20,10,50,90),L(50,90,80,10))],W:[S(L(12,10,30,90),L(30,90,50,35),L(50,35,70,90),L(70,90,88,10))],X:[L(22,10,78,90),L(78,10,22,90)],
-    Y:[L(22,10,50,50),S(L(78,10,50,50),L(50,50,50,90))],Z:[S(L(22,10,78,10),L(78,10,22,90),L(22,90,78,90))]};
-  const lo={a:[A(50,65,20,25,0,-360),L(70,40,70,90)],b:[L(30,10,30,90),A(50,65,20,25,-180,180)],c:[A(52,65,20,25,-40,-320)],d:[A(50,65,20,25,0,-360),L(70,10,70,90)],
-    e:[S(L(30,65,72,65),A(51,65,21,25,0,-320))],f:[S(A(62,25,14,15,-30,-180),L(48,25,48,90)),L(35,45,65,45)],g:[A(50,60,20,22,0,-360),S(L(70,40,70,95),A(52,95,18,15,0,150))],
-    h:[L(30,10,30,90),S(A(50,60,20,20,180,360),L(70,60,70,90))],i:[L(50,42,50,90),L(50,24,50,28)],j:[S(L(55,42,55,100),A(40,100,15,12,0,150)),L(55,24,55,28)],
-    k:[L(30,10,30,90),L(68,42,30,70),L(42,62,70,90)],l:[L(50,10,50,90)],m:[L(22,40,22,90),S(A(36,58,14,16,180,360),L(50,58,50,90)),S(A(64,58,14,16,180,360),L(78,58,78,90))],
-    n,'ñ':[...n,T(32,68,26)],o:[A(50,65,20,25,-90,-450)],p:[L(30,40,30,110),A(50,65,20,25,-180,180)],q:[A(50,65,20,25,0,-360),L(70,40,70,110)],
-    r:[L(35,40,35,90),A(55,60,20,20,180,300)],s:[S(A(50,52,15,12,-20,-270),A(50,77,17,13,-90,150))],t:[L(48,18,48,90),L(32,42,66,42)],
-    u:[S(L(30,40,30,70),A(50,70,20,20,180,0)),L(70,40,70,90)],v:[S(L(25,40,50,90),L(50,90,75,40))],w:[S(L(15,40,30,90),L(30,90,50,55),L(50,55,70,90),L(70,90,85,40))],
-    x:[L(28,40,72,90),L(72,40,28,90)],y:[L(28,40,50,90),L(72,40,40,110)],z:[S(L(28,40,72,40),L(72,40,28,90),L(28,90,72,90))]};
-  const ORDER=ES.order.filter(L=>up[L]);
-  const NAME={A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',K:'ka',L:'ele',M:'eme',N:'ene','Ñ':'eñe',O:'o',P:'pe',Q:'cu',R:'erre',S:'ese',T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'ye',Z:'zeta'};
-  return{up,lo,ORDER,NAME}})();
-const letras={id:'letras',group:'klein',name:'Letras',sub:'Spaanse letters overtrekken met je vinger',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><path d="M50 82L70 18L90 82M58 58h24" fill="none" stroke="#e8d6a8" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 82L70 18L80 50" fill="none" stroke="#2fb34a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="50" r="7" fill="#ffc400" stroke="#fff" stroke-width="2"/><path d="M104 44l26 0M120 36l10 8l-10 8" stroke="#2f7cf6" stroke-width="5" fill="none" stroke-linecap="round"/><text x="112" y="86" font-size="22" font-weight="800" fill="#ff5fa2" font-family="sans-serif">Ñ ñ</text></svg>`,
-start(stage){
-  stage.style.background='#fff4d6';const {c,x,fit}=makeCanvas(stage);let box;const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
-  let mode=store.get('letras_mode','up'),li=store.get('letras_i',0),strokes,si,idx,done=false,trail=[],good=[],t=0,drawing=false,celebr=0;
-  function lay(){const port=c.H>c.W*1.1;try{bar.classList.toggle('port',port)}catch(e){}
-    if(port){const s=Math.min(c.W*.86,(c.H-120)/1.25);box={s,x:(c.W-s)/2,y:Math.max(10,(c.H-120-s*1.2)/2)+s*.06};return}
-    const side=Math.min(170,c.W*.2),h=c.H*.86,s=Math.min(h/1.2,(c.W-side*2)*.9);box={s,x:(c.W-s)/2,y:(c.H-s*1.2)/2+s*.06}}
-  const P=([a,b])=>[box.x+a/100*box.s,box.y+b/100*box.s];
-  function letter(){return mode==='up'?LT.ORDER[li]:LT.ORDER[li].toLowerCase()}
-  function load(){const L=letter();strokes=(mode==='up'?LT.up:LT.lo)[L];si=0;idx=0;done=false;trail=[];good=strokes.map(()=>[]);celebr=0;
-    store.set('letras_i',li);info([['lt-l',LT.ORDER[li]+' '+LT.ORDER[li].toLowerCase()],['lt-n',(li+1)+' / '+LT.ORDER.length]]);lay();tdraw()}
-  const tol=()=>box.s*.09;
-  function near(px,py,from,to){let best=-1,bd=1e9;const pts=strokes[si];for(let i=from;i<=Math.min(pts.length-1,to);i++){const[q,r]=P(pts[i]);const d=Math.hypot(q-px,r-py);if(d<bd){bd=d;best=i}}return[best,bd]}
-  function pos(e){const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]}
-  c.addEventListener('pointerdown',e=>{if(done)return;const[px,py]=pos(e);drawing=true;try{c.setPointerCapture(e.pointerId)}catch(_){};
-    const[i,d]=near(px,py,idx,idx+6);if(d<tol()*1.6){trail.push({x:px,y:py,ok:1,a:1})}else{trail.push({x:px,y:py,ok:0,a:1});beep(260,.06,'triangle',.05)}});
-  c.addEventListener('pointermove',e=>{if(!drawing||done)return;const[px,py]=pos(e);const pts=strokes[si];const[i,d]=near(px,py,Math.max(0,idx-2),idx+14);
-    const ok=d<tol();trail.push({x:px,y:py,ok:ok?1:0,a:1});if(trail.length>400)trail.shift();
-    if(ok&&i>idx){for(let k=idx;k<=i;k++)good[si].push(pts[k]);idx=i;if(idx%8===0)beep(500+idx*4,.02,'sine',.03)}
-    if(idx>=pts.length-2){strokeDone()}});
-  const up=()=>{drawing=false};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
-  function strokeDone(){good[si]=strokes[si].slice();beep(880,.08,'triangle');si++;idx=0;trail=[];drawing=false;
-    if(si>=strokes.length){done=true;celebr=1;tune([523,659,784,1047]);confettiOn(stage);setTimeout(()=>{if(stage.isConnected&&done){li=(li+1)%LT.ORDER.length;load()}},2200)}}
-  // knoppen onder: luisteren, vorige, volgende, kies
-  const bar=document.createElement('div');bar.className='ltbar';stage.appendChild(bar);
-  const ico={snd:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg>',
-    prev:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',next:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
-    grid:'<svg viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
-    redo:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>'};
-  function tdraw(){bar.innerHTML=`<div class="ltcol"><button data-a="snd" aria-label="Luister">${ico.snd}</button><button data-a="mode" class="ltmode">${mode==='up'?'A':'a'}<small>${mode==='up'?'→ a':'→ A'}</small></button><button data-a="grid" aria-label="Kies letter">${ico.grid}</button></div><div class="ltcol"><button data-a="next" class="ltnext" aria-label="Volgende">${ico.next}</button><button data-a="redo" aria-label="Opnieuw">${ico.redo}</button><button data-a="prev" aria-label="Vorige">${ico.prev}</button></div>`;
-    bar.querySelectorAll('button').forEach(b=>b.onclick=()=>act(b.dataset.a))}
-  function speakEs(){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(LT.NAME[LT.ORDER[li]]);u.lang='es-ES';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-  function act(a){beep(600,.05,'triangle');if(a==='snd')speakEs();if(a==='next'){li=(li+1)%LT.ORDER.length;load()}if(a==='prev'){li=(li-1+LT.ORDER.length)%LT.ORDER.length;load()}if(a==='redo')load();
-    if(a==='mode'){mode=mode==='up'?'lo':'up';store.set('letras_mode',mode);load()}if(a==='grid')pick()}
-  const ov=overlay(stage,'');ov.hidden=true;
-  function pick(){ov.innerHTML=`<div class="ltgrid">${LT.ORDER.map((L,i)=>`<button data-i="${i}" class="${i===li?'on':''}">${mode==='up'?L:L.toLowerCase()}</button>`).join('')}</div>`;ov.hidden=false;
-    ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{li=+b.dataset.i;ov.hidden=true;load()})}
-  load();
-  function arrow(pts,col){if(pts.length<6)return;const[a,b]=P(pts[0]),[q,r]=P(pts[Math.min(pts.length-1,8)]);const ang=Math.atan2(r-b,q-a),s=box.s*.055;
-    x.save();x.translate(a,b);x.fillStyle='#2fb34a';x.beginPath();x.arc(0,0,s*1.1,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();x.rotate(ang);x.fillStyle='#fff';x.beginPath();x.moveTo(s*.7,0);x.lineTo(-s*.35,-s*.5);x.lineTo(-s*.35,s*.5);x.fill();x.restore()}
-  function path(pts,w,col,dash){if(pts.length<2)return;x.strokeStyle=col;x.lineWidth=w;x.lineCap='round';x.lineJoin='round';x.setLineDash(dash||[]);x.beginPath();pts.forEach((p,i)=>{const[q,r]=P(p);i?x.lineTo(q,r):x.moveTo(q,r)});x.stroke();x.setLineDash([])}
-  const stop=loopOn(dt=>{t+=dt;x.clearRect(0,0,c.W,c.H);if(!box)return;const s=box.s;
-    // schrijflijnen
-    x.strokeStyle='rgba(47,124,246,.25)';x.lineWidth=2;for(const yy of[10,40,90]){const[,r]=P([0,yy]);x.setLineDash(yy===90?[]:[8,8]);x.beginPath();x.moveTo(box.x-s*.15,r);x.lineTo(box.x+s*1.15,r);x.stroke()}x.setLineDash([]);
-    strokes.forEach((pts,i)=>{path(pts,s*.12,'#ecdcae');if(i>=si)path(pts,s*.025,i===si?'#c9a95a':'#e0cc98',[2,s*.05])});
-    good.forEach(g=>path(g,s*.1,'#2fb34a'));
-    if(!done){const pts=strokes[si];const pulse=1+.15*Math.sin(t*6);x.save();const[a,b]=P(pts[idx]);x.translate(a,b);x.scale(pulse,pulse);x.translate(-a,-b);x.restore();
-      if(idx===0)arrow(pts);else{const[a,b]=P(pts[idx]);x.fillStyle='#ffc400';x.beginPath();x.arc(a,b,s*.05*pulse,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke()}}
-    for(let i=1;i<trail.length;i++){const p0=trail[i-1],p1=trail[i];if(p1.ok)continue;x.strokeStyle='rgba(255,196,0,.9)';x.lineWidth=s*.05;x.lineCap='round';x.beginPath();x.moveTo(p0.x,p0.y);x.lineTo(p1.x,p1.y);x.stroke()}
-    if(celebr>0){celebr=Math.min(1.5,celebr+dt);x.fillStyle='#2fb34a';x.font=`800 ${s*.18}px "Baloo 2",sans-serif`;x.textAlign='center';x.globalAlpha=Math.min(1,celebr);x.fillText('¡Muy bien!',c.W/2,box.y-s*.02+s*1.18);x.globalAlpha=1}
-  });
-  return()=>{stop();ro.disconnect();stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
-}};
-/* ---------- Palabras: eerste Spaanse woordjes lezen ---------- */
-const PAL=(()=>{const e=(cx,cy,r,f)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}"/>`;const eyes=(y,dx=12,cx=50)=>e(cx-dx,y,4,'#222')+e(cx+dx,y,4,'#222');
- const I={
- sol:`<g stroke="#ffb020" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return`<path d="M${50+Math.cos(r)*30} ${50+Math.sin(r)*30}L${50+Math.cos(r)*42} ${50+Math.sin(r)*42}"/>`}).join('')}</g>${e(50,50,22,'#ffc400')}`,
- pan:`<path d="M12 62q0-30 38-30t38 30q0 12-12 12H24q-12 0-12-12z" fill="#d8954a"/><path d="M30 46l8 10M46 42l8 10M62 44l8 10" stroke="#f3c98a" stroke-width="5" stroke-linecap="round"/>`,
- mar:`<rect y="0" width="100" height="50" fill="#bfe6ff"/><rect y="50" width="100" height="50" fill="#2f7cf6"/><path d="M0 52q12-10 25 0t25 0t25 0t25 0" stroke="#fff" stroke-width="4" fill="none"/><path d="M0 72q12-10 25 0t25 0t25 0t25 0" stroke="#9fd0ff" stroke-width="4" fill="none"/>`,
- oso:`${e(24,24,13,'#8a5a32')}${e(76,24,13,'#8a5a32')}${e(50,56,36,'#a66c3c')}${e(50,68,15,'#e6c49a')}${eyes(48)}${e(50,63,5,'#222')}`,
- pez:`<path d="M14 50q26-28 56 0q-30 28-56 0z" fill="#ff8a1e"/><path d="M68 50l22-16v32z" fill="#ff8a1e"/>${e(30,46,4,'#222')}<path d="M44 40q6 10 0 20" stroke="#ffb870" stroke-width="3" fill="none"/>`,
- ojo:`<path d="M8 50q42-40 84 0q-42 40-84 0z" fill="#fff" stroke="#333" stroke-width="3"/>${e(50,50,17,'#2f9e44')}${e(50,50,8,'#222')}${e(45,45,3,'#fff')}`,
- uva:`<path d="M50 14v12" stroke="#5a3a1a" stroke-width="5"/><path d="M52 20q14-10 22 0q-12 6-22 0z" fill="#2f9e44"/>${[[38,36],[54,36],[70,36],[46,52],[62,52],[38,68],[54,68],[50,84]].map(([a,b])=>e(a-4,b,10,'#9b4dea')).join('')}`,
- rey:`<path d="M18 74V34l16 18 16-26 16 26 16-18v40z" fill="#ffc400" stroke="#c99a00" stroke-width="3"/>${e(50,58,6,'#ff4b3e')}${e(32,62,4,'#2f7cf6')}${e(68,62,4,'#2f7cf6')}<rect x="18" y="74" width="64" height="10" fill="#e0a800"/>`,
- casa:`<path d="M14 48L50 16l36 32z" fill="#e0412f"/><rect x="22" y="46" width="56" height="42" fill="#ffe3b0"/><rect x="44" y="62" width="14" height="26" fill="#8a5a32"/><rect x="28" y="54" width="12" height="12" fill="#8fd3ff"/><rect x="62" y="54" width="12" height="12" fill="#8fd3ff"/>`,
- gato:`<path d="M20 40L24 12l18 16zM80 40L76 12 58 28z" fill="#9aa4b0"/>${e(50,54,32,'#9aa4b0')}${eyes(48)}<path d="M46 60h8l-4 5z" fill="#ff8fb0"/><path d="M20 58h18M20 66h18M62 58h18M62 66h18" stroke="#555" stroke-width="2"/>`,
- luna:`<path d="M62 12a40 40 0 1 0 26 66a32 32 0 0 1-26-66z" fill="#ffd84a"/>${e(30,50,3,'#e0b800')}${e(44,70,4,'#e0b800')}`,
- mesa:`<rect x="10" y="34" width="80" height="12" rx="3" fill="#b87a42"/><rect x="16" y="46" width="8" height="40" fill="#8a5a32"/><rect x="76" y="46" width="8" height="40" fill="#8a5a32"/>`,
- pato:`${e(56,64,26,'#ffd400')}${e(36,34,16,'#ffd400')}<path d="M18 34l-14 4 14 6z" fill="#ff8a1e"/>${e(34,30,3.5,'#222')}<path d="M60 58q14 0 18 12" stroke="#e6b800" stroke-width="4" fill="none"/>`,
- flor:`<path d="M50 54v38" stroke="#2f9e44" stroke-width="6"/><path d="M50 78q-18-4-20-16q14 0 20 16z" fill="#2f9e44"/>${[0,72,144,216,288].map(a=>{const r=(a-90)*Math.PI/180;return e(50+Math.cos(r)*16,38+Math.sin(r)*16,12,'#ff5fa2')}).join('')}${e(50,38,9,'#ffc400')}`,
- nube:`<rect width="100" height="100" fill="#bfe6ff"/>${e(34,56,18,'#fff')}${e(54,46,22,'#fff')}${e(72,58,16,'#fff')}<rect x="30" y="56" width="46" height="18" fill="#fff"/>`,
- pera:`<path d="M50 22q-10 0-10 18q0 8-10 22q-6 26 20 28q26-2 20-28q-10-14-10-22q0-18-10-18z" fill="#b5d334"/><path d="M50 22v-10" stroke="#5a3a1a" stroke-width="4"/><path d="M52 16q12-8 18 0q-10 4-18 0z" fill="#2f9e44"/>`,
- rana:`${e(32,30,12,'#2fb34a')}${e(68,30,12,'#2fb34a')}<ellipse cx="50" cy="58" rx="38" ry="28" fill="#2fb34a"/>${e(32,30,6,'#fff')}${e(68,30,6,'#fff')}${e(32,30,3,'#222')}${e(68,30,3,'#222')}<path d="M30 62q20 14 40 0" stroke="#145c26" stroke-width="4" fill="none"/>`,
- tren:`<rect x="10" y="40" width="50" height="34" rx="4" fill="#ff4b3e"/><rect x="56" y="26" width="32" height="48" rx="4" fill="#2f7cf6"/><rect x="62" y="32" width="20" height="14" fill="#bfe6ff"/><rect x="18" y="46" width="14" height="12" fill="#bfe6ff"/><rect x="38" y="46" width="14" height="12" fill="#bfe6ff"/>${[22,46,70].map(a=>e(a,80,8,'#333')).join('')}`,
- taza:`<path d="M18 30h52v34q0 18-18 18H36q-18 0-18-18z" fill="#2f7cf6"/><path d="M70 40h8q10 0 10 12t-10 12h-8" stroke="#2f7cf6" stroke-width="7" fill="none"/><path d="M34 22q-4-8 2-14M48 22q-4-8 2-14" stroke="#bbb" stroke-width="3" fill="none"/>`,
- perro:`<ellipse cx="22" cy="44" rx="10" ry="22" fill="#7a4a24"/><ellipse cx="78" cy="44" rx="10" ry="22" fill="#7a4a24"/>${e(50,50,30,'#c8915a')}<ellipse cx="50" cy="66" rx="16" ry="12" fill="#f0d2a8"/>${eyes(44)}${e(50,60,6,'#222')}<path d="M50 70q0 10 6 10" stroke="#ff6f8f" stroke-width="5" fill="none"/>`,
- coche:`<path d="M10 62q0-14 14-16l12-16h30l14 16q10 2 10 16v6H10z" fill="#ff4b3e"/><path d="M40 34h24l10 12H32z" fill="#bfe6ff"/>${e(28,70,10,'#333')}${e(72,70,10,'#333')}${e(28,70,4,'#bbb')}${e(72,70,4,'#bbb')}`,
- fresa:`<path d="M50 90q-34-24-28-50q8-14 28-10q20-4 28 10q6 26-28 50z" fill="#e0312f"/><path d="M30 28q20 10 40 0q-6-10-20-8q-14-2-20 8z" fill="#2f9e44"/>${[[38,44],[56,42],[46,58],[64,56],[40,70],[56,72]].map(([a,b])=>`<ellipse cx="${a}" cy="${b}" rx="2" ry="3" fill="#ffe27a"/>`).join('')}`,
- silla:`<rect x="26" y="12" width="8" height="78" fill="#8a5a32"/><rect x="26" y="14" width="40" height="8" fill="#b87a42"/><rect x="26" y="30" width="40" height="8" fill="#b87a42"/><rect x="26" y="52" width="48" height="10" fill="#b87a42"/><rect x="66" y="52" width="8" height="38" fill="#8a5a32"/>`,
- libro:`<path d="M50 26q-18-10-38-6v58q20-4 38 6q18-10 38-6V20q-20-4-38 6z" fill="#2f7cf6"/><path d="M50 26v58" stroke="#1d4fa8" stroke-width="3"/><path d="M18 30q14-2 28 4M18 40q14-2 28 4M54 34q14-6 28-4M54 44q14-6 28-4" stroke="#bfe6ff" stroke-width="2.5" fill="none"/>`,
- queso:`<path d="M12 70V44l66-22 10 22v26z" fill="#ffd84a"/><path d="M12 44l76 0" stroke="#e0b800" stroke-width="3"/>${e(30,58,6,'#e0b800')}${e(58,62,8,'#e0b800')}${e(74,52,4,'#e0b800')}`,
- 'árbol':`<rect x="44" y="56" width="12" height="34" fill="#8a5a32"/>${e(50,40,26,'#2f9e44')}${e(32,50,16,'#2f9e44')}${e(68,50,16,'#2f9e44')}`,
- barco:`<rect y="76" width="100" height="24" fill="#2f7cf6"/><path d="M14 66h72l-10 14H24z" fill="#8a5a32"/><path d="M50 14v52" stroke="#555" stroke-width="3"/><path d="M52 18l26 42H52z" fill="#fff" stroke="#ccc" stroke-width="2"/><path d="M48 26L28 60h20z" fill="#ff4b3e"/>`,
- globo:`<ellipse cx="50" cy="40" rx="26" ry="30" fill="#ff4b3e"/><path d="M50 70l-4 6h8z" fill="#ff4b3e"/><path d="M50 76q-6 10 2 18" stroke="#555" stroke-width="2" fill="none"/><ellipse cx="40" cy="28" rx="6" ry="10" fill="#fff" opacity=".4"/>`,
- 'lápiz':`<g transform="rotate(-35 50 50)"><rect x="14" y="40" width="58" height="20" fill="#ffc400"/><path d="M72 40l18 10-18 10z" fill="#f3c98a"/><path d="M84 46.6l6 3.4-6 3.4z" fill="#333"/><rect x="6" y="40" width="10" height="20" fill="#ff8fb0"/></g>`};
- const W3=['sol','pan','mar','oso','pez','ojo','uva','rey'],W4=['casa','gato','luna','mesa','pato','flor','nube','pera','rana','tren','taza'],W5=['perro','coche','fresa','silla','libro','queso','árbol','barco','globo','lápiz'];
- const LV=[...ES.len.map(l=>({n:l.n,w:l.w,s:[]})),...ES.stages.map(st=>({n:st.n,nl:st.nl,w:st.w,s:st.s,stage:1}))];
- return{I,LV,svg:w=>`<svg viewBox="0 0 100 100">${I[w]}</svg>`}})();
-const palabras={id:'palabras',group:'groot',name:'Palabras',sub:'Spaans lezen: woordjes en lettergrepen, stap voor stap',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><g transform="translate(14 18) scale(.6)">${PAL.I.sol}</g><g transform="translate(92 18) scale(.6)">${PAL.I.gato}</g><text x="80" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="Chakra Petch,sans-serif">sol · gato</text></svg>`,
-start(stage){
-  const box=document.createElement('div');box.className='pal';stage.appendChild(box);
-  let lv=0,round=0,score=0,streak=0,busy=false,item,stopped=false,miss=0;const ROUNDS=10;
-  const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-  const speak=w=>{if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(w);u.lang='es-ES';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
-  const sndBtn='<button class="palsnd" aria-label="Luister"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button>';
-  const L=()=>PAL.LV[lv];
-  function pick3(pool,x){const o=shuffle(pool.filter(w=>w!==x&&w.length>=Math.max(1,x.length-2)&&w.length<=x.length+2));const extra=shuffle(pool.filter(w=>w!==x&&!o.includes(w)));return shuffle([x,...o.concat(extra).slice(0,2)])}
-  function next(){if(stopped)return;round++;busy=false;miss=0;if(round>ROUNDS)return finish();const lvl=L();
-    const sylRound=lvl.s.length>=3&&(!lvl.w.length||Math.random()<.35);let prev=item;
-    if(sylRound){do{item=lvl.s[Math.random()*lvl.s.length|0]}while(item===prev&&lvl.s.length>1)}else{do{item=lvl.w[Math.random()*lvl.w.length|0]}while(item===prev&&lvl.w.length>1)}
-    info([['pa-l',lvl.n],['pa-r','Ronde '+round+'/'+ROUNDS],['pa-s','Punten '+score]]);
-    const pic=!sylRound&&PAL.I[item],nlw=ES.nl[item];let type;
-    if(sylRound)type='hear';else if(pic)type=['pic','word','order'][round%3];else type=round%2?'hear':'order';
-    const pool=sylRound?lvl.s:lvl.w.length>=3?lvl.w:ES.len.flatMap(l=>l.w);
-    if(type==='pic'){const opts=pick3(pool.filter(w=>PAL.I[w]).length>=3?pool.filter(w=>PAL.I[w]):Object.keys(PAL.I),item);
-      box.innerHTML=`<div class="palq"><div class="palword">${item}</div>${sndBtn}</div><div class="palopts">${opts.map(w=>`<button class="palpic" data-w="${w}">${PAL.svg(w)}</button>`).join('')}</div><p class="palhint">Lees het woord. Welk plaatje hoort erbij?</p>`}
-    else if(type==='word'){const opts=pick3(pool,item);box.innerHTML=`<div class="palq"><div class="palbig">${PAL.svg(item)}</div>${sndBtn}</div><div class="palopts">${opts.map(w=>`<button class="palw" data-w="${w}">${w}</button>`).join('')}</div><p class="palhint">Welk woord hoort bij het plaatje?</p>`}
-    else if(type==='hear'){const opts=pick3(pool,item);box.innerHTML=`<div class="palq"><button class="palsnd palsnd-big" aria-label="Luister nog eens"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/></svg></button></div><div class="palopts">${opts.map(w=>`<button class="palw" data-w="${w}">${w}</button>`).join('')}</div><p class="palhint">${sylRound?'Welke lettergreep hoor je?':'Welk woord hoor je?'} Tik op de luidspreker om nog eens te luisteren.</p>`;setTimeout(()=>speak(item),350)}
-    else{const letters=shuffle(item.split('').map((ch,i)=>({ch,i})));let pos=0;
-      box.innerHTML=`<div class="palq">${pic?`<div class="palbig">${PAL.svg(item)}</div>`:`<div class="palnl">${nlw?esc(nlw):''}</div>`}${sndBtn}</div><div class="palslots">${item.split('').map(()=>'<span></span>').join('')}</div><div class="palopts">${letters.map((l,k)=>`<button class="palt" data-k="${k}">${l.ch}</button>`).join('')}</div><p class="palhint">${pic?'Tik de letters in de goede volgorde.':'Maak het Spaanse woord. Tik op de luidspreker als hulp.'}</p>`;
-      const slots=box.querySelectorAll('.palslots span');
-      box.querySelectorAll('.palt').forEach(b=>b.onclick=()=>{if(busy||b.disabled)return;const l=letters[+b.dataset.k];
-        if(l.ch===item[pos]){b.disabled=true;b.classList.add('used');slots[pos].textContent=l.ch;slots[pos].classList.add('ok');pos++;beep(600+pos*60,.06,'triangle');if(pos===item.length)right(null)}
-        else{b.classList.add('bad');setTimeout(()=>b.classList.remove('bad'),400);wrong()}})}
-    box.querySelectorAll('.palsnd').forEach(b=>b.onclick=()=>speak(item));
-    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(busy)return;if(b.dataset.w===item)right(b);else{b.classList.add('bad');wrong()}})}
-  function wrong(){miss++;streak=0;beep(220,.15,'triangle',.08)}
-  function right(b){busy=true;const pts=Math.max(2,10-miss*3)+Math.min(5,streak);score+=pts;streak++;if(b)b.classList.add('good');tune([659,880]);setInfo('pa-s','Punten '+score);
-    const nlw=ES.nl[item];box.insertAdjacentHTML('beforeend',`<div class="palok">+${pts}${nlw?`<small>${esc(item)} = ${esc(nlw)}</small>`:''}</div>`);setTimeout(next,nlw?1600:1000)}
-  function finish(){tune([523,659,784,1047]);confettiOn(stage);const last=lv>=PAL.LV.length-1;ov.innerHTML=`<h3>¡Muy bien!</h3><p>${score} punten bij ${esc(L().n)}</p>${sb('palabras:'+L().n,score,false,' punten')}<button class="big">${last?'Nog een keer':'Volgende: '+esc(PAL.LV[lv+1].n)}</button><button class="choice" style="min-width:0">Kies niveau</button>`;ov.hidden=false;
-    const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;if(!last)lv++;go()};bt[1].onclick=menu}
-  function go(){round=0;score=0;streak=0;store.set('pal_lv',lv);next()}
-  const ov=overlay(stage,'');
-  function menu(){const cur=store.get('pal_lv',0);ov.innerHTML=`<h3>Palabras</h3><p>Spaans lezen. Kies een niveau.</p><p class="palsec">Stap voor stap (zoals op school)</p><div class="choices palgrid">${PAL.LV.map((l,i)=>l.stage?`<button class="choice${i===cur?' on':''}" data-l="${i}" title="${esc(l.nl||'')}">${esc(l.n)}</button>`:'').join('')}</div><p class="palsec">Op lengte van het woord</p><div class="choices palgrid">${PAL.LV.map((l,i)=>!l.stage?`<button class="choice${i===cur?' on':''}" data-l="${i}">${esc(l.n)}</button>`:'').join('')}</div>`;ov.hidden=false;
-    ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{lv=+b.dataset.l;ov.hidden=true;go()})}
-  lv=Math.min(store.get('pal_lv',0),PAL.LV.length-1);menu();
-  return()=>{stopped=true;try{speechSynthesis.cancel()}catch(e){}};
-}};
 
 const PPL_P='<path d="M12 4a3.5 3.5 0 110 7a3.5 3.5 0 010-7zM5 20c0-4 3-7 7-7s7 3 7 7z"/>';
 const PPL1=`<svg viewBox="0 0 24 24" fill="#fff">${PPL_P}</svg>`,PPL2=`<svg viewBox="0 0 38 24" fill="#fff"><g transform="translate(-3 0)">${PPL_P}</g><g transform="translate(14 0)" fill="#ffcf33">${PPL_P}</g></svg><b>2</b>`;
-/* Lesstof uit Supabase (schema edu); ingebouwde lijsten blijven de reserve */
-function eduApply(d){if(!d)return;try{if(d.a&&d.a.letter_names)Object.assign(LT.NAME,d.a.letter_names);if(d.v>=2&&d.a&&d.a.letters){const ok=d.a.letters.filter(L=>LT.up[L]&&LT.lo[L.toLowerCase()]);if(ok.length>=5)LT.ORDER.splice(0,LT.ORDER.length,...ok)}}catch(e){}}
-eduApply(store.get('edu',null));
-(async()=>{try{const[a]=await cloud.req('edu','alphabets?code=eq.es&select=letters,letter_names');const w=await cloud.req('edu','word_levels?lang=eq.es&select=level,name,words&order=level');const d={a,w};store.set('edu',d);eduApply(d)}catch(e){}})();
 cloud.flush();cloud.pull();addEventListener('online',()=>{cloud.flush();cloud.pull()});
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,letras,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,palabras];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
