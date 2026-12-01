@@ -1255,7 +1255,7 @@ const Duel={
     return Object.values(t).map(r=>({...r,p:r.w*3+r.d,n2:r.w+r.l+r.d})).sort((a,b)=>b.p-a.p||b.w-a.w)}};
 Duel.flush();Duel.pull();addEventListener('online',()=>{Duel.flush();Duel.pull()});addEventListener('vdk-ingelogd',()=>{Duel.flush();Duel.pull()});
 const AUTO_ONLINE={v:false,take(){const v=this.v;this.v=false;return v}};
-const DUEL_GAMES={'drieopeenrij':'Drie op een rij','drieopeenrij-klein':'Zon en maan','vieropeenrij':'Vier op een rij','voetbal':'Voetbal','zeeslag':'Zeeslag'};
+const DUEL_GAMES={'drieopeenrij':'Drie op een rij','drieopeenrij-klein':'Zon en maan','vieropeenrij':'Vier op een rij','voetbal':'Voetbal','zeeslag':'Zeeslag','galgje':'Galgje'};
 /* Kies twee spelers voor een spel met z'n tweeën */
 function pickTwo(ov,title,syms,cb){const others=PLAYERS.map(p=>p[0]);let sel=[others.includes(player)?player:others[0],null];sel[1]=others.find(n=>n!==sel[0]);
   const paint=()=>{ov.innerHTML=`<h3>${title}</h3><p style="margin:0">Wie spelen er tegen elkaar?</p>${[0,1].map(s=>`<div style="display:flex;gap:clamp(4px,1.5vw,10px);align-items:center;justify-content:center"><span style="width:clamp(30px,8vw,46px);height:clamp(30px,8vw,46px);flex:none;display:flex;align-items:center;justify-content:center">${syms[s]}</span>${PLAYERS.map(([n,c])=>`<button data-s="${s}" data-n="${n}" style="display:flex;flex-direction:column;align-items:center;gap:2px;background:none;color:#fff;font-weight:700;font-size:14px;opacity:${sel[1-s]===n?.35:1}"><span style="width:clamp(42px,11vw,58px);height:clamp(42px,11vw,58px);border-radius:50%;background:${c};display:flex;align-items:center;justify-content:center;font-size:clamp(20px,5vw,26px);font-weight:800;border:4px solid ${sel[s]===n?'#fff':'transparent'};box-shadow:${sel[s]===n?'0 0 0 3px '+c:'none'}">${n[0]}</span>${n}</button>`).join('')}</div>`).join('<div style="font-weight:800;opacity:.7">tegen</div>')}<button class="big">Start</button>`;ov.hidden=false;
@@ -1369,47 +1369,87 @@ const hangman={duo:1,id:'galgje',group:'groot',name:'Galgje',sub:'Raad het woord
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M20 90h50M35 90V12h34v12" stroke="#e9eef8" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="69" cy="32" r="8" fill="none" stroke="#ff7a1a" stroke-width="3"/><path d="M69 40v18M69 46l-8 6M69 46l8 6" stroke="#ff7a1a" stroke-width="3" stroke-linecap="round"/>${'R_K_T'.split('').map((c,i)=>`<text x="${92+i*13}" y="70" font-family="Chakra Petch" font-weight="700" font-size="15" fill="#fff">${c==='_'?'':c}</text><rect x="${91+i*13}" y="74" width="10" height="2" fill="#00beff"/>`).join('')}</svg>`,
 start(stage){
   const box=document.createElement('div');box.className='rk';box.id='galgbox';box.style.cssText='position:absolute;inset:0;display:flex;gap:2vw;align-items:center;justify-content:center;padding:12px';stage.appendChild(box);
-  let word,guess,miss,ov,mode=1,tG=0;const MAX=8;
-  function menu(){box.innerHTML='';ov=overlay(stage,`<h3>Galgje</h3><p>Raad het woord voordat het poppetje af is. Je mag 8 keer fout.</p><div class="choices"><button class="choice">1 speler<small style="font-weight:500;font-size:15px">de app kiest</small></button><button class="choice">Tegen elkaar<small style="font-weight:500;font-size:15px">jij bedenkt een woord</small></button></div>`);
-    const b=ov.querySelectorAll('.choice');b[0].onclick=()=>{ov.remove();mode=1;play(WORDS[Math.random()*WORDS.length|0])};b[1].onclick=()=>{ov.remove();mode=2;secret()}}
+  let word,guess,miss,ov,mode=1,tG=0,net=null,lobby=null,rnd=0,watching=false,ended=false,tally={};const MAX=8;
+  const sov=h=>{try{ov&&ov.remove()}catch(e){}ov=overlay(stage,h);return ov};
+  const peerN=()=>net&&net.peerName||'de ander';
+  function menu(){box.innerHTML='';ov=overlay(stage,`<h3>Galgje</h3><p>Raad het woord voordat het poppetje af is. Je mag 8 keer fout.</p><div class="choices"><button class="choice">1 speler<small style="font-weight:500;font-size:15px">de app kiest</small></button><button class="choice">Tegen elkaar<small style="font-weight:500;font-size:15px">jij bedenkt een woord</small></button><button class="choice">Online<small style="font-weight:500;font-size:15px">ieder op een eigen apparaat</small></button></div>`);
+    const b=ov.querySelectorAll('.choice');b[0].onclick=()=>{ov.remove();mode=1;play(WORDS[Math.random()*WORDS.length|0])};b[1].onclick=()=>{ov.remove();mode=2;secret()};b[2].onclick=()=>{ov.remove();online()}}
   function secret(){let w='';const keys='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-    ov=overlay(stage,`<h3>Bedenk een woord</h3><p>De ander kijkt even niet!</p><div id="gw" style="font-size:40px;letter-spacing:.2em;min-height:56px;font-weight:700">${'•'.repeat(0)}</div><div id="gk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:720px">${keys.map(k=>`<button class="choice" style="min-width:52px;padding:6px 0;font-size:22px" data-k="${k}">${k}</button>`).join('')}<button class="choice" data-k="del" style="min-width:90px;font-size:18px">Wissen</button></div><button class="big">Klaar</button>`);
+    sov(`<h3>Bedenk een woord</h3><p>${net?esc(peerN())+' moet het raden op het eigen apparaat.':'De ander kijkt even niet!'}</p><div id="gw" style="font-size:40px;letter-spacing:.2em;min-height:56px;font-weight:700">${'•'.repeat(0)}</div><div id="gk" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:720px">${keys.map(k=>`<button class="choice" style="min-width:52px;padding:6px 0;font-size:22px" data-k="${k}">${k}</button>`).join('')}<button class="choice" data-k="del" style="min-width:90px;font-size:18px">Wissen</button></div><button class="big">Klaar</button>`);
     const show=()=>ov.querySelector('#gw').textContent='•'.repeat(w.length);
     ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='del')w=w.slice(0,-1);else if(w.length<14)w+=k;show();beep(600,.03,'square',.05)});
-    ov.querySelector('.big').onclick=()=>{if(w.length<3){say('Minstens drie letters');return}ov.remove();play(w)}}
-  function play(w){word=w;guess=new Set();miss=0;tG=performance.now();render()}
+    ov.querySelector('.big').onclick=()=>{if(w.length<3){say('Minstens drie letters');return}ov.remove();if(net){net.send({t:'word',w,r:rnd});watching=true}play(w)}}
+  function play(w){word=w;guess=new Set();miss=0;ended=false;tG=performance.now();render()}
   function render(){const done=[...word].every(c=>guess.has(c)),dead=miss>=MAX;
     box.innerHTML=`<svg viewBox="0 0 200 220" style="height:min(70vh,420px);flex:none">${gallows(miss)}</svg>
       <div style="display:flex;flex-direction:column;gap:22px;align-items:center;max-width:62%">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${[...word].map(c=>`<div style="width:clamp(28px,4.4vw,46px);border-bottom:4px solid #00beff;text-align:center;font-size:clamp(26px,4vw,44px);font-weight:700;color:${guess.has(c)?'#fff':dead?'#ff3b30':'transparent'}">${c}</div>`).join('')}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">${[...word].map(c=>`<div style="width:clamp(28px,4.4vw,46px);border-bottom:4px solid #00beff;text-align:center;font-size:clamp(26px,4vw,44px);font-weight:700;color:${guess.has(c)?'#fff':dead?'#ff3b30':watching?'#4a5468':'transparent'}">${c}</div>`).join('')}</div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}" ${guess.has(k)?'disabled':''} style="width:clamp(40px,5.2vw,56px);height:clamp(44px,6vw,58px);border-radius:10px;font-weight:700;font-size:22px;color:#fff;background:${guess.has(k)?(word.includes(k)?'#19c37d':'#3a2020'):'#1b2130'};border:1px solid rgba(255,255,255,.15);opacity:${guess.has(k)?.6:1}">${k}</button>`).join('')}</div>
-        <div style="color:#9aa4b8">Nog ${MAX-miss} keer fout over</div></div>`;
-    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(guess.has(k)||done||dead)return;guess.add(k);if(word.includes(k))beep(880,.08,'triangle');else{miss++;beep(200,.2,'sawtooth',.1)}render()});
-    if(done||dead)setTimeout(()=>{const sec=Math.round((performance.now()-tG)/1000);if(done)tune([523,659,784,1047]);
+        <div style="color:#9aa4b8">${watching?esc(peerN())+' raadt jouw woord · ':net?'Woord van '+esc(peerN())+' · ':''}Nog ${MAX-miss} keer fout over</div></div>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(watching||guess.has(k)||done||dead)return;if(net)net.send({t:'g',k});guess.add(k);if(word.includes(k))beep(880,.08,'triangle');else{miss++;beep(200,.2,'sawtooth',.1)}render()});
+    if((done||dead)&&!ended){ended=true;if(net)return setTimeout(()=>onlineEnd(done),700)}
+    if((done||dead)&&!net)setTimeout(()=>{const sec=Math.round((performance.now()-tG)/1000);if(done)tune([523,659,784,1047]);
       ov=overlay(stage,`<h3>${done?'Geraden!':'Helaas!'}</h3><p>Het woord was <b>${word}</b>${done?` · ${miss} fout`:''}</p>${done&&mode===1?sb('galgje',miss,true,' fout'):''}<div class="choices"><button class="big">Nog een woord</button><button class="choice" style="min-width:0">Andere stand</button></div>`);
       const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();mode===1?play(WORDS[Math.random()*WORDS.length|0]):secret()};b[1].onclick=()=>{ov.remove();menu()}},700)}
   function gallows(m){const st='stroke="#e9eef8" stroke-width="6" stroke-linecap="round" fill="none"',p='stroke="#ff7a1a" stroke-width="5" stroke-linecap="round" fill="none"';
     const parts=[`<path d="M20 210h110" ${st}/>`,`<path d="M50 210V20" ${st}/>`,`<path d="M50 20h90M50 60l40-40" ${st}/>`,`<path d="M140 20v28" ${st}/>`,`<circle cx="140" cy="66" r="18" ${p}/>`,`<path d="M140 84v56" ${p}/>`,`<path d="M140 100l-24 22M140 100l24 22" ${p}/>`,`<path d="M140 140l-20 36M140 140l20 36" ${p}/>`];
     return parts.slice(0,m).join('')}
-  menu();return()=>{};
+  function guessIn(k){if(!watching||guess.has(k))return;guess.add(k);if(word.includes(k))beep(880,.08,'triangle');else{miss++;beep(200,.2,'sawtooth',.1)}render()}
+  function onlineEnd(done){const guesser=watching?peerN():player,setter=watching?player:peerN(),win=done?guesser:setter;tally[win]=(tally[win]||0)+1;
+    if(net.me===0&&net.peerName)Duel.rec('galgje',player,net.peerName,win,true);tune(win===player?[523,659,784,1047]:[392,330,262]);
+    sov(`<h3>${esc(win)} wint!</h3><p>Het woord was <b>${word}</b> · ${done?esc(guesser)+' heeft het geraden met '+miss+' fout':esc(guesser)+' hing aan de galg'}</p>${net.peerName?Duel.line(player,net.peerName,'galgje'):''}<button class="big">Volgende woord</button><button class="choice" style="min-width:0">Stoppen</button>`);
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>{net.send({t:'next',n:rnd+1});nextRound()};b[1].onclick=()=>{leave();menu()}}
+  function nextRound(){rnd++;watching=false;box.innerHTML='';const setter=(rnd%2===1)?0:1;
+    if(net.me===setter)secret();else sov(`<h3>${esc(peerN())} bedenkt een woord…</h3><p>Even geduld. Zo meteen mag jij raden!</p>`)}
+  async function sbClient(){if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function online(){sov(`<h3>Online spelen</h3><p>Verbinden…</p>`);
+    try{const sbc=await sbClient();lobby=sbc.channel('lobby-galg',{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
+      const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
+        sov(`<h3>Galgje online</h3><p>${open.length?'Tik op iemand om mee te spelen:':'Er wacht nog niemand. Start zelf een spel, dan ziet de ander jou hier staan.'}</p><div class="choices">${open.map(p=>`<button class="choice" data-r="${p.room}" style="min-width:0">${esc(p.name)} wacht op jou</button>`).join('')}</div><button class="big" data-o="new">Zelf een spel starten</button><button class="choice" data-o="back" style="min-width:0">Terug</button>`);
+        ov.querySelector('[data-o=new]').onclick=async()=>{const room=Math.random().toString(36).slice(2,8);lobby.mine=room;await lobby.track({name:player,room});join(room,0)};
+        ov.querySelector('[data-o=back]').onclick=()=>{leave();ov.remove();menu()};
+        ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;try{lobby.unsubscribe()}catch(e){}lobby=null;join(r,1)})};
+      lobby.on('presence',{event:'sync'},draw);lobby.subscribe(st=>{if(st==='SUBSCRIBED')draw();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  async function join(code,me){sov(`<h3>Verbinden…</h3>`);
+    try{const sbc=await sbClient();const ch=sbc.channel('galg-'+code,{config:{broadcast:{self:false},presence:{key:me+'-'+Math.random().toString(36).slice(2,7)}}});
+      net={code,me,peer:false,ch,send:m=>ch.send({type:'broadcast',event:'m',payload:m})};
+      ch.on('broadcast',{event:'m'},({payload:m})=>{if(!net)return;
+        if(m.t==='hi'){net.peerName=m.name;if(word)render()}
+        if(m.t==='word'&&m.r===rnd){try{ov.remove()}catch(e){}watching=false;play(m.w)}
+        if(m.t==='g')guessIn(m.k);
+        if(m.t==='next'&&m.n>rnd)nextRound()});
+      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;
+        if(net.peer&&!was){net.send({t:'hi',name:player});tune([523,784]);if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}if(rnd===0)setTimeout(nextRound,400)}});
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});sov(`<h3>Wachten op een tegenstander…</h3><p>Zodra de ander er is, begint het eerste woord.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  function fail(){leave();sov(`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`);ov.querySelector('.big').onclick=()=>{ov.remove();menu()}}
+  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}rnd=0;watching=false}
+  if(AUTO_ONLINE.take())online();else menu();return()=>{leave()};
 }};
 
 /* ================= Voetbal (tegen elkaar) ================= */
 const soccer={duo:1,id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#1f7a3a"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*20}" width="10" height="100" fill="#238a42"/>`).join('')}<rect x="6" y="6" width="148" height="88" fill="none" stroke="#fff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="94" stroke="#fff" stroke-width="2"/><circle cx="80" cy="50" r="14" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="36" width="6" height="28" fill="#fff"/><rect x="154" y="36" width="6" height="28" fill="#fff"/><circle cx="40" cy="50" r="10" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><circle cx="120" cy="40" r="10" fill="#00beff" stroke="#fff" stroke-width="2"/><circle cx="92" cy="56" r="5" fill="#fff"/></svg>`,
 start(stage){
-  const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,names=null,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null;
+  const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,names=null,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null,net=null,lobby=null,rnd=0,M=false,sendT=0;
+  const onNames=()=>net?(net.me===0?[player,net.peerName||'Blauw']:[net.peerName||'Oranje',player]):null;
   const CPU=[{n:'Makkelijk',f:1.6,react:.45,err:.14,pred:0,aim:false},{n:'Normaal',f:2.8,react:.25,err:.07,pred:.05,aim:true},{n:'Moeilijk',f:4.5,react:.12,err:.03,pred:.12,aim:true},{n:'Expert',f:7,react:.05,err:.01,pred:.2,aim:true}];
   let port=false;const resize=()=>{fit();port=c.H>c.W*1.1;W=port?c.H:c.W;H=port?c.W:c.H;const fw=Math.min(W-40,(H-30)*1.6);F={w:fw,h:fw/1.6,x:(W-fw)/2,y:(H-fw/1.6)/2}};resize();const ro=new ResizeObserver(resize);ro.observe(stage);
   const R=()=>F.h*.07,BR=()=>F.h*.035,GH=()=>F.h*.36;
   const ps=[{x:.2,y:.5,vx:0,vy:0,col:'#ff7a1a',tx:.2,ty:.5,id:null},{x:.8,y:.5,vx:0,vy:0,col:'#00beff',tx:.8,ty:.5,id:null}];
   const ball={x:.5,y:.5,vx:0,vy:0};
   function kick(side){ball.x=.5;ball.y=.5;ball.vx=(side?-1:1)*.15;ball.vy=(Math.random()-.5)*.1;ps[0].x=ps[0].tx=.2;ps[1].x=ps[1].tx=.8;ps[0].y=ps[0].ty=ps[1].y=ps[1].ty=.5}
-  const toF=e=>{const r=c.getBoundingClientRect();let sx=e.clientX-r.left,sy=e.clientY-r.top;if(port){const t=sx;sx=sy;sy=c.W-t}return{x:(sx-F.x)/F.w,y:(sy-F.y)/F.h}};
-  c.addEventListener('pointerdown',e=>{if(!run)return;const p=toF(e),i=p.x<.5?0:1;if(i===1&&vsCpu)return;ps[i].id=e.pointerId;ps[i].tx=Math.min(.5,Math.max(0,p.x))*(i?0:1)+(i?Math.max(.5,Math.min(1,p.x)):0);ps[i].ty=p.y;try{c.setPointerCapture(e.pointerId)}catch(_){}});
+  const toF=e=>{const r=c.getBoundingClientRect();let sx=e.clientX-r.left,sy=e.clientY-r.top;if(port){const t=sx;sx=sy;sy=c.W-t}const fx=(sx-F.x)/F.w;return{x:M?1-fx:fx,y:(sy-F.y)/F.h}};
+  c.addEventListener('pointerdown',e=>{if(!run)return;const p=toF(e),i=net?net.me:p.x<.5?0:1;if(i===1&&vsCpu)return;ps[i].id=e.pointerId;ps[i].tx=Math.min(.5,Math.max(0,p.x))*(i?0:1)+(i?Math.max(.5,Math.min(1,p.x)):0);ps[i].ty=p.y;try{c.setPointerCapture(e.pointerId)}catch(_){}});
   c.addEventListener('pointermove',e=>{const p=toF(e);for(const[i,pl]of ps.entries())if(pl.id===e.pointerId){pl.tx=i?Math.max(.52,Math.min(1,p.x)):Math.max(0,Math.min(.48,p.x));pl.ty=Math.max(0,Math.min(1,p.y))}});
   const up=e=>{for(const pl of ps)if(pl.id===e.pointerId)pl.id=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
-  function update(dt){if(goalT>0){goalT-=dt;if(goalT<=0)kick(lastScorer);return}if(!run)return;
+  function update(dt){
+    if(net&&net.me===1){if(goalT>0)goalT-=dt;const me=ps[1];for(const[i,p]of ps.entries()){const k=i===1?14:12;p.x+=(p.tx-p.x)*Math.min(1,dt*k);p.y+=(p.ty-p.y)*Math.min(1,dt*k)}
+      if(run&&goalT<=0){ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.72,dt);ball.vy*=Math.pow(.72,dt)}
+      sendT-=dt;if(sendT<=0&&net.peer){sendT=.05;net.send({t:'in',x:me.tx,y:me.ty})}return}
+    if(goalT>0){goalT-=dt;if(goalT<=0)kick(lastScorer);if(net){sendT-=dt;if(sendT<=0){sendT=.05;sendSt()}}return}if(!run)return;
+    if(net){sendT-=dt;if(sendT<=0){sendT=.05;sendSt()}}
     if(vsCpu){const p=ps[1],P=CPU[cpuL],ar=F.w/F.h;cpuT-=dt;
       if(cpuT<=0){cpuT=P.react;const bx=ball.x+ball.vx*P.pred,by=ball.y+ball.vy*P.pred;let gx,gy;
         if(bx>.5){if(P.aim){const dx=(bx-0)*ar,dy=by-.5,d=Math.hypot(dx,dy)||1,off=(R()+BR())/F.h*.8;const ux=dx/d,uy=dy/d,bhx=bx+ux*off*1.3/ar,bhy=by+uy*off*1.3;
@@ -1430,24 +1470,53 @@ start(stage){
     if(ball.x<0&&inGoal)return goal(1);if(ball.x>1&&inGoal)return goal(0);
     if(!inGoal){if(ball.x<br/ar){ball.x=br/ar;ball.vx=Math.abs(ball.vx)*.9}if(ball.x>1-br/ar){ball.x=1-br/ar;ball.vx=-Math.abs(ball.vx)*.9}}}
   let lastScorer=0;
-  function goal(i){sc[i]++;lastScorer=i;tune([523,659,784,1047]);say('Goal!');const NN=vsCpu?['Oranje','Computer']:(names||['Oranje','Blauw']);setInfo('s0',NN[0]+' '+sc[0]);setInfo('s1',NN[1]+' '+sc[1]);
-    if(sc[i]>=GOALS){run=false;const msg=vsCpu?(i===0?'Jij wint!':'De computer wint!'):NN[i]+' wint!';if(!vsCpu&&names)Duel.rec('voetbal',names[0],names[1],names[i]);
-      ov=overlay(stage,`<h3>${msg}</h3><p>${sc[0]} - ${sc[1]}</p>${vsCpu&&i===0?sb('voetbal:'+CPU[cpuL].n,sc[0]-sc[1],false,' verschil'):''}${!vsCpu&&names?Duel.line(names[0],names[1],'voetbal'):''}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere stand</button>`);
-      const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();start2(vsCpu)};b[1].onclick=()=>{ov.remove();menu()}}else goalT=1.4}
+  function goal(i){sc[i]++;lastScorer=i;if(net&&net.me===0){net.send({t:'goal',i,sc});if(sc[i]>=GOALS)net.send({t:'end',i,sc})}tune([523,659,784,1047]);say('Goal!');const NN=net?onNames():vsCpu?['Oranje','Computer']:(names||['Oranje','Blauw']);setInfo('s0',NN[0]+' '+sc[0]);setInfo('s1',NN[1]+' '+sc[1]);
+    if(sc[i]>=GOALS){run=false;const msg=vsCpu?(i===0?'Jij wint!':'De computer wint!'):NN[i]+' wint!';if(net){if(net.me===0&&net.peerName)Duel.rec('voetbal',NN[0],NN[1],NN[i],true)}else if(!vsCpu&&names)Duel.rec('voetbal',names[0],names[1],names[i]);
+      ov=overlay(stage,`<h3>${msg}</h3><p>${sc[0]} - ${sc[1]}</p>${vsCpu&&i===0?sb('voetbal:'+CPU[cpuL].n,sc[0]-sc[1],false,' verschil'):''}${net&&net.peerName?Duel.line(NN[0],NN[1],'voetbal'):!vsCpu&&names?Duel.line(names[0],names[1],'voetbal'):''}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">${net?'Stoppen':'Andere stand'}</button>`);
+      const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();if(net){net.send({t:'new',n:rnd+1});onlineStart()}else start2(vsCpu)};b[1].onclick=()=>{ov.remove();leave();menu()}}else goalT=1.4}
+  function sendSt(){net.send({t:'st',b:[ball.x,ball.y,ball.vx,ball.vy].map(v=>+v.toFixed(4)),p:[+ps[0].x.toFixed(4),+ps[0].y.toFixed(4),+ps[1].x.toFixed(4),+ps[1].y.toFixed(4)],r:run?1:0})}
   function draw(){x.fillStyle='#14301f';x.fillRect(0,0,c.W,c.H);x.save();if(port){x.translate(c.W,0);x.rotate(Math.PI/2)}
     for(let i=0;i<10;i++){x.fillStyle=i%2?'#1f7a3a':'#238a42';x.fillRect(F.x+i*F.w/10,F.y,F.w/10+1,F.h)}
     x.strokeStyle='#fff';x.lineWidth=3;x.strokeRect(F.x,F.y,F.w,F.h);x.beginPath();x.moveTo(F.x+F.w/2,F.y);x.lineTo(F.x+F.w/2,F.y+F.h);x.stroke();x.beginPath();x.arc(F.x+F.w/2,F.y+F.h/2,F.h*.15,0,7);x.stroke();
     for(const s of[0,1]){x.strokeRect(s?F.x+F.w-F.w*.12:F.x,F.y+F.h*.25,F.w*.12,F.h*.5);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(s?F.x+F.w:F.x-12,F.y+F.h/2-GH()/2,12,GH())}
-    for(const p of ps){const px=F.x+p.x*F.w,py=F.y+p.y*F.h;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(px+3,py+4,R(),0,7);x.fill();x.fillStyle=p.col;x.beginPath();x.arc(px,py,R(),0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.arc(px,py,R()*.45,0,7);x.fill()}
-    const bx=F.x+ball.x*F.w,by=F.y+ball.y*F.h;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(bx+2,by+3,BR(),0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(bx,by,BR(),0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(bx,by,BR()*.35,0,7);x.fill();
+    const MX=v=>M?1-v:v;for(const p of ps){const px=F.x+MX(p.x)*F.w,py=F.y+p.y*F.h;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(px+3,py+4,R(),0,7);x.fill();x.fillStyle=p.col;x.beginPath();x.arc(px,py,R(),0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=4;x.stroke();x.fillStyle='rgba(255,255,255,.4)';x.beginPath();x.arc(px,py,R()*.45,0,7);x.fill()}
+    const bx=F.x+MX(ball.x)*F.w,by=F.y+ball.y*F.h;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.arc(bx+2,by+3,BR(),0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(bx,by,BR(),0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(bx,by,BR()*.35,0,7);x.fill();
     x.restore();const cx=c.W/2,cy=c.H/2,hh=port?c.H:F.h,ty=port?c.H*.08:F.y+F.h*.14;
-    x.fillStyle='#fff';x.font=`700 ${Math.min(60,F.h*.12)}px "Chakra Petch"`;x.textAlign='center';x.globalAlpha=.25;x.fillText(port?sc[1]+'  '+sc[0]:sc[0]+'  '+sc[1],cx,ty);x.globalAlpha=1;
+    x.fillStyle='#fff';x.font=`700 ${Math.min(60,F.h*.12)}px "Chakra Petch"`;x.textAlign='center';x.globalAlpha=.25;{const a=M?sc[1]:sc[0],b2=M?sc[0]:sc[1];x.fillText(port?b2+'  '+a:a+'  '+b2,cx,ty)}x.globalAlpha=1;
     if(goalT>0){x.fillStyle='#ffcf33';x.font=`700 ${Math.min(90,F.h*.2)}px "Chakra Petch"`;x.fillText('GOAL!',cx,cy+F.h*.05)}}
   const stop=loopOn(dt=>{update(dt);draw()});
   function start2(cpu){vsCpu=cpu;sc=[0,0];run=true;goalT=0;kick(Math.random()<.5?0:1);const nm=()=>cpu?['Oranje','Computer']:(names||['Oranje','Blauw']);info([['s0',nm()[0]+' 0'],['s1',nm()[1]+' 0']].concat(cpu?[['s2',CPU[cpuL].n]]:[]));cpuG=null;tune([523,659,784])}
-  function menu(){run=false;ov=overlay(stage,`<h3>Voetbal</h3><p>Sleep je speler over jouw helft. Wie het eerst 5 keer scoort, wint.</p><p style="font-size:16px;opacity:.85">Tegen de computer</p><div class="choices">${CPU.map((l,i)=>`<button class="choice" data-l="${i}" style="min-width:0${i===cpuL?';outline:3px solid #ff7a1a':''}">${l.n}</button>`).join('')}</div><div class="choices"><button class="choice" data-l="2p" style="min-width:0">Met z'n tweeën<small style="font-weight:500;font-size:14px;display:block">oranje links, blauw rechts</small></button></div>`);
-    ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ov.remove();const l=b.dataset.l;if(l==='2p'){const o2=overlay(stage,'');pickTwo(o2,'Voetbal',['<span style="width:36px;height:36px;border-radius:50%;background:#ff7a1a;display:block"></span>','<span style="width:36px;height:36px;border-radius:50%;background:#2f7cf6;display:block"></span>'],n=>{names=n;o2.remove();start2(false)})}else{cpuL=+l;store.set('voetbal_lvl',cpuL);start2(true)}})}
-  kick(0);menu();return()=>{stop();ro.disconnect()};
+  function menu(){run=false;ov=overlay(stage,`<h3>Voetbal</h3><p>Sleep je speler over jouw helft. Wie het eerst 5 keer scoort, wint.</p><p style="font-size:16px;opacity:.85">Tegen de computer</p><div class="choices">${CPU.map((l,i)=>`<button class="choice" data-l="${i}" style="min-width:0${i===cpuL?';outline:3px solid #ff7a1a':''}">${l.n}</button>`).join('')}</div><div class="choices"><button class="choice" data-l="2p" style="min-width:0">Met z'n tweeën<small style="font-weight:500;font-size:14px;display:block">oranje links, blauw rechts</small></button><button class="choice" data-l="on" style="min-width:0">Online<small style="font-weight:500;font-size:14px;display:block">ieder op een eigen apparaat</small></button></div>`);
+    ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{ov.remove();const l=b.dataset.l;if(l==='on')return online();if(l==='2p'){const o2=overlay(stage,'');pickTwo(o2,'Voetbal',['<span style="width:36px;height:36px;border-radius:50%;background:#ff7a1a;display:block"></span>','<span style="width:36px;height:36px;border-radius:50%;background:#2f7cf6;display:block"></span>'],n=>{names=n;o2.remove();start2(false)})}else{cpuL=+l;store.set('voetbal_lvl',cpuL);start2(true)}})}
+  function onlineStart(){rnd++;vsCpu=false;sc=[0,0];goalT=0;run=true;if(net.me===0)kick(Math.random()<.5?0:1);const NN=onNames();info([['s0',NN[0]+' 0'],['s1',NN[1]+' 0']]);tune([523,659,784])}
+  async function sbClient(){if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  const sov=h=>{try{ov&&ov.remove()}catch(e){}ov=overlay(stage,h);return ov};
+  async function online(){run=false;sov(`<h3>Online spelen</h3><p>Verbinden…</p>`);
+    try{const sbc=await sbClient();lobby=sbc.channel('lobby-voet',{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
+      const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
+        sov(`<h3>Voetbal online</h3><p>${open.length?'Tik op iemand om mee te spelen:':'Er wacht nog niemand. Start zelf een spel, dan ziet de ander jou hier staan.'}</p><div class="choices">${open.map(p=>`<button class="choice" data-r="${p.room}" style="min-width:0">${esc(p.name)} wacht op jou</button>`).join('')}</div><button class="big" data-o="new">Zelf een spel starten</button><button class="choice" data-o="back" style="min-width:0">Terug</button>`);
+        ov.querySelector('[data-o=new]').onclick=async()=>{const room=Math.random().toString(36).slice(2,8);lobby.mine=room;await lobby.track({name:player,room});join(room,0)};
+        ov.querySelector('[data-o=back]').onclick=()=>{leave();ov.remove();menu()};
+        ov.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=b.dataset.r;try{lobby.unsubscribe()}catch(e){}lobby=null;join(r,1)})};
+      lobby.on('presence',{event:'sync'},draw);lobby.subscribe(st=>{if(st==='SUBSCRIBED')draw();else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  async function join(code,me){sov(`<h3>Verbinden…</h3>`);
+    try{const sbc=await sbClient();const ch=sbc.channel('voet-'+code,{config:{broadcast:{self:false},presence:{key:me+'-'+Math.random().toString(36).slice(2,7)}}});
+      net={code,me,peer:false,ch,send:m=>ch.send({type:'broadcast',event:'m',payload:m})};M=me===1;kick(0);
+      ch.on('broadcast',{event:'m'},({payload:m})=>{if(!net)return;
+        if(m.t==='hi'){net.peerName=m.name;const NN=onNames();setInfo('s0',NN[0]+' '+sc[0]);setInfo('s1',NN[1]+' '+sc[1])}
+        if(m.t==='in'&&net.me===0){ps[1].tx=Math.max(.52,Math.min(1,m.x));ps[1].ty=Math.max(0,Math.min(1,m.y))}
+        if(m.t==='st'&&net.me===1){[ball.x,ball.y,ball.vx,ball.vy]=m.b;ps[0].tx=m.p[0];ps[0].ty=m.p[1];if(ps[1].id==null){ps[1].tx=m.p[2];ps[1].ty=m.p[3]}}
+        if(m.t==='goal'&&net.me===1){sc=m.sc;lastScorer=m.i;tune([523,659,784,1047]);const NN=onNames();setInfo('s0',NN[0]+' '+sc[0]);setInfo('s1',NN[1]+' '+sc[1]);if(sc[m.i]<GOALS)goalT=1.4}
+        if(m.t==='end'&&net.me===1){sc=m.sc;sc[m.i]--;goal(m.i)}
+        if(m.t==='new'&&m.n>rnd){try{ov.remove()}catch(e){}onlineStart()}});
+      ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;
+        if(net.peer&&!was){net.send({t:'hi',name:player});if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}if(rnd===0){try{ov.remove()}catch(e){}setTimeout(onlineStart,300)}}});
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});sov(`<h3>Wachten op een tegenstander…</h3><p>Jij speelt ${me===0?'oranje':'blauw'}. Je eigen speler staat altijd links.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+    catch(e){fail()}}
+  function fail(){leave();sov(`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`);ov.querySelector('.big').onclick=()=>{ov.remove();menu()}}
+  function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}M=false;rnd=0;run=false}
+  kick(0);if(AUTO_ONLINE.take())online();else menu();return()=>{stop();ro.disconnect();leave()};
 }};
 
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
@@ -1631,7 +1700,7 @@ start(stage){
   function menu(){score=[0,0,0];ov.innerHTML=`<h3>${K?'Zon en maan':'Drie op een rij'}</h3><p>Wie maakt als eerste drie op een rij? Recht, of schuin!</p><div class="choices"><button class="choice" data-m="2">Met z'n tweeën</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button><button class="choice" data-m="c">Tegen ${K?'Zoë':'Sven'}</button>${K?'':'<button class="choice" data-m="h">Tegen Sven (moeilijk)</button>'}</div>`;ov.hidden=false;
     ov.querySelectorAll('button').forEach(e=>e.onclick=()=>{if(e.dataset.m==='o')return online();if(e.dataset.m==='2')return pickTwo(ov,K?'Zon en maan':'Drie op een rij',SYM,n=>{names=n;cpu=false;hard=false;first=1;rnd=0;ov.hidden=true;round()});names=null;cpu=true;hard=e.dataset.m==='h';first=1;rnd=0;ov.hidden=true;round()})}
   let lobby=null;
-  async function sbClient(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function sbClient(){if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
   async function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Verbinden…</p>`;
     try{const sbc=await sbClient();lobby=sbc.channel('lobby-ttt'+(K?'-k':''),{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
       const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
@@ -1979,7 +2048,7 @@ start(stage){
     for(const c of[3,2,4,1,5,0,6]){const r=drop(b,c);if(r<0)continue;b[c*R+r]=1;let s=-nega(b,depth,-1e9,1e9,0);b[c*R+r]=null;
       if(lvl===0)s+=Math.random()*400;if(s>best){best=s;pick=[c]}else if(s===best)pick.push(c)}
     play(pick[Math.random()*pick.length|0])}
-  function render(line){const nm=NM(),u=Math.floor(Math.min((stage.clientWidth-30)/C,(stage.clientHeight-120)/R,90));
+  function render(line){if(!b)return;const nm=NM(),u=Math.floor(Math.min((stage.clientWidth-30)/C,(stage.clientHeight-120)/R,90));
     wrap.innerHTML=`${net?`<div class="tnet" style="color:#9aa4b8">Online · ${!net.peer?'wachten op een tegenstander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tbar" style="font-size:clamp(14px,2.4vw,20px)"><span class="${turn===0&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[0]};display:inline-block"></i>${nm[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[1]};display:inline-block"></i>${nm[1]} <b>${score[1]}</b></span></div>
     <div id="c4" style="display:grid;grid-template-columns:repeat(${C},${u}px);grid-auto-rows:${u}px;background:#1d3a8a;padding:${u*.12}px;border-radius:${u*.25}px;box-shadow:0 8px 0 #10245a;touch-action:manipulation">${Array.from({length:C*R},(_,i)=>{const r=i/C|0,c=i%C,v=at(b,c,r),w=line&&line.some(([a,q])=>a===c&&q===r);
       return`<div data-c="${c}" style="display:flex;align-items:center;justify-content:center"><div style="width:82%;height:82%;border-radius:50%;background:${v==null?'#0b0e14':COL[v]};${w?'box-shadow:0 0 0 4px #fff,0 0 18px #fff':'box-shadow:inset 0 3px 0 rgba(0,0,0,.35)'};${b.last===c*R+r?`animation:c4drop .${3+r%4}s ease-in`:''}"></div></div>`}).join('')}</div>`;
@@ -1995,7 +2064,7 @@ start(stage){
   function round(){rnd++;b=Array(C*R).fill(null);done=false;first=1-first;turn=first;render();if(mode==='c'&&turn===1){busy=true;setTimeout(()=>{busy=false;if(!stopped)cpu()},600)}}
   function menu(){score=[0,0,0];ov.innerHTML=`<h3>Vier op een rij</h3><p>Om de beurt laat je een munt in een kolom vallen. Vier op een rij wint: liggend, staand of schuin!</p><div class="choices"><button class="choice" data-m="2">Met z'n tweeën</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button><button class="choice" data-m="0">Computer makkelijk</button><button class="choice" data-m="1">Computer normaal</button><button class="choice" data-m="2h">Computer moeilijk</button></div>`;ov.hidden=false;
     ov.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{const m=e.dataset.m;if(m==='o')return online();if(m==='2')return pickTwo(ov,'Vier op een rij',COL.map(c=>`<span style="width:40px;height:40px;border-radius:50%;background:${c};display:block"></span>`),n=>{names=n;mode='2';first=1;rnd=0;ov.hidden=true;round()});mode='c';names=null;lvl=m==='2h'?2:+m||0;first=1;rnd=0;ov.hidden=true;round()})}
-  async function sbClient(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function sbClient(){if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
   async function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Verbinden…</p>`;ov.hidden=false;
     try{const sbc=await sbClient();lobby=sbc.channel('lobby-c4',{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
       const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
@@ -2399,7 +2468,7 @@ start(stage){
   function tryStart(){if(meReady&&peerReady){phase='play';turn=net.me===0?0:1;tune([523,784]);render()}}
   function menu(){ov.innerHTML=`<h3>Zeeslag</h3><p>Verstop je vloot en zoek de schepen van de ander. Raak? Dan mag je nog een keer!</p><div class="choices"><button class="choice" data-m="0">Tegen de computer</button><button class="choice" data-m="1">Computer (slim)</button><button class="choice" data-m="o">Online<small style="font-weight:500;font-size:14px;display:block">op twee apparaten</small></button></div>`;ov.hidden=false;
     ov.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{if(e.dataset.m==='o')return online();lvl=+e.dataset.m;net=null;ov.hidden=true;newRound()})}
-  async function sbClient(){const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
+  async function sbClient(){if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}
   async function online(){ov.innerHTML=`<h3>Online spelen</h3><p>Verbinden…</p>`;ov.hidden=false;
     try{const sbc=await sbClient();lobby=sbc.channel('lobby-zee',{config:{presence:{key:Math.random().toString(36).slice(2,9)}}});
       const draw=()=>{if(!lobby||net)return;const st=lobby.presenceState(),open=[];for(const k in st)for(const p of st[k])if(p.room&&p.room!==lobby.mine)open.push(p);
@@ -2472,7 +2541,7 @@ start(stage){
 const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
 
 let tab=store.get('tab','klein');
-const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee']];let owatch=[];
+const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
 function stopWatch(){for(const c of owatch)try{c.unsubscribe()}catch(e){}owatch=[]}
 async function watchLobbies(){stopWatch();try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sbc=window.__sbc||(window.__sbc=createClient(SB.url,SB.key));if(tab!=='online')return;
   const draw=()=>{const box=$('#owait');if(!box)return;const rows=[];owatch.forEach((ch,i)=>{const st=ch.presenceState();for(const k in st)for(const p of st[k])if(p.room)rows.push([ONLINE[i][0],p.name])});
