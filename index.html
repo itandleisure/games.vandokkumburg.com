@@ -54,6 +54,12 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;flex-direction:column;gap:14px;background:rgba(16,32,90,.9);text-align:center;padding:20px}
 .overlay[hidden]{display:none}
+.bmtools{position:absolute;right:0;top:0;bottom:0;width:var(--bmw,150px);display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 10px 8px 0}
+.bmc{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.bmc button{height:clamp(26px,7.5vh,44px);border-radius:8px;border:2px solid rgba(255,255,255,.15);min-height:0}.bmc button.on{outline:3px solid #ff7a1a;outline-offset:1px}
+.bml{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bml button{height:clamp(42px,12vh,60px);border-radius:10px;background:#151c2a;border:2px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:4px}
+.bml button svg{height:70%;max-width:100%}.bml button.on{border-color:#ff7a1a;background:rgba(255,122,26,.18)}
+.bmh{height:32px;flex:none;border-radius:10px;background:rgba(255,255,255,.06);color:#e9eef8;font:700 14px "Chakra Petch",sans-serif;border:1px solid rgba(255,255,255,.12)}.bmh.on{background:rgba(0,190,255,.25)}
+
 .devbtn{background:rgba(255,255,255,.12);color:inherit;border-radius:8px;padding:2px 10px;font:inherit;font-weight:700;border:1px solid rgba(255,255,255,.2)}
 .party{position:absolute;inset:0;z-index:20;overflow:hidden;background:radial-gradient(circle at 50% 40%,rgba(40,20,90,.82),rgba(10,10,40,.92))}
 .party canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -201,7 +207,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 21 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 22 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1688,13 +1694,13 @@ start(stage){
   const {c,x,fit}=makeCanvas(stage);let L={};const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
   const GW=12,GH=10;let mi=store.get('bouw_i',0),model,grid,bricks,col='r',len=2,help=true,t0=0,done=false,flash=0,err=null;
   const KEYS=Object.keys(BM_COL);
-  function lay(){const W=c.W,H=c.H,side=Math.min(150,W*.17);const cell=Math.floor(Math.min((W-side-W*.3-40)/GW,(H-20)/GH));
+  function lay(){const W=c.W,H=c.H,side=Math.round(Math.min(180,Math.max(140,W*.2)));stage.style.setProperty('--bmw',side+'px');const cell=Math.floor(Math.min((W-side-W*.3-40)/GW,(H-20)/GH));
     L={side,cell,gx:W*.3+20,gy:(H-cell*GH)/2,mc:Math.floor(Math.min((W*.3-24)/GW,(H*.6)/GH)),px:W-side+6};L.mx=12;L.my=H*.2}
   function load(){const m=BM_MODELS[mi%BM_MODELS.length];const h=m.m.length,w=m.m[0].length,ox=Math.floor((GW-w)/2);
     model=Array.from({length:GH},()=>Array(GW).fill('.'));m.m.forEach((r,y)=>r.split('').forEach((ch,xx)=>{model[GH-h+y][ox+xx]=ch}));
     grid=Array.from({length:GH},()=>Array(GW).fill(null));bricks=[];done=false;t0=performance.now();help=mi<3;
     const used=new Set(m.m.join('').replace(/\./g,''));col=[...used][0];
-    info([['bm-n',m.n+' ('+(mi%BM_MODELS.length+1)+'/'+BM_MODELS.length+')'],['bm-p','0%']]);lay()}
+    info([['bm-n',m.n+' ('+(mi%BM_MODELS.length+1)+'/'+BM_MODELS.length+')'],['bm-p','0%']]);lay();if(tools)tdraw()}
   const need=()=>{let n=0;for(const r of model)for(const ch of r)if(ch!=='.')n++;return n};
   function progress(){let ok=0,bad=0;for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const g=grid[y][xx],m=model[y][xx];if(g&&g.c===m)ok++;else if(g)bad++}
     const p=Math.max(0,Math.round((ok-bad)/need()*100));setInfo('bm-p',p+'%');return ok===need()&&bad===0}
@@ -1711,15 +1717,14 @@ start(stage){
       const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;load()};bt[1].onclick=menu},900)}
   function menu(){ov.innerHTML=`<h3>Bouwmeester</h3><p>Kies een kleur en een lengte, tik in het bouwveld om een steentje te plaatsen. Tik op een steentje om het weg te halen. Steentjes moeten ergens aan vast zitten.</p><div class="choices">${BM_MODELS.map((m,i)=>`<button class="choice" data-i="${i}" style="min-width:0">${m.n}</button>`).join('')}</div>`;ov.hidden=false;
     ov.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{mi=+b.dataset.i;store.set('bouw_i',mi);ov.hidden=true;load()})}
-  // knoppen rechts (kleuren, lengtes, hulplijnen) worden op canvas getekend
-  function hitUI(px,py){const {px:X,side}=L;const sw=(side-12)/3;
-    for(let i=0;i<KEYS.length;i++){const bx=X+(i%3)*sw,by=12+Math.floor(i/3)*sw;if(px>=bx&&px<bx+sw&&py>=by&&py<by+sw){col=KEYS[i];beep(700,.03,'triangle',.05);return true}}
-    const ly=12+Math.ceil(KEYS.length/3)*sw+10;for(let l=1;l<=4;l++){const by=ly+(l-1)*(sw*.62);if(px>=X&&px<X+side-12&&py>=by&&py<by+sw*.55){len=l;beep(600,.03,'triangle',.05);return true}}
-    const hy=ly+4*sw*.62+6;if(px>=X&&px<X+side-12&&py>=hy&&py<hy+sw*.6){help=!help;beep(500,.04,'triangle',.05);return true}
-    return false}
-  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;if(hitUI(px,py))return;
-    const cx=Math.floor((px-L.gx)/L.cell),cy=Math.floor((py-L.gy)/L.cell);if(cx>=0&&cx<GW&&cy>=0&&cy<GH)place(cx,cy)});
-  const ov=overlay(stage,'');menu();load();ov.hidden=false;
+  c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;    const cx=Math.floor((px-L.gx)/L.cell),cy=Math.floor((py-L.gy)/L.cell);if(cx>=0&&cx<GW&&cy>=0&&cy<GH)place(cx,cy)});
+  const tools=document.createElement('div');tools.className='bmtools';stage.appendChild(tools);
+  const brickSvg=(n,c)=>`<svg viewBox="0 0 ${n*10+2} 14"><rect x="1" y="4" width="${n*10}" height="9" rx="1" fill="${c}" stroke="rgba(0,0,0,.4)"/>${Array.from({length:n},(_,i)=>`<rect x="${i*10+3.5}" y="1.5" width="5" height="3" fill="${c}" stroke="rgba(0,0,0,.4)" stroke-width=".6"/>`).join('')}</svg>`;
+  function tdraw(){tools.innerHTML=`<div class="bmc">${KEYS.map(k=>`<button data-c="${k}" class="${k===col?'on':''}" style="background:${BM_COL[k]}" aria-label="kleur"></button>`).join('')}</div><div class="bml">${[1,2,3,4].map(l=>`<button data-l="${l}" class="${l===len?'on':''}">${brickSvg(l,BM_COL[col])}</button>`).join('')}</div><button class="bmh ${help?'on':''}" data-h="1">Hulp: ${help?'aan':'uit'}</button>`;
+    tools.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;beep(700,.03,'triangle',.05);tdraw()});
+    tools.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{len=+b.dataset.l;beep(600,.03,'triangle',.05);tdraw()});
+    tools.querySelector('[data-h]').onclick=()=>{help=!help;beep(500,.04,'triangle',.05);tdraw()}}
+  const ov=overlay(stage,'');menu();load();tdraw();ov.hidden=false;
   function brick(X,Y,w,s,colr,top){x.fillStyle=colr;x.fillRect(X+1,Y+1,w-2,s-2);x.fillStyle='rgba(255,255,255,.22)';x.fillRect(X+1,Y+1,w-2,s*.14);x.fillStyle='rgba(0,0,0,.25)';x.fillRect(X+1,Y+s-s*.14-1,w-2,s*.14);
     x.strokeStyle='rgba(0,0,0,.45)';x.lineWidth=1;x.strokeRect(X+1.5,Y+1.5,w-3,s-3)}
   function studs(X,Y,n,s,colr){for(let i=0;i<n;i++){const cx=X+i*s+s/2;x.fillStyle=colr;x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.18);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.05);x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(cx-s*.22+.5,Y-s*.16+.5,s*.44-1,s*.18)}}
@@ -1736,11 +1741,7 @@ start(stage){
     drawSet(gx,gy,s,(a,b)=>grid[b]&&grid[b][a],bricks.map(b=>({x:b.cells[0][0],y:b.cells[0][1],l:b.cells.length,c:b.c,cells:b.cells})));
     if(help)for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const g=grid[y][xx];if(g&&g.c!==model[y][xx]){x.strokeStyle='#ff4b3e';x.lineWidth=3;x.beginPath();x.moveTo(gx+xx*s+s*.3,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.7,gy+y*s+s*.7);x.moveTo(gx+xx*s+s*.7,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.3,gy+y*s+s*.7);x.stroke()}}
     if(err&&err.t>0){err.t-=dt;x.fillStyle='rgba(255,75,62,.35)';for(const[xx,y]of err.cells)if(xx>=0&&xx<GW)x.fillRect(gx+xx*s,gy+y*s,s,s)}
-    // gereedschap
-    const X=L.px,side=L.side,sw=(side-12)/3;
-    KEYS.forEach((k,i)=>{const bx=X+(i%3)*sw,by=12+Math.floor(i/3)*sw;brick(bx+3,by+3+sw*.1,sw-6,sw-6-sw*.1,BM_COL[k]);if(k===col){x.strokeStyle='#ff7a1a';x.lineWidth=3;x.strokeRect(bx+1,by+1,sw-2,sw-2)}});
-    const ly=12+Math.ceil(KEYS.length/3)*sw+10;for(let l=1;l<=4;l++){const by=ly+(l-1)*(sw*.62),bs=Math.min(sw*.5,(side-24)/4);brick(X+6,by+sw*.06,bs*l,bs,BM_COL[col]);if(l===len){x.strokeStyle='#ff7a1a';x.lineWidth=3;x.strokeRect(X+1,by,side-14,sw*.58)}}
-    const hy=ly+4*sw*.62+6;x.fillStyle=help?'rgba(0,190,255,.25)':'rgba(255,255,255,.06)';x.fillRect(X,hy,side-12,sw*.6);x.fillStyle='#e9eef8';x.font=`700 ${Math.max(11,sw*.26)}px "Chakra Petch",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(help?'Hulp: aan':'Hulp: uit',X+(side-12)/2,hy+sw*.3)
+    
   });
   return()=>{stop();ro.disconnect()};
 }};
