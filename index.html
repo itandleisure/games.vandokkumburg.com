@@ -244,7 +244,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 42 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 43 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2566,7 +2566,14 @@ start(stage){
   return()=>{removeEventListener('keydown',kd);ro.disconnect()};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
+/* ================= Turbosprint 3D (eigen 3D-renspel, bestanden in map turbosprint/, werkt offline) ================= */
+const turbo={id:'turbosprint',group:'groot',name:'Turbosprint 3D',sub:'Door de stad rennen, munten sparen, poppetjes vrijspelen',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="tsl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6fe0"/><stop offset=".7" stop-color="#ffd7a8"/></linearGradient></defs><rect width="160" height="100" fill="url(#tsl)"/><path d="M0 18h24v82H0zM136 12h24v88h-24z" fill="#f4a259"/><path d="M24 30h22v70H24zM114 26h22v74h-22z" fill="#8ecae6"/><path d="M46 44h14v56H46zM100 40h14v60h-14z" fill="#ff8fa3"/>${[[4,26],[12,26],[4,40],[12,40],[140,22],[148,22],[140,36],[148,36],[28,38],[36,38],[118,34],[126,34]].map(([a,b])=>`<rect x="${a}" y="${b}" width="6" height="8" fill="#fff" opacity=".85"/>`).join('')}<path d="M70 48h20l46 52H24z" fill="#4a4f5e"/><path d="M78 48l-14 52M82 48l14 52" stroke="#f4f1e8" stroke-width="1.6" stroke-dasharray="5 5"/><rect x="99" y="56" width="16" height="20" rx="2" fill="#ff4d4d"/><rect x="101" y="58" width="12" height="6" fill="#1d2a44"/>${[[74,60,2.6],[73,68,3.2],[72,78,3.8]].map(([a,b,r])=>`<circle cx="${a}" cy="${b}" r="${r}" fill="#ffc928" stroke="#c98a00"/>`).join('')}<g transform="translate(82 98)"><rect x="-8" y="-16" width="6" height="15" rx="3" fill="#24324f"/><rect x="2" y="-20" width="6" height="13" rx="3" fill="#24324f"/><rect x="-9" y="-3" width="8" height="4" rx="2" fill="#fff"/><rect x="2" y="-9" width="8" height="4" rx="2" fill="#fff"/><rect x="-11" y="-38" width="22" height="24" rx="9" fill="#ff7a1a"/><rect x="-8" y="-34" width="16" height="14" rx="2" fill="#ffd23f"/><circle cy="-45" r="8" fill="#f2c29b"/><path d="M-8.4 -46a8.4 8.4 0 0116.8 0z" fill="#1c86ff"/></g><text x="152" y="94" text-anchor="end" font-size="13" font-weight="800" fill="#fff" stroke="#c44f00" stroke-width="3" paint-order="stroke">3D</text></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#7fb8ff';
+  import('./turbosprint/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['ts-r','Record '+b]])})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Turbosprint kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];

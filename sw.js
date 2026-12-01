@@ -1,6 +1,6 @@
 // Offline-cache: verhoog VERSIE na elke update zodat de tablet de nieuwe versie ophaalt.
-const VERSIE='spellen-v42';
-const BESTANDEN=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
+const VERSIE='spellen-v43';
+const BESTANDEN=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','turbosprint/spel.js','turbosprint/three.module.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIE).then(c=>c.addAll(BESTANDEN)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==VERSIE).map(n=>caches.delete(n)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
