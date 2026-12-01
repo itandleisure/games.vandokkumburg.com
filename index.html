@@ -263,7 +263,7 @@ function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" str
 drawSnd();
 $('#snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);drawSnd();beep(660)};
 $('#rec').onclick=()=>{beep(600,.05,'triangle');showRecords()};
-$('#who').onclick=()=>{beep(600,.05,'triangle');choosePlayer()};setTimeout(drawPlayer);
+$('#who').onclick=()=>{beep(600,.05,'triangle');if(window.vdkIk)location.href='https://familie.vandokkumburg.com/';else choosePlayer()};setTimeout(drawPlayer);
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}catch(e){}};
 
 /* Canvas helper met scherpe pixels */
@@ -1243,10 +1243,15 @@ const cloud={ok:null,
       for(const g in all){const low=all[g][0]&&all[g][0].low;all[g].sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=all[g].slice(0,60)}store.set('scores',all)}catch(e){cloud.ok=false}}};
 const PLAYERS=[['Sven','#ff7a1a'],['Samantha','#9b4dea'],['Frans','#2f7cf6'],['Zoë','#ff5fa2']];
 let player=store.get('speler','Sven');
+/* Ingelogd via familie.vandokkumburg.com: de speler is wie er ingelogd is (voornaam uit het profiel) */
+const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function setLoggedIn(ik){const vn=String(ik&&ik.naam||'').trim().split(/\s+/)[0];if(!vn)return;
+  const m=PLAYERS.find(p=>plain(p[0])===plain(vn));player=m?m[0]:vn;store.set('speler',player);if(typeof drawPlayer==='function')drawPlayer()}
+addEventListener('vdk-ingelogd',e=>setLoggedIn(e.detail));if(window.vdkIk)setLoggedIn(window.vdkIk);
 const pcol=n=>(PLAYERS.find(p=>p[0]===n)||['','#888'])[1];
 const Scores={
   add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,60);store.set('scores',all);
-    if(isFinite(s))cloud.queue({game:g,player,score:s,low:!!low,device:DEVNAME,created_at:new Date(e.at).toISOString()});return e.at},
+    if(isFinite(s)&&PLAYERS.some(p=>p[0]===player))cloud.queue({game:g,player,score:s,low:!!low,device:DEVNAME,created_at:new Date(e.at).toISOString()});return e.at},
   top(g){return(store.get('scores',{})[g]||[])},
   top4(g){const l=this.top(g),seen=new Set(),out=[];for(const e of l)if(!seen.has(e.n)){seen.add(e.n);out.push(e)}for(const[n]of PLAYERS)if(!seen.has(n))out.push({n,s:null});return out.slice(0,4)},all(){return store.get('scores',{})}};
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
