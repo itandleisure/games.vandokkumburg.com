@@ -178,7 +178,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 18 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 19 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -995,7 +995,7 @@ start(stage){
     const pos=[];while(pos.length<ans){const p=[8+Math.random()*80,6+Math.random()*70];if(pos.every(o=>Math.hypot(o[0]-p[0],(o[1]-p[1])*1.2)>15))pos.push(p);else if(Math.random()<.02)pos.length=0}
     box.innerHTML=`<div id="tl" style="flex:1;position:relative;background:#fff;border-radius:24px;box-shadow:0 6px 0 rgba(0,0,0,.1)">${pos.map(([a,b],i)=>`<svg data-k="${i}" viewBox="0 0 100 100" style="position:absolute;left:${a}%;top:${b}%;width:clamp(50px,10vw,90px);transition:transform .2s">${kind[1]()}</svg>`).join('')}</div>
       <div style="display:flex;gap:clamp(10px,3vw,30px);justify-content:center">${[...opts].sort((a,b)=>a-b).map(o=>`<button class="big" data-v="${o}" style="min-width:clamp(100px,18vw,160px);min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#2f7cf6;color:#fff;box-shadow:0 6px 0 #1a4fa8"><span style="font-size:44px;line-height:1">${o}</span>${dots(o)}</button>`).join('')}</div>`;
-    say('Hoeveel '+kind[0]+' zie je?');
+    0;
     box.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>pick(+b.dataset.v,b))}
   let busy=false;
   function pick(v,b){if(busy)return;if(v!==ans){b.style.background='#bbb';b.style.boxShadow='0 6px 0 #888';beep(220,.2,'triangle',.12);say('Tel nog eens');return}
@@ -1208,7 +1208,7 @@ function quizGame(stage,make,o){
   function next(){const q=make(lvl);busy=false;
     box.innerHTML=`${q.top?`<div style="display:flex;gap:clamp(6px,1.5vw,16px);align-items:center;justify-content:center;flex-wrap:wrap">${q.top}</div>`:''}
       <div style="display:flex;gap:clamp(10px,2.5vw,26px);justify-content:center;flex-wrap:wrap">${q.opts.map((h,i)=>`<button data-i="${i}" style="width:${q.size||'clamp(96px,15vw,150px)'};aspect-ratio:1;background:#fff;border-radius:24px;padding:12px;box-shadow:0 7px 0 rgba(0,0,0,.15);transition:transform .15s">${h}</button>`).join('')}</div>`;
-    if(q.say)say(q.say);
+    // opdracht niet meer voorlezen
     box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.i;
       if(i===q.ans){busy=true;good++;streak++;b.style.transform='scale(1.12)';b.style.background='#c9f7c0';tune([660,880]);
         if(streak>=4&&lvl<o.max){lvl++;streak=0;store.set('q_'+o.key,lvl);setTimeout(()=>say('Knap! Nu wordt het iets moeilijker'),500)}
@@ -1258,7 +1258,7 @@ start(stage){
     const ch={};cand.forEach((i,k)=>{const cur=pic.p[i][2];let c;do{c=NLC[Math.random()*7|0][1]}while(c===cur);ch[i]=k%3===2&&lvl>1?'hide':c});
     const mk=(alt)=>`<div style="flex:1;max-width:48%;background:#fff;border-radius:16px;box-shadow:0 6px 0 rgba(0,0,0,.12);overflow:hidden;position:relative">${picSVG(pic,true).replace(/<(\w+) data-i="(\d+)"([^>]*?)fill="([^"]*)"/g,(m,t,i,rest,f)=>{const c=alt&&ch[i];return`<${t} data-i="${i}"${rest}fill="${c&&c!=='hide'?c:f}"${c==='hide'?' opacity="0"':''}`})}</div>`;
     box.innerHTML=mk(false)+mk(true);box.querySelectorAll('svg').forEach(s=>s.style.cssText='width:100%;height:auto;display:block');
-    info([['v-n','Gevonden: 0 / '+need],['v-l','Niveau '+lvl]]);say('Zoek '+['','','twee','drie','vier','vijf'][need]+' verschillen');
+    info([['v-n','Gevonden: 0 / '+need],['v-l','Niveau '+lvl]]);
     box.querySelectorAll('svg').forEach(svg=>svg.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-i]');const i=el&&+el.dataset.i;
       // ook een verborgen vlak telt: zoek welk kandidaat-vlak onder de vinger ligt
       let hit=cand.find(c=>c===i);if(hit===undefined){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
@@ -1529,7 +1529,117 @@ start(stage){
 }}}
 const tttKid=tttGame(true),ttt=tttGame(false);
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt];
+/* ---------- Sven Springt: eigen 2D-platformspel ---------- */
+const PLAT_LV=[["                                                                        ", "                                                                        ", "                                                                        ", "                                                                        ", "                                                                        ", "                                 cccc        cccc                       ", "      cccc              ???         B        ====       ?               ", "      ====                         BB                  BBB              ", "                  ccc             BBB   ccc                             ", "  S         cc E              E  BBBB         ^^    E     E  cccc   X   ", "##################   ###################   #############################", "##################   ###################   #############################"], ["                                                                                    ", "                                                                                    ", "                                                                                    ", "                                        cccc                    k                   ", "                           ?            ====                   ===                  ", "                          ===                                                       ", "     ccc           cccc                                                     D       ", "     ===           BBBB                B    B              ===    ===       D       ", "              ccc              ccc    BB    BB       ccc                    D       ", "  S       E             E             BB^^^^BB  E  E          E       E  cccD   X   ", "##############   ##############   ###################   ############################", "##############   ##############   ###################   ############################"], ["                                                                                                ", "                                                                                                ", "                                                                                                ", "                                                                      k                         ", "                                                                    =====                       ", "                                                                                         D      ", "     ccccc         ???            B====       cccc     ccccc                   ccccc     D      ", "     =====  ccc                  BB    B      ====     =====   ===   BBB       =====     D      ", "                          ccc   BBB    BB                                                D      ", "  S   ^^^         E   E        BBBB^^^^BBB E          E ^^^ E             E   E ^^^   E  D   X  ", "############   ###########   #################    #############   ##############################", "############   ###########   #################    #############   ##############################"]];
+const PLAT_NAMES=['Groene heuvels','De grot','Het kasteel'];
+const platform={id:'svenspringt',group:'groot',name:'Sven Springt',sub:'Rennen, springen, slijmers pletten en de poort vinden',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="psk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1f4a"/><stop offset="1" stop-color="#4a3a7a"/></linearGradient></defs><rect width="160" height="100" fill="url(#psk)"/><path d="M0 70l30-26 24 18 30-30 34 30 22-16 20 14v40H0z" fill="#2a2450"/><rect y="80" width="160" height="20" fill="#7a4a2a"/><rect y="78" width="160" height="5" fill="#3cc85a"/><rect x="92" y="52" width="36" height="8" fill="#c77d4a"/><rect x="104" y="38" width="10" height="10" fill="#9b4dea" stroke="#5a1a9a" stroke-width="2"/><circle cx="40" cy="58" r="8" fill="#ffd2a8"/><path d="M31 56q9-12 18 0z" fill="#ff7a1a"/><rect x="34" y="66" width="12" height="12" rx="2" fill="#00beff"/><path d="M118 80q0-12 9-13q3-6 6-1q8 3 8 14z" fill="#3cff8f"/><g fill="#ffe27a"><circle cx="70" cy="50" r="3"/><circle cx="80" cy="44" r="3"/><circle cx="90" cy="40" r="3"/></g></svg>`,
+start(stage){
+  const {c,x,fit}=makeCanvas(stage);let T=32;const ro=new ResizeObserver(()=>{fit();T=c.H/11.5});ro.observe(stage);T=c.H/11.5;
+  let li=0,M,W,H=12,p,ens,coins,score=0,lives=3,hasKey=false,camX=0,run=false,t=0,inv=0,start0=0,parts=[],bumps=[],msg=null,doorOpen=false;
+  const solid=(cx,cy)=>{if(cx<0||cx>=W)return true;if(cy<0)return false;if(cy>=H)return false;const ch=M[cy][cx];return ch==='#'||ch==='B'||ch==='?'||ch==='U'||(ch==='D'&&!doorOpen)};
+  const oneway=(cx,cy)=>cy>=0&&cy<H&&M[cy]&&M[cy][cx]==='=';
+  function load(){M=PLAT_LV[li].map(r=>r.split(''));W=M[0].length;ens=[];coins=0;hasKey=false;doorOpen=false;parts=[];bumps=[];
+    for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const ch=M[y][xx];if(ch==='S'){p={x:xx+.15,y:y+.1,vx:0,vy:0,w:.7,h:.9,on:false,face:1,sx:xx+.15,sy:y+.1};M[y][xx]=' '}
+      if(ch==='E'){ens.push({x:xx+.1,y:y+.3,w:.8,h:.7,vx:-1.6-li*.25,vy:0,dead:0});M[y][xx]=' '}}
+    camX=0;info([['p-l',PLAT_NAMES[li]],['p-c','Munten 0'],['p-v','♥ '+lives]]);msg={t:PLAT_NAMES[li],a:2}}
+  const K={l:0,r:0,j:0},Kp={j:0};
+  function hurt(){if(inv>0)return;lives--;setInfo('p-v','♥ '+lives);tune([392,330,262]);inv=1.5;
+    if(lives<=0){run=false;const sc=score+coins*10;ov.innerHTML=`<h3>Game over</h3><p>${sc} punten · ${PLAT_NAMES[li]}</p>${sb('svenspringt',sc,false,' punten')}<button class="big">Opnieuw</button>`;ov.hidden=false;
+      ov.querySelector('button').onclick=()=>{ov.hidden=true;li=0;score=0;lives=3;load();run=true};return}
+    p.x=p.sx;p.y=p.sy;p.vx=0;p.vy=0}
+  function finish(){run=false;score+=coins*10+100;tune([523,659,784,1047,1319]);confettiOn(stage);
+    if(li<PLAT_LV.length-1){ov.innerHTML=`<h3>Poort gevonden!</h3><p>${coins} munten · totaal ${score} punten</p><button class="big">Naar ${PLAT_NAMES[li+1]}</button>`;ov.hidden=false;
+      ov.querySelector('button').onclick=()=>{ov.hidden=true;li++;load();run=true}}
+    else{const sc=score+lives*50;say('Gewonnen! Alle levels uitgespeeld!');ov.innerHTML=`<h3>Uitgespeeld!</h3><p>${sc} punten (met bonus voor ♥)</p>${sb('svenspringt',sc,false,' punten')}<button class="big">Nog een keer</button>`;ov.hidden=false;
+      ov.querySelector('button').onclick=()=>{ov.hidden=true;li=0;score=0;lives=3;load();run=true}}}
+  function collide(o,dx,dy){o.x+=dx;let hit=false;
+    if(dx){const ys=[Math.floor(o.y),Math.floor(o.y+o.h-.01)];const cx=dx>0?Math.floor(o.x+o.w):Math.floor(o.x);
+      for(const cy of ys)if(solid(cx,cy)){o.x=dx>0?cx-o.w-.001:cx+1.001;o.vx=o===p?0:-o.vx;hit=true;break}}
+    o.y+=dy;if(dy){const xs=[Math.floor(o.x+.02),Math.floor(o.x+o.w-.02)];
+      if(dy>0){const cy=Math.floor(o.y+o.h);for(const cx of xs)if(solid(cx,cy)||(oneway(cx,cy)&&o.y+o.h-dy<=cy+.02)){o.y=cy-o.h;o.vy=0;o.on=true;break}}
+      else{const cy=Math.floor(o.y);for(const cx of xs)if(solid(cx,cy)){o.y=cy+1;o.vy=0;if(o===p)bump(cx,cy);break}}}
+    return hit}
+  function bump(cx,cy){const ch=M[cy][cx];if(ch==='?'){M[cy][cx]='U';coins+=3;setInfo('p-c','Munten '+coins);tune([988,1319]);bumps.push({x:cx,y:cy,t:.3});for(let i=0;i<3;i++)parts.push({x:cx+.5,y:cy-.3,vx:(i-1)*2,vy:-8,l:.7,coin:1})}else beep(160,.05,'square',.05)}
+  // Knoppen
+  const pad=document.createElement('div');pad.className='bpad';
+  pad.innerHTML=`<div class="bside"><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><div class="bside"><button data-k="j" aria-label="Springen" style="width:clamp(80px,13vw,120px);height:clamp(80px,13vw,120px);border-radius:50%">⤒</button></div>`;stage.appendChild(pad);
+  pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();K[k]=1;if(k==='j')Kp.j=1;try{b.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{K[k]=0};
+    b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+  const kd=e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',a:'l',d:'r',w:'j'}[e.key];if(k){e.preventDefault();if(!K[k]&&k==='j')Kp.j=1;K[k]=1}},ku=e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',a:'l',d:'r',w:'j'}[e.key];if(k)K[k]=0};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);
+  const ov=overlay(stage,`<h3>Sven Springt</h3><p>Ren met de pijlen, spring met de grote knop. Spring óp de slijmers, pak munten en spring met je hoofd tegen de paarse sterblokken. Zoek de sleutel voor de deur en ren naar de poort!</p>${board('svenspringt',' punten')}<button class="big">Start</button>`);
+  ov.querySelector('button').onclick=()=>{ov.hidden=true;run=true;tune([392,523,784])};
+  load();
+  let coyote=0,jbuf=0;
+  function update(dt){t+=dt;if(inv>0)inv-=dt;
+    const acc=p.on?60:35,max=7.5;const dir=K.r-K.l;
+    if(dir){p.vx+=dir*acc*dt;p.face=dir}else{const f=(p.on?40:10)*dt;p.vx=Math.abs(p.vx)<f?0:p.vx-Math.sign(p.vx)*f}
+    p.vx=Math.max(-max,Math.min(max,p.vx));
+    if(Kp.j){jbuf=.12;Kp.j=0}if(jbuf>0)jbuf-=dt;if(p.on)coyote=.1;else coyote-=dt;
+    if(jbuf>0&&coyote>0){p.vy=-16.5;jbuf=0;coyote=0;p.on=false;beep(520,.08,'square',.05)}
+    if(!K.j&&p.vy<-6)p.vy=-6;
+    p.vy=Math.min(20,p.vy+42*dt);p.on=false;
+    const steps=Math.ceil(Math.max(Math.abs(p.vx),Math.abs(p.vy))*dt/.3);for(let i=0;i<steps;i++)collide(p,p.vx*dt/steps,p.vy*dt/steps);
+    if(p.y>H+1){hurt();return}
+    // tegels onder/rond Sven
+    for(let yy=Math.floor(p.y);yy<=Math.floor(p.y+p.h-.01);yy++)for(let xx=Math.floor(p.x);xx<=Math.floor(p.x+p.w-.01);xx++){if(yy<0||yy>=H)continue;const ch=M[yy][xx];
+      if(ch==='c'){M[yy][xx]=' ';coins++;setInfo('p-c','Munten '+coins);beep(1180+coins%3*80,.05,'square',.05)}
+      if(ch==='k'){M[yy][xx]=' ';hasKey=true;doorOpen=true;$('#ginfo').insertAdjacentHTML('beforeend','<span class="pill">Sleutel ✓</span>');tune([784,988,1175]);msg={t:'Sleutel! De deur is open.',a:2}}
+      if(ch==='^'&&p.y+p.h>yy+.45)hurt();
+      if(ch==='X')finish()}
+    if(!run)return;
+    for(const e of ens){if(e.dead){e.dead-=dt;continue}
+      e.vy=Math.min(20,e.vy+42*dt);e.on=false;
+      const ahead=e.vx>0?Math.floor(e.x+e.w+.05):Math.floor(e.x-.05),below=Math.floor(e.y+e.h+.1);
+      if(e.on0&&!solid(ahead,below)&&!oneway(ahead,below))e.vx=-e.vx;
+      collide(e,e.vx*dt,0);collide(e,0,e.vy*dt);e.on0=e.on;
+      if(p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y){
+        if(p.vy>0&&p.y+p.h-e.y<.45){e.dead=99;p.vy=-11;score+=50;tune([660,990]);for(let i=0;i<10;i++)parts.push({x:e.x+.4,y:e.y+.4,vx:Math.random()*6-3,vy:-Math.random()*6,l:.6,c:'#3cff8f'})}
+        else hurt()}}
+    for(const q of parts){q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=25*dt;q.l-=dt}parts=parts.filter(q=>q.l>0);for(const b of bumps)b.t-=dt;
+    const target=p.x-c.W/T*.4;camX+=(Math.max(0,Math.min(W-c.W/T,target))-camX)*Math.min(1,dt*8)}
+  function drawBg(){const g=x.createLinearGradient(0,0,0,c.H);g.addColorStop(0,li===1?'#0c0f1e':li===2?'#1a1030':'#1a1f4a');g.addColorStop(1,li===1?'#24203a':li===2?'#4a2a4a':'#5a4a8a');x.fillStyle=g;x.fillRect(0,0,c.W,c.H);
+    x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<40;i++){const sx=((i*137-camX*T*.1)%c.W+c.W)%c.W,sy=(i*71)%(c.H*.5);x.fillRect(sx,sy,2,2)}
+    for(const [k,col,hh] of [[.25,li===1?'#1a1830':'#2a2450',.45],[.5,li===1?'#14122a':'#221d44',.3]]){x.fillStyle=col;x.beginPath();x.moveTo(0,c.H);
+      for(let sx=0;sx<=c.W+40;sx+=40){const wx=sx+camX*T*k;x.lineTo(sx,c.H*(1-hh)+Math.sin(wx*.006)*c.H*.08+Math.sin(wx*.017)*c.H*.04)}x.lineTo(c.W,c.H);x.fill()}}
+  function tile(ch,X,Y,xx,yy){const s=T;
+    if(ch==='#'){const top=yy===0||M[yy-1][xx]!=='#';x.fillStyle=li===1?'#4a4560':li===2?'#5a5468':'#7a4a2a';x.fillRect(X,Y,s+1,s+1);x.fillStyle='rgba(0,0,0,.15)';x.fillRect(X+s*.1,Y+s*.55,s*.25,s*.15);x.fillRect(X+s*.6,Y+s*.3,s*.2,s*.12);
+      if(top){x.fillStyle=li===1?'#7a70a0':li===2?'#8a8aa0':'#3cc85a';x.fillRect(X,Y,s+1,s*.22);x.fillStyle='rgba(255,255,255,.2)';x.fillRect(X,Y,s+1,s*.06)}}
+    else if(ch==='B'||ch==='D'){if(ch==='D'&&doorOpen)return;x.fillStyle=ch==='D'?'#8a5a2a':'#c77d4a';x.fillRect(X,Y,s,s);x.strokeStyle=ch==='D'?'#4a2a10':'#7a3f1c';x.lineWidth=2;x.strokeRect(X+1,Y+1,s-2,s-2);
+      if(ch==='B'){x.beginPath();x.moveTo(X,Y+s/2);x.lineTo(X+s,Y+s/2);x.moveTo(X+s/2,Y);x.lineTo(X+s/2,Y+s/2);x.moveTo(X+s/4,Y+s/2);x.lineTo(X+s/4,Y+s);x.stroke()}
+      else{x.fillStyle='#ffc400';x.beginPath();x.arc(X+s/2,Y+s/2,s*.12,0,7);x.fill()}}
+    else if(ch==='?'||ch==='U'){const b=bumps.find(b=>b.x===xx&&b.y===yy&&b.t>0);const oy=b?-Math.sin(b.t/.3*Math.PI)*s*.2:0;x.fillStyle=ch==='?'?'#9b4dea':'#5a4a6a';x.fillRect(X,Y+oy,s,s);x.strokeStyle=ch==='?'?'#5a1a9a':'#3a2a4a';x.lineWidth=2;x.strokeRect(X+1,Y+oy+1,s-2,s-2);
+      if(ch==='?'){x.fillStyle='#e9f7ff';starPath(x,X+s/2,Y+oy+s/2,s*.3);x.fill()}}
+    else if(ch==='='){x.fillStyle='#8a6a4a';x.fillRect(X,Y,s+1,s*.28);x.fillStyle='#b89a6a';x.fillRect(X,Y,s+1,s*.08)}
+    else if(ch==='^'){x.fillStyle='#c9d1e0';x.beginPath();for(let i=0;i<3;i++){x.moveTo(X+i*s/3,Y+s);x.lineTo(X+i*s/3+s/6,Y+s*.45);x.lineTo(X+(i+1)*s/3,Y+s)}x.fill()}
+    else if(ch==='c'){const w=Math.abs(Math.cos(t*4+xx));x.fillStyle='#ffc400';x.beginPath();x.ellipse(X+s/2,Y+s/2,s*.25*w+1,s*.28,0,0,7);x.fill();x.fillStyle='#fff3a0';x.beginPath();x.ellipse(X+s/2,Y+s/2,s*.12*w,s*.16,0,0,7);x.fill()}
+    else if(ch==='k'){const by=Math.sin(t*3)*s*.08;x.strokeStyle='#ffc400';x.lineWidth=s*.1;x.beginPath();x.arc(X+s*.35,Y+s*.4+by,s*.16,0,7);x.moveTo(X+s*.5,Y+s*.4+by);x.lineTo(X+s*.85,Y+s*.4+by);x.moveTo(X+s*.75,Y+s*.4+by);x.lineTo(X+s*.75,Y+s*.6+by);x.stroke()}
+    else if(ch==='X'){const g=x.createRadialGradient(X+s/2,Y,2,X+s/2,Y,s*1.2);g.addColorStop(0,'#fff');g.addColorStop(.4,'#00beff');g.addColorStop(1,'rgba(0,190,255,0)');x.fillStyle=g;x.beginPath();x.ellipse(X+s/2,Y,s*.6,s*1.1+Math.sin(t*5)*s*.05,0,0,7);x.fill();
+      x.strokeStyle='#c77dff';x.lineWidth=4;x.beginPath();x.ellipse(X+s/2,Y,s*.65,s*1.15,0,0,7);x.stroke()}}
+  function drawSven(X,Y){const s=T,f=p.face,run=Math.abs(p.vx)>.5&&p.on,leg=run?Math.sin(t*18)*s*.15:0;if(inv>0&&(t*12|0)%2)return;
+    x.save();x.translate(X+p.w*s/2,Y);x.scale(f,1);
+    x.fillStyle='#1b2a4a';x.fillRect(-s*.22+leg,s*.62,s*.16,s*.28);x.fillRect(s*.06-leg,s*.62,s*.16,s*.28);
+    x.fillStyle='#00beff';x.beginPath();x.roundRect(-s*.3,s*.32,s*.6,s*.36,s*.08);x.fill();
+    x.fillStyle='#ffd2a8';x.beginPath();x.arc(0,s*.18,s*.24,0,7);x.fill();
+    x.fillStyle='#ff7a1a';x.beginPath();x.arc(0,s*.12,s*.25,Math.PI,0);x.fill();x.fillRect(0,s*.06,s*.36,s*.08);
+    x.fillStyle='#1b2030';x.beginPath();x.arc(s*.1,s*.22,s*.04,0,7);x.fill();x.restore()}
+  function drawSlime(e,X,Y){const s=T,sq=1+.1*Math.sin(t*9+e.x);x.fillStyle='#3cff8f';x.beginPath();x.ellipse(X+e.w*s/2,Y+e.h*s,e.w*s*.55,e.h*s*.2,0,0,7);x.fill();
+    x.beginPath();x.ellipse(X+e.w*s/2,Y+e.h*s*.55,e.w*s*.5/sq,e.h*s*.55*sq,0,0,7);x.fill();
+    x.fillStyle='#fff';const ex=e.vx>0?.1:-.1;x.beginPath();x.arc(X+s*(e.w/2-.14+ex),Y+e.h*s*.45,s*.1,0,7);x.arc(X+s*(e.w/2+.14+ex),Y+e.h*s*.45,s*.1,0,7);x.fill();
+    x.fillStyle='#1b2030';x.beginPath();x.arc(X+s*(e.w/2-.14+ex*1.5),Y+e.h*s*.47,s*.05,0,7);x.arc(X+s*(e.w/2+.14+ex*1.5),Y+e.h*s*.47,s*.05,0,7);x.fill()}
+  const stop=loopOn(dt=>{if(run)update(dt);drawBg();const oy=c.H-H*T;
+    const x0=Math.max(0,Math.floor(camX)),x1=Math.min(W-1,Math.ceil(camX+c.W/T));
+    for(let yy=0;yy<H;yy++)for(let xx=x0;xx<=x1;xx++){const ch=M[yy][xx];if(ch!==' ')tile(ch,(xx-camX)*T,oy+yy*T,xx,yy)}
+    for(const e of ens)if(!e.dead)drawSlime(e,(e.x-camX)*T,oy+e.y*T);
+    drawSven((p.x-camX)*T,oy+p.y*T);
+    for(const q of parts){x.globalAlpha=Math.min(1,q.l*2);x.fillStyle=q.coin?'#ffc400':q.c;x.beginPath();x.arc((q.x-camX)*T,oy+q.y*T,T*(q.coin?.18:.1),0,7);x.fill()}x.globalAlpha=1;
+    if(msg&&msg.a>0){msg.a-=1/60;x.globalAlpha=Math.min(1,msg.a);x.fillStyle='#fff';x.font=`700 ${Math.max(18,T*.8)}px "Chakra Petch",sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(msg.t,c.W/2,c.H*.22);x.globalAlpha=1}
+  });
+  return()=>{stop();ro.disconnect();removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+}};
+
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,runner,platform,race,pool,memG,mathRace,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt];
 
 let tab=store.get('tab','klein');
 function renderHome(){document.body.classList.toggle('pro',tab==='groot');
