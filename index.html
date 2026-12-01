@@ -137,6 +137,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   <div class="top">
     <button class="buddy-home" id="buddy" aria-label="Zeg hoi"></button><div class="hgroup"><h1 id="htitle">Kies een <span>spel!</span></h1><p id="hsub"></p></div>
     <div class="sp"></div>
+    <button class="round" id="who" aria-label="Wie speelt er?" style="font-size:18px"></button>
     <button class="round" id="rec" aria-label="Records"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg></button>
     <button class="round" id="fs" aria-label="Volledig scherm">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -145,7 +146,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><button id="tab-klein" role="tab">Kleine spelers</button><button id="tab-groot" role="tab">Grote spelers</button></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 11 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
+  <p class="foot">Versie 12 · Tip: zet de tablet dwars. Via het menu van Chrome → "Toevoegen aan startscherm" krijg je één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -179,6 +180,7 @@ function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" str
 drawSnd();
 $('#snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);drawSnd();beep(660)};
 $('#rec').onclick=()=>{beep(600,.05,'triangle');showRecords()};
+$('#who').onclick=()=>{beep(600,.05,'triangle');choosePlayer()};setTimeout(drawPlayer);
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape')}catch(e){}}).catch(()=>{})}catch(e){}};
 
 /* Canvas helper met scherpe pixels */
@@ -219,7 +221,7 @@ start(stage){
     for(const o of st.obs){o.y+=mv*(1-o.v);
       if(!o.bump&&st.hurt<=0&&Math.abs(laneX(o.l)-myX)<carW()*.7&&Math.abs(o.y-myY)<carH()*.7){o.bump=1;st.hurt=1;beep(200,.25,'triangle',.15);say('Oeps!')}}
     st.obs=st.obs.filter(o=>o.y<H+carH()&&!(o.bump&&(o.fade=(o.fade||1)-dt*2)<=0));
-    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score>=30){st.run=false;tune([523,659,784,1047,1319]);say('Hoera! Dertig sterren!');setTimeout(()=>{ov.innerHTML=`<h3>Hoera!</h3><p>30 sterren gevangen!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}else if(st.score%5===0){tune([523,659,784]);say(st.score+' sterren!')}}}
+    for(const s of st.stars){s.y+=mv;s.a+=dt*4;if(!s.got&&Math.abs(laneX(s.l)-myX)<carW()&&Math.abs(s.y-myY)<carH()*.7){s.got=1;st.score++;beep(880,.12,'triangle');setTimeout(()=>beep(1320,.12,'triangle'),70);if(st.score>=30){st.run=false;tune([523,659,784,1047,1319]);say('Hoera! Dertig sterren!');const tt=Math.round(st.t);setTimeout(()=>{ov.innerHTML=`<h3>Hoera!</h3><p>30 sterren gevangen in ${tt} seconden!</p>${sb('autootje',tt,true,' sec')}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}else if(st.score%5===0){tune([523,659,784]);say(st.score+' sterren!')}}}
     st.stars=st.stars.filter(s=>!s.got&&s.y<H+40);
     st.hurt-=dt;setInfo('r-sc','★ '+st.score+' / 30');
   }
@@ -353,7 +355,7 @@ start(stage){
   const ov=overlay(stage,'');
   function showStart(){ov.innerHTML=`<h3>Nachtrace</h3><p>Sleep om te sturen. Houd NITRO vast voor extra snelheid en dubbele punten. Rakelings inhalen geeft bonus!</p><button class="big">Start</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   function go(){reset();st.run=true;ov.hidden=true;st.banner={t:'GO!',a:1.2};tune([392,392,784])}
-  function over(){st.run=false;const s=Math.floor(st.score);let rec='';if(s>best){best=s;store.set('raceBest2',best);setInfo('r-best','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
+  function over(){st.run=false;const s=Math.floor(st.score);let rec='';if(s>best){best=s;store.set('raceBest2',best);setInfo('r-best','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}rec+=sb('race',s,false,'');
     ov.innerHTML=`<h3>Total loss!</h3><p>Score <b>${s}</b> · ${(st.dist/900).toFixed(1)} km · level ${st.level}</p>${rec}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   const steer=e=>{if(!st.run)return;const p=(e.clientX-c.getBoundingClientRect().left-L())/road;st.tx=Math.max(.1,Math.min(.9,p))};
   c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){};steer(e)});
@@ -404,13 +406,13 @@ start(stage){
     if(moving&&!any)endTurn();moving=any;
   }
   function placeCue(){const cb=cue();cb.in=0;cb.vx=cb.vy=0;let y=TH/2;while(balls.some(b=>b!==cb&&!b.in&&Math.hypot(b.x-250,b.y-y)<R*2.3))y+=R*2.3;cb.x=250;cb.y=y}
-  function finish(t){over=true;tune([523,659,784,1047]);ov.innerHTML=`<h3>${t}</h3><button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander aantal spelers</button>`;ov.hidden=false;
+  function finish(t,extra=''){over=true;tune([523,659,784,1047]);ov.innerHTML=`<h3>${t}</h3>${extra}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander aantal spelers</button>`;ov.hidden=false;
     const bs=ov.querySelectorAll('button');bs[0].onclick=()=>setup(players);bs[1].onclick=menu}
   function endTurn(){
     const cuePot=potted.some(b=>b.cue),obj=potted.filter(b=>b.n),eight=obj.some(b=>b.n===8);
     if(cuePot)placeCue();
     if(players===1){potted=[];firstHit=null;updInfo();if(cuePot)say1('Witte bal erin!');else if(obj.length)tune([660,880]);
-      if(balls.length===1)finish(`Tafel leeg in ${shots} stoten!`);return}
+      if(balls.length===1)finish(`Tafel leeg in ${shots} stoten!`,sb('pool',shots,true,' stoten'));return}
     const me=cur,opp=1-cur;let keep=false,foul=cuePot;
     if(groups[me]&&firstHit!==null&&grp(firstHit)!==groups[me]&&!(groups[me]&&left(groups[me])===0&&firstHit===8))foul=true;
     if(firstHit===null)foul=true;
@@ -519,7 +521,7 @@ start(stage){
         if(found===pairs)setTimeout(win,1100)}
       else{lock=true;setTimeout(()=>{ea.classList.remove('open');eb.classList.remove('open');open=[];lock=false},1000)}}}
   function win(){tune([523,659,784,1047,1319]);say('Goed gedaan!');confetti();
-    ov.innerHTML=`<h3>Goed gedaan!</h3><p>Alles gevonden in ${turns} beurten.</p><button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander level</button>`;ov.hidden=false;
+    ov.innerHTML=`<h3>Goed gedaan!</h3><p>Alles gevonden in ${turns} beurten.</p>${sb(id+':'+pairs+' paar',turns,true,' beurten')}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander level</button>`;ov.hidden=false;
     const b=ov.querySelectorAll('button');const li=LV.findIndex(l=>l.n===pairs);b[0].onclick=()=>deal(li);b[1].onclick=menu}
   function confetti(){const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';stage.appendChild(cv);const r=stage.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const g=cv.getContext('2d');
     const ps=Array.from({length:140},()=>({x:Math.random()*r.width,y:-20-Math.random()*r.height*.5,vx:Math.random()*4-2,vy:2+Math.random()*4,c:COLS[Math.random()*8|0][1],a:Math.random()*6}));let f=0;
@@ -544,14 +546,14 @@ art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd3ff"/><
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let bs=[],parts=[],n=0,sp=0,clouds=[];
   for(let i=0;i<5;i++)clouds.push({x:Math.random(),y:Math.random()*.6,s:.6+Math.random()*.8});
-  info([['b-n','0 / 50']]);let done=false;
+  info([['b-n','0 / 50']]);let done=false,t0=performance.now();
   const ro=new ResizeObserver(fit);ro.observe(stage);
   function spawn(){const k=NLC[Math.random()*NLC.length|0],r=Math.max(38,Math.min(70,c.W*.06));bs.push({x:r+Math.random()*(c.W-2*r),y:c.H+r*1.5,r,k,v:70+n*1.2+Math.random()*50,w:Math.random()*6,star:Math.random()<.08})}
   function pop(b){if(done)return;b.dead=1;n++;setInfo('b-n',n+' / 50');beep(300+Math.random()*500,.12,'square',.12);
     for(let i=0;i<18;i++){const a=Math.random()*7,s=80+Math.random()*220;parts.push({x:b.x,y:b.y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:b.star?NLC[i%7][1]:b.k[1],l:1})}
     if(b.star){tune([523,659,784,1047]);say('Hoera!');for(let i=0;i<60;i++)parts.push({x:Math.random()*c.W,y:-10,vx:0,vy:100+Math.random()*200,c:NLC[i%7][1],l:2.5})}else say(b.k[0]);
     if(n>=50){done=true;tune([523,659,784,1047,1319]);say('Hoera! Vijftig ballonnen! Goed gedaan!');for(let i=0;i<150;i++)parts.push({x:Math.random()*c.W,y:-10-Math.random()*200,vx:0,vy:100+Math.random()*200,c:NLC[i%7][1],l:3});
-      setTimeout(()=>{const o=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>Alle 50 ballonnen geknald!</p><button class="big">Nog een keer</button>`);o.querySelector('button').onclick=()=>{o.remove();n=0;done=false;bs=[];setInfo('b-n','0 / 50')}},1500)}
+      setTimeout(()=>{const o=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>Alle 50 ballonnen geknald in ${Math.round((performance.now()-t0)/1000)} seconden!</p>${sb('ballonnen',Math.round((performance.now()-t0)/1000),true,' sec')}<button class="big">Nog een keer</button>`);o.querySelector('button').onclick=()=>{o.remove();n=0;t0=performance.now();done=false;bs=[];setInfo('b-n','0 / 50')}},1500)}
     else if(n%10===0)tune([523,659,784,1047])}
   c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     for(let i=bs.length-1;i>=0;i--){const b=bs[i];if(!b.dead&&Math.hypot(px-b.x,(py-b.y)*.85)<b.r*1.25){pop(b);break}}});
@@ -663,7 +665,7 @@ start(stage){
       setTimeout(()=>{busy=false;q=gen();render()},900)}}
   function go(m){mode=m;score=0;streak=0;tleft=60;q=gen();ov.hidden=true;info([['k-s','Punten: 0'],['k-b','Record '+(best[m]||0)]]);render();tune([523,659,784]);
     timer=setInterval(()=>{tleft--;const bar=box.firstElementChild&&box.firstElementChild.firstElementChild;if(bar){bar.style.width=tleft/60*100+'%';if(tleft<=15)bar.style.background='#ff5a4e'}if(tleft<=10&&tleft>0)beep(660,.05,'square',.06);if(tleft<=0)end()},1000)}
-  function end(){clearInterval(timer);let rec='';if(score>(best[mode]||0)){best[mode]=score;store.set('reken',best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
+  function end(){clearInterval(timer);let rec='';if(score>(best[mode]||0)){best[mode]=score;store.set('reken',best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}rec+=sb('rekenen:'+MODES.find(m=>m[0]===mode)[1],score,false,'');
     ov.innerHTML=`<h3>Tijd is om!</h3><p><b>${score}</b> punten</p>${rec}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Andere sommen</button>`;ov.hidden=false;const b=ov.querySelectorAll('button');b[0].onclick=()=>go(mode);b[1].onclick=menu}
   function menu(){clearInterval(timer);box.innerHTML='';info([]);ov.innerHTML=`<h3>Rekenrace</h3><p>Kies je sommen. Drie goed op rij = dubbele punten!</p><div class="choices">${MODES.map(([k,l])=>`<button class="choice" data-k="${k}">${l}<small style="font-weight:500;font-size:15px">record ${best[k]||0}</small></button>`).join('')}</div>`;ov.hidden=false;
     ov.querySelectorAll('.choice').forEach(b=>b.onclick=()=>go(b.dataset.k))}
@@ -690,7 +692,7 @@ start(stage,K=false){
     for(const s of stars)if(!s.got&&s.x===pos.x&&s.y===pos.y){s.got=1;beep(1180,.1,'triangle');setInfo('d-s','★ '+stars.filter(s=>s.got).length+'/3')}
     if(pos.x===cols-1&&pos.y===0)win();return true}
   function win(){won=true;const sec=((performance.now()-t0)/1000).toFixed(1),n=stars.filter(s=>s.got).length;tune([523,659,784,1047]);lvl++;store.set(KEY,lvl);if(K)say('Hoera! Zoë heeft haar bot!');
-    ov.innerHTML=`<h3>Gehaald!</h3><p>${sec} seconden · ${'★'.repeat(n)}${'☆'.repeat(3-n)}</p><button class="big">Level ${lvl}</button><button class="choice" style="min-width:0">Terug naar level 1</button>`;ov.hidden=false;
+    ov.innerHTML=`<h3>Gehaald!</h3><p>${sec} seconden · ${'★'.repeat(n)}${'☆'.repeat(3-n)}</p>${sb((K?'doolhof-klein':'doolhof')+':level '+(lvl-1),+sec,true,' sec')}<button class="big">Level ${lvl}</button><button class="choice" style="min-width:0">Terug naar level 1</button>`;ov.hidden=false;
     const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.hidden=true;build()};b[1].onclick=()=>{lvl=1;store.set(KEY,1);ov.hidden=true;build()}}
   // Vinger: de bal volgt je vinger door de gangen
   let dragging=false;
@@ -721,14 +723,14 @@ start(stage,K=false){
 const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'6+',
 art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#14301f"/></linearGradient></defs><rect width="160" height="100" fill="url(#ml)"/>${[[35,42],[80,42],[125,42],[35,82],[80,82],[125,82]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="6" fill="#0c1a10"/>${i===1?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#f5c400"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:i===5?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:''}`).join('')}<text x="80" y="20" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="14" fill="#ff7a1a">+5</text><rect x="110" y="8" width="36" height="12" rx="2" fill="#c0392b" transform="rotate(20 128 14)"/><rect x="125" y="14" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 14)"/></svg>`,
 start(stage,K=false){
-  const {c,x,fit}=makeCanvas(stage);const GOAL=40;let holes=[],score,tleft,run=false,spawnT,fx=[],best=store.get('mol',0),hammer=null;
+  const {c,x,fit}=makeCanvas(stage);const GOAL=40;let holes=[],score,tleft,run=false,tK=0,spawnT,fx=[],best=store.get('mol',0),hammer=null;
   const ro=new ResizeObserver(()=>{fit();lay()});ro.observe(stage);
   function lay(){const cols=c.W>c.H*1.3?4:3,rws=3,w=c.W/cols,h=(c.H-20)/rws;holes=holes.length===cols*rws?holes:Array.from({length:cols*rws},()=>({up:0,t:0,k:null,hit:0}));
     holes.forEach((o,i)=>{o.x=w*(i%cols+.5);o.y=20+h*(Math.floor(i/cols)+.72);o.r=Math.min(w,h)*.32})}
   lay();info(K?[['m-s','0 / '+GOAL]]:[['m-s','0'],['m-t','45s'],['m-b','Record '+best]]);
-  function go(){score=0;tleft=45;run=true;spawnT=0;holes.forEach(o=>{o.up=0;o.k=null});ov.hidden=true;setInfo('m-s',K?'0 / '+GOAL:'0');tune([523,659,784])}
-  function end(){run=false;if(K){tune([523,659,784,1047,1319]);say('Hoera! Alle mollen gevonden!');confettiOn(stage);ov.innerHTML=`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>${GOAL} mollen getikt!</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go;return}let rec='';if(score>best){best=score;store.set('mol',best);setInfo('m-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
-    ov.innerHTML=`<h3>Klaar!</h3><p><b>${score}</b> punten</p>${rec}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  function go(){score=0;tleft=45;tK=performance.now();run=true;spawnT=0;holes.forEach(o=>{o.up=0;o.k=null});ov.hidden=true;setInfo('m-s',K?'0 / '+GOAL:'0');tune([523,659,784])}
+  function end(){run=false;if(K){tune([523,659,784,1047,1319]);say('Hoera! Alle mollen gevonden!');confettiOn(stage);ov.innerHTML=`<div style="width:120px">${ZOE}</div><h3>Hoera!</h3><p>${GOAL} mollen getikt!</p>${sb('mollen-klein',Math.round((performance.now()-tK)/1000),true,' sec')}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go;return}let rec='';if(score>best){best=score;store.set('mol',best);setInfo('m-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
+    ov.innerHTML=`<h3>Klaar!</h3><p><b>${score}</b> punten</p>${rec}${sb('mollen',score,false,'')}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   c.addEventListener('pointerdown',e=>{const r=c.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;hammer={x:px,y:py,t:.15};if(!run)return;
     for(const o of holes){if(o.k&&o.up>.5&&!o.hit&&Math.abs(px-o.x)<o.r*1.1&&py<o.y+o.r*.4&&py>o.y-o.r*2.2){o.hit=1;o.t=Math.min(o.t,.25);
       const p=o.k==='egel'?-5:o.k==='goud'?5:1;score=Math.max(0,score+(K?1:p));setInfo('m-s',K?score+' / '+GOAL:score);if(K){say(['Boe!','Hihi!','Pats!'][score%3]);if(score>=GOAL)setTimeout(end,500)}fx.push({t:(p>0?'+':'')+p,x:o.x,y:o.y-o.r*2,l:1,c:p>0?'#ffcf33':'#ff5a4e'});
@@ -885,7 +887,7 @@ start(stage){
   function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Sven Sprint</h3><p>Ren zo ver mogelijk en scoor zo veel mogelijk munten. Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Pak power-ups: magneet, veerschoenen, raketbord en schild. Het gaat steeds sneller!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   function go(){reset();st.run=true;ov.hidden=true;tune([523,659,784])}
   function over(){const sc=Math.floor(st.dist)+st.coins*10;bank+=st.coins;store.set('svenMunten',bank);let rec='';if(sc>best){best=sc;store.set('vos',best);setInfo('v-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
-    ov.innerHTML=`<h3>Gecrasht!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} munten = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} munten</p><button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+    ov.innerHTML=`<h3>Gecrasht!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} munten = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} munten</p>${sb('vossensprint',sc,false,'')}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   reset();showStart();
   return()=>{stop();ro.disconnect();removeEventListener('keydown',key)};
 }};
@@ -954,7 +956,7 @@ start(stage){
     ['eendjes',()=>`<ellipse cx="50" cy="64" rx="36" ry="24" fill="#ffd400"/><circle cx="66" cy="36" r="18" fill="#ffd400"/><path d="M82 36l14 4-14 5z" fill="#ff8c1a"/><circle cx="70" cy="32" r="4" fill="#222"/>`],
     ['ballen',()=>`<circle cx="50" cy="50" r="36" fill="#2f7cf6"/><path d="M14 50h72M50 14v72" stroke="#fff" stroke-width="6"/>`],
     ['vissen',()=>`<path d="M10 50c18-28 54-30 70 0-16 30-52 28-70 0zM80 50l16-16v32z" fill="#ff8c1a"/><circle cx="30" cy="44" r="5" fill="#222"/>`]];
-  let round=0,max=5,ans,kind;const NAMES=['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'];
+  let round=0,tT=performance.now(),max=5,ans,kind;const NAMES=['nul','een','twee','drie','vier','vijf','zes','zeven','acht','negen','tien'];
   const dots=n=>`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:90px">${'<span style="width:12px;height:12px;border-radius:50%;background:#fff;display:inline-block"></span>'.repeat(n)}</div>`;
   function q(){round++;max=round>4?10:round>2?8:6;ans=1+Math.random()*max|0;kind=KIND[Math.random()*KIND.length|0];
     const opts=new Set([ans]);while(opts.size<3){const d=Math.max(1,Math.min(max,ans+(Math.random()*5|0)-2));opts.add(d)}
@@ -968,8 +970,8 @@ start(stage){
     busy=true;b.style.background='#2fb34a';b.style.boxShadow='0 6px 0 #1d7a46';const its=[...box.querySelectorAll('[data-k]')];
     its.forEach((el,i)=>setTimeout(()=>{el.style.transform='scale(1.3)';beep(400+i*60,.1,'triangle');say(NAMES[i+1])},i*650));
     setTimeout(()=>{tune([523,659,784]);if(round%10===0){fin()}else{busy=false;q()}},ans*650+900)}
-  function fin(){const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Super geteld!</h3><p>Tien keer goed!</p><button class="big">Nog een keer</button>`);say('Super geteld!');confettiOn(stage);
-    ov.querySelector('button').onclick=()=>{ov.remove();busy=false;round=0;q()}}
+  function fin(){const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Super geteld!</h3><p>Tien keer goed!</p>${sb('tellen',Math.round((performance.now()-tT)/1000),true,' sec')}<button class="big">Nog een keer</button>`);say('Super geteld!');confettiOn(stage);
+    ov.querySelector('button').onclick=()=>{ov.remove();busy=false;round=0;tT=performance.now();q()}}
   q();return()=>{try{speechSynthesis.cancel()}catch(e){}};
 }};
 function confettiOn(stage){const cv=document.createElement('canvas');cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5';stage.appendChild(cv);const r=stage.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const g=cv.getContext('2d');
@@ -981,8 +983,8 @@ const puzzle={id:'puzzel',group:'klein',name:'Puzzel',sub:'Sleep de stukjes op d
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ff4b3e" stroke="#fff" stroke-width="3"/></g></svg>`,
 start(stage){
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;background:#ffe0ec;touch-action:none';stage.appendChild(box);
-  let lvl=0,pi=0,pieces,slots,board;const LV=[[3,2],[3,3],[4,3]];
-  function build(){box.innerHTML='';const[cx,cy]=LV[lvl],pic=PICS[pi],R=stage.getBoundingClientRect();
+  let lvl=0,pi=0,pieces,slots,board,tP=0;const LV=[[3,2],[3,3],[4,3]];
+  function build(){box.innerHTML='';tP=performance.now();const[cx,cy]=LV[lvl],pic=PICS[pi],R=stage.getBoundingClientRect();
     const bw=Math.min(R.width*.55,(R.height-30)*4/3),bh=bw*3/4,bx=24,by=(R.height-bh)/2,pw=bw/cx,ph=bh/cy;
     board=document.createElement('div');board.style.cssText=`position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:#fff;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.1);opacity:1`;
     board.innerHTML=`<div style="position:absolute;inset:0;opacity:.18">${picSVG(pic,true)}</div>`+Array.from({length:cx*cy},(_,i)=>`<div style="position:absolute;left:${(i%cx)*pw}px;top:${(i/cx|0)*ph}px;width:${pw}px;height:${ph}px;border:2px dashed rgba(0,0,0,.2);box-sizing:border-box"></div>`).join('');
@@ -1000,7 +1002,7 @@ start(stage){
           if(pieces.every(q=>q.done))setTimeout(win,500)}
         else el.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.sc})`});
       box.appendChild(el);return p})}
-  function win(){say('Hoera! De puzzel is af!');confettiOn(stage);const ov=overlay(stage,`<h3>Puzzel af!</h3><div class="choices"><button class="big">Volgende puzzel</button>${lvl<2?'<button class="choice" style="min-width:0">Meer stukjes</button>':''}</div>`);
+  function win(){say('Hoera! De puzzel is af!');confettiOn(stage);const ov=overlay(stage,`<h3>Puzzel af!</h3>${sb('puzzel:'+LV[lvl][0]*LV[lvl][1]+' stukjes',Math.round((performance.now()-tP)/1000),true,' sec')}<div class="choices"><button class="big">Volgende puzzel</button>${lvl<2?'<button class="choice" style="min-width:0">Meer stukjes</button>':''}</div>`);
     const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();pi=(pi+1)%PICS.length;build()};if(b[1])b[1].onclick=()=>{ov.remove();lvl++;pi=(pi+1)%PICS.length;build()}}
   requestAnimationFrame(build);const ro=new ResizeObserver(()=>{if(pieces&&!pieces.some(p=>p.done))build()});ro.observe(stage);
   return()=>ro.disconnect();
@@ -1095,7 +1097,7 @@ function clawStart(stage,K){
   info(K?[]:[['g-t','Pogingen: 10'],['g-b','Record '+best]]);
   let ov=null;
   function end(){const b=store.get('grijp',0);let rec='';if(score>b){store.set('grijp',score);rec='<p>Nieuw record!</p>'}
-    ov=overlay(stage,`<h3>Op!</h3><p>${score} knuffels in 10 pogingen.</p>${rec}<button class="big">Nog een keer</button>`);ov.querySelector('button').onclick=()=>{ov.remove();tries=10;score=0;won=[];fill();info([['g-t','Pogingen: 10'],['g-b','Record '+store.get('grijp',0)]])}}
+    ov=overlay(stage,`<h3>Op!</h3><p>${score} knuffels in 10 pogingen.</p>${rec}${sb('grijpmachine-pro',score,false,' knuffels')}<button class="big">Nog een keer</button>`);ov.querySelector('button').onclick=()=>{ov.remove();tries=10;score=0;won=[];fill();info([['g-t','Pogingen: 10'],['g-b','Record '+store.get('grijp',0)]])}}
   return()=>{stop();ro.disconnect();removeEventListener('keydown',key);removeEventListener('keyup',key)};
 }
 const clawArt=K=>`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="${K?'#ffe0ec':'#0b0e14'}"/><rect x="30" y="4" width="100" height="92" rx="10" fill="${K?'#ff5fa2':'#1c2230'}"/><rect x="38" y="18" width="84" height="66" fill="${K?'#e9f7ff':'#121826'}"/><rect x="38" y="22" width="84" height="3" fill="#8a94a6"/><line x1="86" y1="25" x2="86" y2="45" stroke="#cfd6e2" stroke-width="2"/><path d="M80 48l-4 8 3 5M92 48l4 8-3 5" stroke="${K?'#ff4b3e':'#ff7a1a'}" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="86" cy="47" r="4" fill="#cfd6e2"/>${[[60,74,'#c98b4f'],[78,76,'#ffd400'],[96,74,'#ff9f43'],[112,76,'#2fb34a'],[70,64,'#ff6fb1'],[104,64,'#f4f0ea']].map(([a,b,c])=>`<circle cx="${a}" cy="${b}" r="8" fill="${c}"/><circle cx="${a-3}" cy="${b-1}" r="1.3" fill="#222"/><circle cx="${a+3}" cy="${b-1}" r="1.3" fill="#222"/>`).join('')}<rect x="40" y="66" width="14" height="18" fill="${K?'#ff9fc8':'#2a3344'}"/></svg>`;
@@ -1129,17 +1131,33 @@ start(stage){
   list();return()=>{stage.style.background=''};
 }};
 
-/* ================= Records-overzicht ================= */
-function showRecords(){const R=[['Sven Sprint',store.get('vos',0)],['Sven Sprint munten totaal',store.get('svenMunten',0)],['Nachtrace',store.get('raceBest2',0)],['Mollen meppen',store.get('mol',0)],['Grijpmachine',store.get('grijp',0)],
-    ['Rekenrace plus',store.get('reken',{}).plus||0],['Rekenrace min',store.get('reken',{}).min||0],['Rekenrace tafels',store.get('reken',{}).keer||0],['Rekenrace mix',store.get('reken',{}).mix||0],['Doolhof level',store.get('maze',1)]];
-  const ov=overlay($('#home'),`<h3>Records</h3><div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 18px;min-width:min(420px,90vw)">${R.map(([n,v])=>`<div style="display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:19px"><span>${n}</span><b>${v}</b></div>`).join('')}</div><button class="big">Sluiten</button>`);
-  ov.style.position="fixed";ov.style.zIndex=30;ov.style.background="rgba(8,14,40,.94)";ov.querySelector('.big').onclick=()=>ov.remove()}
+/* ================= Spelers en highscores (via store, later te koppelen aan Supabase) ================= */
+const PLAYERS=[['Sven','#ff7a1a'],['Samantha','#9b4dea'],['Frans','#2f7cf6'],['Zoë','#ff5fa2']];
+let player=store.get('speler','Sven');
+const pcol=n=>(PLAYERS.find(p=>p[0]===n)||['','#888'])[1];
+const Scores={
+  add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,10);store.set('scores',all);return e.at},
+  top(g){return(store.get('scores',{})[g]||[])},all(){return store.get('scores',{})}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+function board(g,unit,mark){const l=Scores.top(g).slice(0,5);if(!l.length)return'';
+  return`<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:6px 16px;min-width:min(320px,85vw);text-align:left"><div style="font-size:15px;opacity:.8">Topscores</div>${l.map((e,i)=>`<div style="display:flex;gap:10px;align-items:center;padding:3px 0;font-size:18px;${e.at===mark?'color:var(--sun);font-weight:800':''}"><span style="width:20px">${i+1}.</span><span style="width:14px;height:14px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s}${unit}</b></div>`).join('')}</div>`}
+const sb=(g,s,low,unit)=>board(g,unit,Scores.add(g,s,low));
+function showRecords(){const all=Scores.all(),name=id=>{const[base,suf]=id.split(/:(.*)/);const g=GAMES.find(x=>x.id===base);return(g?g.name+(g.group==='klein'?' (klein)':''):base)+(suf?' · '+suf:'')};
+  const ids=Object.keys(all).sort((a,b)=>name(a).localeCompare(name(b)));
+  const ov=overlay($('#home'),`<h3>Records</h3><div class="scrolly" style="max-height:60vh;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;width:min(900px,92vw)">${ids.length?ids.map(id=>{const l=all[id].slice(0,3),u=(all[id][0]||{}).low?'':'';
+    return`<div style="background:rgba(255,255,255,.08);border-radius:14px;padding:8px 14px;text-align:left"><div style="font-weight:800;font-size:17px;margin-bottom:4px">${esc(name(id))}</div>${l.map((e,i)=>`<div style="display:flex;gap:8px;align-items:center;font-size:16px"><span>${['1e','2e','3e'][i]}</span><span style="width:12px;height:12px;border-radius:50%;background:${pcol(e.n)}"></span><span style="flex:1">${esc(e.n)}</span><b>${e.s}</b></div>`).join('')}</div>`}).join(''):'<p>Nog geen scores. Speel een spel!</p>'}</div><button class="big">Sluiten</button>`);
+  ov.style.position='fixed';ov.style.zIndex=30;ov.style.background='rgba(8,14,40,.95)';ov.querySelector('.big').onclick=()=>ov.remove()}
+function drawPlayer(){const b=$('#who');b.innerHTML=`<span style="width:30px;height:30px;border-radius:50%;background:${pcol(player)};display:inline-flex;align-items:center;justify-content:center;font-weight:800">${esc(player[0])}</span>${esc(player)}`}
+function choosePlayer(){const ov=overlay($('#home'),`<h3>Wie speelt er?</h3><div class="choices">${PLAYERS.map(([n,c])=>`<button class="choice" data-n="${n}" style="min-width:150px"><span style="width:70px;height:70px;border-radius:50%;background:${c};color:#fff;font-size:36px;display:flex;align-items:center;justify-content:center">${n[0]}</span>${n}</button>`).join('')}</div>`);
+  ov.style.position='fixed';ov.style.zIndex=30;ov.style.background='rgba(8,14,40,.95)';
+  ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{player=b.dataset.n;store.set('speler',player);drawPlayer();ov.remove();say('Hoi '+player+'!')})}
+
 
 /* ================= Denkspelletjes voor 4+ (met oplopende niveaus) ================= */
 const shapeSVG=(sh,col,stroke)=>`<svg viewBox="0 0 100 100" style="width:100%;height:100%" fill="${col}"${stroke?` stroke="${stroke}" stroke-width="4"`:''}>${SHAPES[sh]}</svg>`;
 const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
 function quizGame(stage,make,o){
-  stage.style.background=o.bg;let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false;
+  stage.style.background=o.bg;let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false,tQ=performance.now();
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:16px 16px 16px 110px';stage.appendChild(box);
   const upd=()=>info([['q-l','Niveau '+lvl],['q-g','★ '+good+' / 10']]);
   function next(){const q=make(lvl);busy=false;
@@ -1151,8 +1169,8 @@ function quizGame(stage,make,o){
         if(streak>=4&&lvl<o.max){lvl++;streak=0;store.set('q_'+o.key,lvl);setTimeout(()=>say('Knap! Nu wordt het iets moeilijker'),500)}
         upd();setTimeout(()=>good>=10?fin():next(),1100)}
       else{streak=0;b.style.opacity=.35;beep(220,.2,'triangle',.12);say('Probeer nog eens')}})}
-  function fin(){confettiOn(stage);say('Hoera! Tien goed!');const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Tien goed!</h3><p>Niveau ${lvl}</p><button class="big">Nog een keer</button>`);
-    ov.querySelector('button').onclick=()=>{ov.remove();good=0;upd();next()}}
+  function fin(){confettiOn(stage);say('Hoera! Tien goed!');const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Tien goed!</h3><p>Niveau ${lvl}</p>${sb(o.key,Math.round((performance.now()-tQ)/1000),true,' sec')}<button class="big">Nog een keer</button>`);
+    ov.querySelector('button').onclick=()=>{ov.remove();good=0;tQ=performance.now();upd();next()}}
   upd();next();return()=>{stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
 }
 const SH_ALL=Object.keys(SHAPES);
