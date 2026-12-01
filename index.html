@@ -205,6 +205,17 @@ body.pro #mem-board{background:radial-gradient(ellipse at 50% 0,rgba(0,190,255,.
 body.pro .mc .b{background:linear-gradient(135deg,rgba(255,122,26,.9),rgba(255,90,26,.6) 40%,transparent 40%) ,repeating-linear-gradient(45deg,#1c2230 0 8px,#151a24 8px 16px);border:2px solid rgba(255,122,26,.7);border-radius:10px;box-shadow:0 4px 0 #05070a}
 body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-radius:10px;box-shadow:0 0 18px rgba(0,190,255,.25)}
 @media (prefers-reduced-motion:reduce){.mc .in{transition:none}.mc.done .f{animation:none}}
+/* Smal scherm (iPhone staand): titel op eigen rij, knoppen eronder */
+@media (max-width:600px){
+#home .top{flex-wrap:wrap;gap:8px 8px}
+#home .buddy-home{width:56px}
+#home .hgroup{flex:1 1 calc(100% - 72px)}
+#home .top h1{font-size:28px;white-space:nowrap}
+#home .top .sp{display:none}
+#home .top .round{min-width:44px;height:44px;padding:0 10px;font-size:16px;position:relative;z-index:1}
+#home .top .round svg{width:22px;height:22px}
+#home .top #who{flex:1;justify-content:center}
+}
 </style>
 <!-- Inlog via familie.vandokkumburg.com: pagina pas tonen na controle van inlog en recht -->
 <style>html:not(.vdk-ok){visibility:hidden}</style>
