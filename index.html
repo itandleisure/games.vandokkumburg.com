@@ -140,6 +140,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .buddy-game.pos-autootje{top:84px;bottom:auto}
 .buddy-game.pos-tekenen{left:auto;right:12px}
 .buddy-game.pos-grijpmachine{top:84px;bottom:auto}
+.buddy-game.pos-bouwwereld-klein{display:none}
 body.pro .hgroup p{color:#9aa4b8;font-family:"Chakra Petch",sans-serif}
 @media (prefers-reduced-motion:reduce){.hop,.buddy-home{animation:none}}
 #rotate{display:none;position:fixed;inset:0;z-index:100;background:#1b3a8c;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:24px;font-weight:800}
@@ -244,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 45 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 46 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2573,7 +2574,197 @@ start(stage){let stop=null,weg=false;stage.style.background='#7fb8ff';
   import('./turbosprint/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['ts-r','Record '+b]])})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Turbosprint kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf];
+/* ================= Blokkenland (bouwwereld) ================= */
+const BW_TYPES=[null,
+ {n:'Gras',c:'#5cbf4a',s:'#8b5a2b'},{n:'Aarde',c:'#8b5a2b'},{n:'Steen',c:'#9aa0a6'},{n:'Hout',c:'#c58b4a',p:'plank'},{n:'Stam',c:'#7a4a22',t:'#c99a5b'},
+ {n:'Baksteen',c:'#c0443a',p:'brick'},{n:'Glas',c:'#bfe9ff',a:.45},{n:'Water',c:'#2f8fe0',a:.7},{n:'Zand',c:'#e8d48a'},{n:'Blad',c:'#2e8b3a',p:'dots'},
+ {n:'Dak',c:'#a8322d',p:'plank'},{n:'Wit',c:'#f4f4f0'},{n:'Geel',c:'#ffd23f'},{n:'Roze',c:'#ff8fc7'},{n:'Blauw',c:'#2f6fe0'},{n:'Zwart',c:'#2b2b33'},{n:'Lamp',c:'#fff3a0',glow:1},{n:'Paars',c:'#8e4fd6'},{n:'Oranje',c:'#ff8a1e'}];
+const BW_STAMPS={
+ huis:{n:'Huis',f(){const o=[];for(let dx=0;dx<5;dx++)for(let dy=0;dy<5;dy++){const edge=dx===0||dx===4||dy===0||dy===4;
+   for(let z=0;z<3;z++)if(edge){let t=12;if(dy===4&&dx===2&&z<2)t=4;else if(z===1&&((dx===0||dx===4)&&dy===2||dy===0&&dx===2||dy===4&&(dx===1||dx===3)))t=7;o.push([dx,dy,z,t])}
+   o.push([dx,dy,3,11]);if(dx>0&&dx<4&&dy>0&&dy<4)o.push([dx,dy,4,11])}o.push([2,2,5,11]);o.push([3,1,4,6],[3,1,5,6]);return o}},
+ boom:{n:'Boom',f(){const o=[[0,0,0,5],[0,0,1,5],[0,0,2,5]];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){o.push([dx,dy,3,10]);if(Math.abs(dx)+Math.abs(dy)<2)o.push([dx,dy,4,10])}o.push([0,0,5,10]);return o}},
+ toren:{n:'Toren',f(){const o=[];for(let dx=0;dx<3;dx++)for(let dy=0;dy<3;dy++)for(let z=0;z<6;z++){if(dx===1&&dy===1&&z<5)continue;let t=3;if(z===3&&dx===1&&dy===0)t=7;if(dy===0&&dx===1&&z<2)continue;o.push([dx,dy,z,t])}
+   for(const [dx,dy] of [[0,0],[2,0],[0,2],[2,2]])o.push([dx,dy,6,3]);return o}},
+ lantaarn:{n:'Lantaarn',f(){return[[0,0,0,16],[0,0,1,16],[0,0,2,16],[0,0,3,17]]}},
+ vijver:{n:'Vijver',dig:1,f(){const o=[];for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const r=Math.max(Math.abs(dx),Math.abs(dy));if(r<2)o.push([dx,dy,-1,8]);else if(!(Math.abs(dx)===2&&Math.abs(dy)===2))o.push([dx,dy,-1,9])}return o}},
+ auto:{n:'Auto',f(){const o=[];for(let dx=0;dx<3;dx++)for(let dy=0;dy<2;dy++)o.push([dx,dy,0,15]);o.push([1,0,1,7],[1,1,1,7],[0,0,1,15],[0,1,1,15]);return o}}
+};
+function bwArt(){const cube=(x,y,s,c1,c2,c3)=>`<path d="M${x} ${y}l${s} ${-s/2}l${s} ${s/2}l${-s} ${s/2}z" fill="${c1}"/><path d="M${x} ${y}l${s} ${s/2}v${s}l${-s} ${-s/2}z" fill="${c2}"/><path d="M${x+s} ${y+s/2}l${s} ${-s/2}v${s}l${-s} ${s/2}z" fill="${c3}"/>`;
+  return `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd3ff"/><circle cx="135" cy="18" r="10" fill="#ffe066"/>${cube(20,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(60,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(100,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(40,60,20,'#e0574c','#c0443a','#9a352d')}${cube(40,40,20,'#c4382f','#a8322d','#86261f')}${cube(100,50,20,'#3fae4e','#2e8b3a','#23702e')}</svg>`}
+function makeBouwwereld(kids){return{id:kids?'bouwwereld-klein':'bouwwereld',group:kids?'klein':'groot',name:kids?'Bouwland':'Blokkenland',sub:kids?'Bouw huizen, bomen en een vijver':'Bouw je eigen wereld met blokken',tag:kids?'4+':'6+',art:bwArt(),
+start(stage){
+  const N=16,HM=12,{c,x,fit}=makeCanvas(stage);let W,H,tw,zoom=1,rot=0,panX=0,panY=0,night=false,mode='bouw',sel=kids?{t:6}:{t:1},slot=0,w=null,faces=[],undo=[],saveT=0,ov=null;
+  const idx=(X,Y,Z)=>(Z*N+Y)*N+X,inb=(X,Y,Z)=>X>=0&&Y>=0&&Z>=0&&X<N&&Y<N&&Z<HM;
+  const toW=(u,v)=>rot===0?[u,v]:rot===1?[v,N-1-u]:rot===2?[N-1-u,N-1-v]:[N-1-v,u];
+  const get=(X,Y,Z)=>inb(X,Y,Z)?w[idx(X,Y,Z)]:0,getV=(u,v,z)=>{if(u<0||v<0||u>=N||v>=N)return 0;const[X,Y]=toW(u,v);return get(X,Y,z)};
+  const key=s=>'wereld_'+player+'_'+s;
+  const enc=a=>{let o='',i=0;while(i<a.length){let j=i;while(j<a.length&&a[j]===a[i]&&j-i<999)j++;o+=String.fromCharCode(65+a[i])+(j-i)+'.';i=j}return o};
+  const dec=s=>{const a=new Uint8Array(N*N*HM);let p=0;for(const part of s.split('.')){if(!part)continue;const t=part.charCodeAt(0)-65,n=+part.slice(1);a.fill(t,p,p+n);p+=n}return a};
+  const fresh=kind=>{const a=new Uint8Array(N*N*HM);for(let X=0;X<N;X++)for(let Y=0;Y<N;Y++){if(kind==='eiland'){const d=Math.hypot(X-7.5,Y-7.5);a[idx(X,Y,0)]=d<5?1:d<6.4?9:8}else a[idx(X,Y,0)]=1}return a};
+  const count=a=>{let n=0;for(let i=N*N;i<a.length;i++)if(a[i])n++;return n};
+  // colours
+  const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const nf=night?f*.42:f;return`rgb(${Math.min(255,r*nf)|0},${Math.min(255,g*nf)|0},${Math.min(255,b*nf)|0})`};
+  const resize=()=>{fit();W=c.W;H=c.H;layout();draw()};
+  // UI
+  const ui=document.createElement('div');ui.style.cssText='position:absolute;inset:0;pointer-events:none';stage.appendChild(ui);
+  const bar=document.createElement('div'),pal=document.createElement('div');ui.append(bar,pal);
+  const btnCss=(big)=>`pointer-events:auto;border-radius:14px;border:2px solid rgba(255,255,255,.25);background:rgba(20,26,40,.88);color:#fff;font-weight:800;font-size:${big?17:15}px;min-width:${big?62:54}px;height:${big?62:54}px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:4px;flex:none`;
+  const ico={bouw:'<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z" fill="#6fd35c" stroke="#fff" stroke-width="1.5"/><path d="M12 8v8M8 12h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    weg:'<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 3l8 4v10l-8 4-8-4V7z" fill="#ff5a4e" stroke="#fff" stroke-width="1.5"/><path d="M8 12h8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    verf:'<svg width="26" height="26" viewBox="0 0 24 24"><path d="M5 14l7-7 5 5-7 7z" fill="#ffd23f" stroke="#fff" stroke-width="1.5"/><path d="M15 6l3-3 3 3-3 3" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M4 18q-2 3 1 3" stroke="#2f8fe0" stroke-width="2.5" fill="none"/></svg>',
+    links:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2-5M5 3v5h5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    rechts:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    terug:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10h-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'};
+  function cubeIcon(t,s){const T=BW_TYPES[t];const top=t===1?'#6fd35c':T.c,side=T.s||T.c;const d=n=>{const v=parseInt(n.slice(1),16);return f=>`rgb(${(v>>16)*f|0},${(v>>8&255)*f|0},${(v&255)*f|0})`};
+    return`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M20 4l16 8-16 8-16-8z" fill="${top}" fill-opacity="${T.a||1}"/><path d="M4 12l16 8v16L4 28z" fill="${d(side)(.8)}" fill-opacity="${T.a||1}"/><path d="M36 12l-16 8v16l16-8z" fill="${d(side)(.62)}" fill-opacity="${T.a||1}"/></svg>`}
+  const stampIcon={huis:'🏠',boom:'🌳',toren:'🏰',lantaarn:'💡',vijver:'🌊',auto:'🚙'};
+  const types=kids?[6,4,1,9,7,8,11,10,13,14,15,17,12]:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,16,17];
+  const stamps=kids?['huis','boom','vijver','lantaarn','auto','toren']:['huis','boom','toren','vijver','lantaarn','auto'];
+  function layout(){const port=H>W*1.05,s=kids?66:58;
+    bar.style.cssText=`scrollbar-width:none;position:absolute;display:flex;gap:8px;padding:8px;flex-wrap:wrap;${port?'left:0;right:0;top:0;justify-content:center':'left:0;top:0;bottom:0;flex-direction:column;align-items:center;overflow-y:auto;width:'+(s+18)+'px'}`;
+    pal.style.cssText=`scrollbar-width:none;position:absolute;display:flex;gap:6px;padding:8px;overflow-x:auto;overflow-y:hidden;left:${port?0:s+18}px;right:0;bottom:0;align-items:center;-webkit-overflow-scrolling:touch;pointer-events:auto`;
+    tools()}
+  function tools(){const big=kids;const B=(k,html,on)=>`<button data-b="${k}" style="${btnCss(big)};${on?'background:#19c37d;border-color:#fff':''}">${html}</button>`;
+    bar.innerHTML=B('bouw',ico.bouw,mode==='bouw')+B('weg',ico.weg,mode==='weg')+(kids?'':B('verf',ico.verf,mode==='verf'))+B('links',ico.links)+B('rechts',ico.rechts)+B('in','<b style="font-size:26px">+</b>')+B('uit','<b style="font-size:26px">−</b>')+B('terug',ico.terug)+B('nacht',night?'☀️':'🌙')+B('menu','<b style="font-size:13px">Wereld</b>')+(kids?B('klaar','<b style="font-size:14px">Klaar!</b>'):'');
+    bar.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.b)});
+    const s=kids?58:50;pal.innerHTML=types.map(t=>`<button data-t="${t}" title="${BW_TYPES[t].n}" style="flex:none;width:${s}px;height:${s}px;border-radius:12px;background:${sel.t===t?'#fff':'rgba(20,26,40,.85)'};border:2px solid ${sel.t===t?'#19c37d':'rgba(255,255,255,.2)'};display:flex;align-items:center;justify-content:center">${cubeIcon(t,s-14)}</button>`).join('')+
+      `<span style="flex:none;width:10px"></span>`+stamps.map(k=>`<button data-s="${k}" style="flex:none;height:${s}px;border-radius:12px;padding:0 10px;background:${sel.s===k?'#fff':'rgba(20,26,40,.85)'};color:${sel.s===k?'#111':'#fff'};border:2px solid ${sel.s===k?'#19c37d':'rgba(255,255,255,.2)'};font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px"><span style="font-size:${kids?28:24}px">${stampIcon[k]}</span>${kids?'':BW_STAMPS[k].n}</button>`).join('');
+    pal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel={t:+b.dataset.t};if(mode==='weg')mode='bouw';beep(700,.04,'triangle',.05);tools()});
+    pal.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel={s:b.dataset.s};mode='bouw';beep(700,.04,'triangle',.05);tools()})}
+  function act(k){beep(600,.04,'square',.04);
+    if(k==='bouw'||k==='weg'||k==='verf'){mode=k;if(k==='verf'&&sel.s)sel={t:6}}
+    else if(k==='links')rot=(rot+3)%4;else if(k==='rechts')rot=(rot+1)%4;
+    else if(k==='in')zoom=Math.min(3,zoom*1.25);else if(k==='uit')zoom=Math.max(.6,zoom/1.25);
+    else if(k==='terug'){const g=undo.pop();if(g){for(let i=g.length-1;i>=0;i--)w[g[i][0]]=g[i][1];save()}}
+    else if(k==='nacht')night=!night;else if(k==='menu'){save(true);return menu()}
+    else if(k==='klaar'){save(true);party(stage,'Mooi gebouwd!','Je wereld is bewaard');return}
+    tools();draw()}
+  // drawing
+  const P=(u,v,z)=>{const th=tw/2,bh=tw*.6;return[W/2+panX+(u-v)*tw/2,oy()+(u+v)*th/2-z*bh]};
+  let OY=0;const oy=()=>OY;
+  function pattern(T,pts,f){if(!T.p)return;const [a,b,cc,d]=pts;x.strokeStyle=night?'rgba(0,0,0,.35)':'rgba(0,0,0,.2)';x.lineWidth=Math.max(1,tw/30);x.beginPath();
+    const L=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
+    if(T.p==='brick'){for(const t of [.33,.66]){const s=L(a,d,t),e=L(b,cc,t);x.moveTo(...s);x.lineTo(...e)}const m1=L(L(a,b,.5),L(d,cc,.5),0),m2=L(L(a,b,.5),L(d,cc,.5),.33);x.moveTo(...m1);x.lineTo(...m2);const n1=L(L(a,b,.25),L(d,cc,.25),.33),n2=L(L(a,b,.25),L(d,cc,.25),.66);x.moveTo(...n1);x.lineTo(...n2);const o1=L(L(a,b,.75),L(d,cc,.75),.66),o2=L(L(a,b,.75),L(d,cc,.75),1);x.moveTo(...o1);x.lineTo(...o2)}
+    else if(T.p==='plank'){for(const t of [.25,.5,.75]){x.moveTo(...L(a,d,t));x.lineTo(...L(b,cc,t))}}
+    else if(T.p==='dots'){x.fillStyle='rgba(0,0,0,.18)';for(const [s,t] of [[.3,.3],[.7,.4],[.45,.7],[.8,.8],[.2,.75]]){const p=L(L(a,b,s),L(d,cc,s),t);x.fillRect(p[0]-tw/40,p[1]-tw/40,tw/20,tw/20)}}
+    x.stroke()}
+  function poly(pts,fill,alpha,T){x.globalAlpha=alpha;x.fillStyle=fill;x.beginPath();x.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)x.lineTo(...pts[i]);x.closePath();x.fill();x.globalAlpha=1;
+    if(T)pattern(T,pts);x.strokeStyle=night?'rgba(0,0,0,.4)':'rgba(0,0,0,.16)';x.lineWidth=1;x.beginPath();x.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)x.lineTo(...pts[i]);x.closePath();x.stroke()}
+  const see=(t,n)=>!n||(BW_TYPES[n].a&&n!==t);
+  function draw(){if(!w||!W)return;const ar=Math.min(W*(H>W?.97:.86)/N,(H-150)/(N/2+3.2))*zoom;tw=Math.max(8,ar);OY=H/2+panY-N*tw/4+tw*.9;
+    const g=x.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#0b1430');g.addColorStop(1,'#1b2550')}else{g.addColorStop(0,'#7cc8ff');g.addColorStop(1,'#d6f0ff')}x.fillStyle=g;x.fillRect(0,0,W,H);
+    if(night){x.fillStyle='#fff';for(let i=0;i<40;i++){x.globalAlpha=.4+.6*((i*37)%10)/10;x.fillRect((i*97)%W,(i*53)%(H*.5),2,2)}x.globalAlpha=1;x.fillStyle='#f4f1d0';x.beginPath();x.arc(W-50,H>W?H*.3:60,22,0,7);x.fill()}else{x.fillStyle='#ffe066';x.beginPath();x.arc(W-50,H>W?H*.3:60,26,0,7);x.fill()}
+    faces=[];const lamps=[];
+    for(let s=0;s<=2*(N-1);s++)for(let u=Math.max(0,s-N+1);u<=Math.min(N-1,s);u++){const v=s-u;
+      if(!getV(u,v,0)){const pts=[P(u,v,0),P(u+1,v,0),P(u+1,v+1,0),P(u,v+1,0)];poly(pts,night?'#141a2a':'#3a3f4a',1);faces.push({pts,u,v,z:-1,n:[0,0,1],floor:1})}
+      for(let z=0;z<HM;z++){const t=getV(u,v,z);if(!t)continue;const T=BW_TYPES[t],al=T.a||1;
+        if(see(t,getV(u+1,v,z))){const pts=[P(u+1,v,z+1),P(u+1,v+1,z+1),P(u+1,v+1,z),P(u+1,v,z)];poly(pts,T.glow&&night?T.c:sh(T.s||T.c,.62),al,T);faces.push({pts,u,v,z,n:[1,0,0]})}
+        if(see(t,getV(u,v+1,z))){const pts=[P(u,v+1,z+1),P(u+1,v+1,z+1),P(u+1,v+1,z),P(u,v+1,z)];poly(pts,T.glow&&night?T.c:sh(T.s||T.c,.8),al,T);faces.push({pts,u,v,z,n:[0,1,0]})}
+        if(see(t,getV(u,v,z+1))){const pts=[P(u,v,z+1),P(u+1,v,z+1),P(u+1,v+1,z+1),P(u,v+1,z+1)];poly(pts,T.glow&&night?T.c:sh(T.t||(t===1?'#6fd35c':T.c),1),al,T.p==='brick'?null:T);faces.push({pts,u,v,z,n:[0,0,1]})}
+        if(T.glow)lamps.push(P(u+.5,v+.5,z+.5))}}
+    if(night)for(const [lx,ly] of lamps){const r=tw*2.4,gg=x.createRadialGradient(lx,ly,0,lx,ly,r);gg.addColorStop(0,'rgba(255,240,150,.55)');gg.addColorStop(1,'rgba(255,240,150,0)');x.fillStyle=gg;x.fillRect(lx-r,ly-r,2*r,2*r)}}
+  const inPoly=(px,py,pts)=>{let ins=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>py)!==(yj>py))&&px<(xj-xi)*(py-yi)/(yj-yi)+xi)ins=!ins}return ins};
+  function setC(X,Y,Z,t,g){if(!inb(X,Y,Z))return;const i=idx(X,Y,Z);if(w[i]===t)return;g.push([i,w[i]]);w[i]=t}
+  function tap(px,py){let f=null;for(let i=faces.length-1;i>=0;i--)if(inPoly(px,py,faces[i].pts)){f=faces[i];break}if(!f)return;const g=[];
+    let tu=f.u+f.n[0],tv=f.v+f.n[1],tz=f.z+f.n[2];
+    if(mode==='weg'){if(f.floor)return;const[X,Y]=toW(f.u,f.v);setC(X,Y,f.z,0,g);beep(260,.08,'triangle',.08)}
+    else if(mode==='verf'){if(f.floor||!sel.t)return;const[X,Y]=toW(f.u,f.v);setC(X,Y,f.z,sel.t,g);beep(900,.05,'sine',.06)}
+    else if(sel.s){const S=BW_STAMPS[sel.s];let bu=tu,bv=tv,bz=tz;if(S.dig){bu=f.u;bv=f.v;bz=f.floor?0:f.z+1}
+      const[X,Y]=toW(bu,bv);for(const[dx,dy,dz,t] of S.f()){const Z=bz+dz;if(S.dig){if(Z>=0&&get(X+dx,Y+dy,Z)&&!get(X+dx,Y+dy,Z+1))setC(X+dx,Y+dy,Z,t,g)}else if(inb(X+dx,Y+dy,Z)&&!get(X+dx,Y+dy,Z))setC(X+dx,Y+dy,Z,t,g)}
+      if(g.length)tune([523,659,784])}
+    else{if(tu<0||tv<0||tu>=N||tv>=N||tz>=HM||tz<0)return;const[X,Y]=toW(tu,tv);if(get(X,Y,tz))return;setC(X,Y,tz,sel.t,g);beep(520+tz*40,.05,'triangle',.07)}
+    if(g.length){undo.push(g);if(undo.length>200)undo.shift();save();draw()}}
+  function save(now){clearTimeout(saveT);const f=()=>{store.set(key(slot),{w:enc(w),t:Date.now()})};if(now)f();else saveT=setTimeout(f,400)}
+  // input: tap = build, drag = move around, two fingers = zoom
+  const pts=new Map();let drag=null,pinch=null;
+  c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1)drag={x:e.offsetX,y:e.offsetY,px:panX,py:panY,moved:false};else if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),z:zoom};drag=null}});
+  c.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.offsetX,e.offsetY]);
+    if(pinch&&pts.size===2){const a=[...pts.values()];zoom=Math.max(.6,Math.min(3,pinch.z*Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])/pinch.d));draw()}
+    else if(drag){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;if(Math.hypot(dx,dy)>12)drag.moved=true;if(drag.moved){panX=drag.px+dx;panY=drag.py+dy;draw()}}});
+  const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(drag&&!drag.moved&&!pinch)tap(e.offsetX,e.offsetY);drag=null;if(pts.size===0)pinch=null};
+  c.addEventListener('pointerup',up);c.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;pinch=null});
+  c.style.touchAction='none';
+  function menu(){try{ov&&ov.remove()}catch(e){}let sure=-1;
+    const paintM=()=>{try{ov&&ov.remove()}catch(e){}ov=overlay(stage,`<h3>${kids?'Bouwland':'Blokkenland'}</h3><p>Kies een wereld van ${esc(player)}. Alles wordt vanzelf bewaard.</p><div class="choices">${[0,1,2].map(s=>{const d=store.get(key(s),null);const n=d?count(dec(d.w)):0;
+      return`<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><button class="choice" data-w="${s}">Wereld ${s+1}<small style="font-weight:500;font-size:15px">${d?n+' blokken':'nog leeg'}</small></button>${d?`<button data-x="${s}" style="background:none;color:${sure===s?'#ff5a4e':'#9aa4b8'};font-weight:700;font-size:14px;padding:4px 8px">${sure===s?'Zeker? Tik nog eens':'Opnieuw beginnen'}</button>`:''}</div>`}).join('')}</div>`);
+      ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const s=+b.dataset.w,d=store.get(key(s),null);slot=s;if(d){open(dec(d.w))}else pickNew()});
+      ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const s=+b.dataset.x;if(sure===s){try{localStorage.removeItem('vdg_'+key(s))}catch(e){}sure=-1}else sure=s;paintM()})};
+    paintM()}
+  function pickNew(){ov.remove();ov=overlay(stage,`<h3>Nieuwe wereld</h3><p>Waar wil je beginnen?</p><div class="choices"><button class="choice" data-k="gras">🌱 Grasveld</button><button class="choice" data-k="eiland">🏝️ Eiland</button></div>`);
+    ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{open(fresh(b.dataset.k));save(true)})}
+  function open(a){try{ov.remove()}catch(e){}w=a;undo=[];panX=0;panY=0;zoom=1;draw()}
+  const ro=new ResizeObserver(resize);ro.observe(stage);resize();menu();
+  return()=>{ro.disconnect();if(w)save(true)};
+}}}
+const bwKlein=makeBouwwereld(true),bwGroot=makeBouwwereld(false);
+
+/* ================= Rijmen (klein: plaatjes, groot: spellen) ================= */
+const RIJM_PIC={muis:'🐭',huis:'🏠',beer:'🐻',peer:'🍐',hond:'🐶',mond:'👄',bed:'🛏️',pet:'🧢',taart:'🎂',paard:'🐴',kip:'🐔',schip:'🚢',roos:'🌹',doos:'📦',boot:'⛵',poot:'🐾',kaas:'🧀',haas:'🐇',sok:'🧦',klok:'🕰️',vos:'🦊',bos:'🌲',aap:'🐒',schaap:'🐑',tas:'👜',jas:'🧥',koek:'🍪',boek:'📖',vuur:'🔥',muur:'🧱'};
+const RIJM_K=[['Een muis in een','huis','muis'],['De beer eet een','peer','beer'],['De hond heeft een bot in zijn','mond','hond'],['Ik lig in bed met mijn','pet','bed'],['Ik bak een taart voor het','paard','taart'],['De kip vaart op een','schip','kip'],
+  ['Een roos in een','doos','roos'],['In de boot zit een hond met een natte','poot','boot'],['Een stukje kaas voor de','haas','kaas'],['Een sok aan de','klok','sok'],['De vos woont in het','bos','vos'],['De aap knuffelt het','schaap','aap'],['De tas hangt aan mijn','jas','tas'],['Een koek en een','boek','koek'],['Het vuur bij de','muur','vuur']];
+const RIJM_DIER=[['koe','🐄','boe'],['kat','🐱','miauw'],['hond','🐶','woef'],['schaap','🐑','bèèè'],['eend','🦆','kwak'],['varken','🐷','knor'],['haan','🐓','kukeleku'],['uil','🦉','oehoe'],['kikker','🐸','kwaak'],['leeuw','🦁','roaar'],['slang','🐍','sss'],['bij','🐝','zzz'],['paard','🐴','hihihi']];
+const RIJM_G=[['De koe zegt','BOE','🐄'],['De muis woont in een','HUIS','🐭'],['De haan kraait naar de','MAAN','🐓'],['Een beer eet graag een','PEER','🐻'],['De vos verstopt zich in het','BOS','🦊'],['Er zit een slak op het','DAK','🐌'],['Een kip op een groot','SCHIP','🐔'],
+  ['Ik stop mijn jas in mijn','TAS','🧥'],['Een rode roos in een','DOOS','🌹'],['De aap knuffelt een','SCHAAP','🐒'],['De hond blaft met zijn','MOND','🐶'],['Een stukje kaas voor de','HAAS','🧀'],['Een taart voor het','PAARD','🎂'],['De bij is vrolijk en','BLIJ','🐝'],
+  ['Mijn ijsje gaat mee op','REIS','🍦'],['Die trein is heel erg','KLEIN','🚂'],['Die ster staat heel','VER','⭐'],['Ik leg mijn pet op','BED','🧢'],['Ik eet een koek en lees een','BOEK','🍪'],['Het vuur brandt bij de','MUUR','🔥'],['Mijn sok hangt aan de','KLOK','🧦'],
+  ['De reus heeft een grote','NEUS','👃'],['Het paard rent met de bal in de','STAL','⚽'],['Het lam springt over de','DAM','🐑'],['De rat zit in bad, hij wordt helemaal','NAT','🐀'],['De uil zit in een','KUIL','🦉'],['De vlieg slaapt in de','WIEG','🪰'],['De mier wandelt over het','PAPIER','🐜'],
+  ['Een kikker in de sloot springt in een','BOOT','🐸']];
+const rhymeKid={id:'rijmen-klein',group:'klein',name:'Rijmpjes',sub:'Welk plaatje past erbij?',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><text x="30" y="58" font-size="40">🐭</text><text x="70" y="56" font-size="26" font-weight="800" fill="#ff7a1a">+</text><text x="96" y="58" font-size="40">🏠</text><text x="22" y="90" font-family="sans-serif" font-weight="800" font-size="15" fill="#22223a">muis · huis</text></svg>`,
+start(stage){
+  stage.style.background='#fff4d6';let good=0,round=0,busy=false;const MAXR=8;
+  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;color:#22223a';stage.appendChild(box);
+  const upd=()=>info([['rk-g','★ '+good+' / '+MAXR]]);
+  const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+  let last=[];
+  function next(){busy=false;const W=stage.clientWidth,H=stage.clientHeight,port=H>W;const u=Math.min(port?(W-50)/3:(W-80)/3,H*(port?.24:.32),190);
+    let q,opts,ans,line,speak;
+    if(round%3===2){const d=shuf(RIJM_DIER.filter(a=>!last.includes(a[0])));const t=d[0];last=[t[0]];ans=t[0];opts=shuf([t,d[1],d[2]]).map(a=>[a[0],a[1]]);
+      line=`Wie zegt <b style="color:#ff7a1a">${t[2]}</b>?`;speak='Wie zegt '+t[2]+'?';q=`<div style="font-size:${u*.55}px">💬</div>`}
+    else{const p=shuf(RIJM_K.filter(a=>!last.includes(a[1])));const t=p[0];last=[t[1]];ans=t[1];const others=shuf(RIJM_K.filter(a=>a!==t)).slice(0,2).map(a=>a[Math.random()<.5?1:2]);
+      opts=shuf([ans,...others]).map(w=>[w,RIJM_PIC[w]]);line=`${t[0]} <b style="color:#ff7a1a">…</b>`;speak=t[0]+'...';q=`<div style="font-size:${u*.6}px">${RIJM_PIC[t[2]]}</div>`}
+    box.innerHTML=`<div style="display:flex;align-items:center;gap:14px">${q}<button id="rk-say" style="width:64px;height:64px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:30px;flex:none">🔊</button></div>
+      <div style="font-size:clamp(24px,5vw,38px);font-weight:800;text-align:center">${line}</div>
+      <div style="display:flex;gap:clamp(10px,3vw,24px);justify-content:center">${opts.map(([w,e])=>`<button data-w="${w}" style="width:${u}px;height:${u}px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);font-size:${u*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')}</div>`;
+    const s=()=>say(speak);box.querySelector('#rk-say').onclick=s;setTimeout(s,300);
+    box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(busy)return;const w=b.dataset.w;
+      if(w!==ans){b.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300});beep(220,.2,'triangle',.12);say(w);return}
+      busy=true;good++;round++;upd();b.style.background='#19c37d';b.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});tune([523,659,784]);
+      const l=box.children[1];l.innerHTML=round%3===0&&speak.startsWith('Wie')?`De ${w} zegt ${speak.slice(9,-1)}!`:speak.replace('...','')+' <b style="color:#19c37d">'+w+'</b>!';say(l.textContent);
+      setTimeout(()=>good>=MAXR?fin():next(),2200)})}
+  function fin(){const ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Knap gerijmd!</h3><button class="big">Nog een keer</button>`);party(stage,'Hoera!','Alle rijmpjes goed');
+    ov.querySelector('button').onclick=()=>{ov.remove();good=0;round=0;upd();next()}}
+  upd();next();let sz=stage.clientWidth+'x'+stage.clientHeight;const ro=new ResizeObserver(()=>{const z=stage.clientWidth+'x'+stage.clientHeight;if(z!==sz&&!busy){sz=z;next()}});ro.observe(stage);
+  return()=>{ro.disconnect();stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
+}};
+const rhymeBig={id:'rijmen',group:'groot',name:'Rijmen',sub:'Maak het rijmpje af en spel het woord',tag:'7+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><text x="14" y="40" font-family="sans-serif" font-weight="800" font-size="15" fill="#fff">De koe zegt …</text>${'BOE'.split('').map((c,i)=>`<rect x="${40+i*28}" y="54" width="24" height="30" rx="5" fill="${i<2?'#19c37d':'#1b2130'}" stroke="#00beff"/><text x="${46+i*28}" y="76" font-family="sans-serif" font-weight="800" font-size="20" fill="#fff">${i<2?c:''}</text>`).join('')}</svg>`,
+start(stage){
+  let n=0,pts=0,cur,typed='',tries=0,busy=false,order=[];const MAXR=10;
+  const box=document.createElement('div');box.className='rk';box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px';stage.appendChild(box);
+  const upd=()=>info([['rg-n','Rijmpje '+Math.min(n+1,MAXR)+' / '+MAXR],['rg-p','Punten: '+pts]]);
+  function next(){if(!order.length)order=RIJM_G.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);cur=order.pop();typed='';tries=0;busy=false;upd();draw()}
+  function draw(hint){const A=cur[1];
+    box.innerHTML=`<div style="font-size:clamp(40px,9vh,72px)">${cur[2]}</div><div style="font-size:clamp(22px,4.4vw,36px);font-weight:800;text-align:center;color:#fff">${esc(cur[0])} …</div>
+      <div style="display:flex;gap:8px">${[...A].map((c,i)=>{const ch=typed[i]||'',ok=hint&&hint[i];return`<div style="width:clamp(34px,7vw,52px);height:clamp(44px,9vw,62px);border-radius:10px;border:3px solid ${i===typed.length&&!busy?'#ffd23f':'#00beff'};background:${ok===1?'#19c37d':ok===2?'#ff5a4e':'#1b2130'};display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vw,34px);font-weight:800;color:#fff">${ch}</div>`}).join('')}</div>
+      <div style="color:#9aa4b8;min-height:22px">${tries===1?'Nog niet goed. Groene letters staan al goed, probeer het nog eens.':tries===2?'Tip: het begint met een '+A[0]:''}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:760px">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}" style="width:clamp(38px,6.6vw,56px);height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;font-size:22px;color:#fff;background:#1b2130;border:1px solid rgba(255,255,255,.15)">${k}</button>`).join('')}<button data-k="del" style="padding:0 14px;height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;color:#fff;background:#3a2a2a">Wis</button><button data-k="ok" style="padding:0 18px;height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;color:#fff;background:#19c37d">Klaar</button></div>`;
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k))}
+  function key(k){if(busy)return;const A=cur[1];
+    if(k==='del'){typed=typed.slice(0,-1);beep(300,.03,'square',.04);return draw()}
+    if(k==='ok'){if(typed.length<A.length){beep(220,.15,'triangle',.1);return}check();return}
+    if(typed.length<A.length){typed+=k;beep(600,.03,'square',.04);draw();if(typed.length===A.length)setTimeout(check,250)}}
+  function check(){const A=cur[1];if(busy)return;
+    if(typed===A){busy=true;const p=tries===0?3:tries===1?2:1;pts+=p;tune([523,659,784,1047]);draw([...A].map(()=>1));box.children[2].insertAdjacentHTML('afterend',`<div style="color:#19c37d;font-weight:800;font-size:22px">Goed zo! +${p}</div>`);n++;upd();setTimeout(()=>n>=MAXR?fin():next(),1500);return}
+    tries++;beep(200,.2,'sawtooth',.08);const h=[...A].map((c,i)=>typed[i]===c?1:2);
+    if(tries>=3){busy=true;typed=A;draw([...A].map(()=>2));box.children[3].textContent='Het woord was '+A;n++;setTimeout(()=>n>=MAXR?fin():next(),2200);return}
+    const keep=[...typed].map((c,i)=>c===A[i]?c:'');draw(h);setTimeout(()=>{if(busy)return;typed=keep.join('');let i=keep.findIndex(c=>!c);if(i>=0)typed=keep.slice(0,i).join('');draw()},1100)}
+  function fin(){const ov=overlay(stage,`<h3>Klaar!</h3><p>${pts} van de ${MAXR*3} punten</p>${sb('rijmen',pts,false,' punten')}<button class="big">Nog een keer</button>`);if(pts>=MAXR*2)tune([523,659,784,1047,1319]);
+    ov.querySelector('button').onclick=()=>{ov.remove();n=0;pts=0;next()}}
+  next();return()=>{};
+}};
+
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
