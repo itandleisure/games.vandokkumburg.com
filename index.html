@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 48 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 49 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2578,18 +2578,61 @@ start(stage){let stop=null,weg=false;stage.style.background='#7fb8ff';
 const BW_TYPES=[null,
  {n:'Gras',c:'#5cbf4a',s:'#8b5a2b'},{n:'Aarde',c:'#8b5a2b'},{n:'Steen',c:'#9aa0a6'},{n:'Hout',c:'#c58b4a',p:'plank'},{n:'Stam',c:'#7a4a22',t:'#c99a5b'},
  {n:'Baksteen',c:'#c0443a',p:'brick'},{n:'Glas',c:'#bfe9ff',a:.45},{n:'Water',c:'#2f8fe0',a:.7},{n:'Zand',c:'#e8d48a'},{n:'Blad',c:'#2e8b3a',p:'dots'},
- {n:'Dak',c:'#a8322d',p:'plank'},{n:'Wit',c:'#f4f4f0'},{n:'Geel',c:'#ffd23f'},{n:'Roze',c:'#ff8fc7'},{n:'Blauw',c:'#2f6fe0'},{n:'Zwart',c:'#2b2b33'},{n:'Lamp',c:'#fff3a0',glow:1},{n:'Paars',c:'#8e4fd6'},{n:'Oranje',c:'#ff8a1e'}];
+ {n:'Dak',c:'#a8322d',p:'plank'},{n:'Wit',c:'#f4f4f0'},{n:'Geel',c:'#ffd23f'},{n:'Roze',c:'#ff8fc7'},{n:'Blauw',c:'#2f6fe0'},{n:'Zwart',c:'#2b2b33'},{n:'Lamp',c:'#fff3a0',glow:1},{n:'Paars',c:'#8e4fd6'},{n:'Oranje',c:'#ff8a1e'},{n:'Weg',c:'#4a4d55'},{n:'Rood',c:'#e0322b'},{n:'Groen',c:'#3fbf5a'},{n:'Licht hout',c:'#e2b878',p:'plank'}];
+const BW_BOX=(o,x0,y0,z0,w,d,h,t,hol)=>{for(let x=x0;x<x0+w;x++)for(let y=y0;y<y0+d;y++)for(let z=z0;z<z0+h;z++){if(hol&&x>x0&&x<x0+w-1&&y>y0&&y<y0+d-1)continue;o.push([x,y,z,typeof t==='function'?t(x,y,z):t])}return o};
+const BW_SET=(o,x,y,z,t)=>{for(const p of o)if(p[0]===x&&p[1]===y&&p[2]===z){p[3]=t;return o}o.push([x,y,z,t]);return o};
+const BW_DEL=(o,f)=>o.filter(p=>!f(p[0],p[1],p[2]));
+function bwHuis(wall,roof,w=5,d=5,hh=3){let o=[];BW_BOX(o,0,0,0,w,d,hh,wall,1);const mx=w>>1;
+  o=BW_DEL(o,(x,y,z)=>y===d-1&&x===mx&&z<2);BW_SET(o,mx,d-1,0,4);BW_SET(o,mx,d-1,1,4);
+  for(let z=1;z<hh;z+=2)for(const [x,y] of [[0,d>>1],[w-1,d>>1],[mx,0],[1,d-1],[w-2,d-1]])BW_SET(o,x,y,z,7);
+  for(let l=0;l<=Math.min(w,d)>>1;l++)BW_BOX(o,l,l,hh+l,w-2*l,d-2*l,1,roof);return o}
 const BW_STAMPS={
- huis:{n:'Huis',f(){const o=[];for(let dx=0;dx<5;dx++)for(let dy=0;dy<5;dy++){const edge=dx===0||dx===4||dy===0||dy===4;
-   for(let z=0;z<3;z++)if(edge){let t=12;if(dy===4&&dx===2&&z<2)t=4;else if(z===1&&((dx===0||dx===4)&&dy===2||dy===0&&dx===2||dy===4&&(dx===1||dx===3)))t=7;o.push([dx,dy,z,t])}
-   o.push([dx,dy,3,11]);if(dx>0&&dx<4&&dy>0&&dy<4)o.push([dx,dy,4,11])}o.push([2,2,5,11]);o.push([3,1,4,6],[3,1,5,6]);return o}},
- boom:{n:'Boom',f(){const o=[[0,0,0,5],[0,0,1,5],[0,0,2,5]];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){o.push([dx,dy,3,10]);if(Math.abs(dx)+Math.abs(dy)<2)o.push([dx,dy,4,10])}o.push([0,0,5,10]);return o}},
- toren:{n:'Toren',f(){const o=[];for(let dx=0;dx<3;dx++)for(let dy=0;dy<3;dy++)for(let z=0;z<6;z++){if(dx===1&&dy===1&&z<5)continue;let t=3;if(z===3&&dx===1&&dy===0)t=7;if(dy===0&&dx===1&&z<2)continue;o.push([dx,dy,z,t])}
-   for(const [dx,dy] of [[0,0],[2,0],[0,2],[2,2]])o.push([dx,dy,6,3]);return o}},
- lantaarn:{n:'Lantaarn',f(){return[[0,0,0,16],[0,0,1,16],[0,0,2,16],[0,0,3,17]]}},
- vijver:{n:'Vijver',dig:1,f(){const o=[];for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const r=Math.max(Math.abs(dx),Math.abs(dy));if(r<2)o.push([dx,dy,-1,8]);else if(!(Math.abs(dx)===2&&Math.abs(dy)===2))o.push([dx,dy,-1,9])}return o}},
- auto:{n:'Auto',f(){const o=[];for(let dx=0;dx<3;dx++)for(let dy=0;dy<2;dy++)o.push([dx,dy,0,15]);o.push([1,0,1,7],[1,1,1,7],[0,0,1,15],[0,1,1,15]);return o}}
+ huis:{n:'Huis',f:()=>{const o=bwHuis(12,11);o.push([3,1,4,6],[3,1,5,6]);return o}},
+ huisblauw:{n:'Blauw huis',f:()=>bwHuis(15,16)},
+ huisgeel:{n:'Geel huis',f:()=>bwHuis(13,11,4,4)},
+ villa:{n:'Groot huis',f:()=>{const o=bwHuis(14,18,7,5);BW_BOX(o,7,1,0,3,3,2,23);BW_BOX(o,7,1,2,3,3,1,18);return o}},
+ flat:{n:'Flat',f:()=>{const o=BW_BOX([],0,0,0,4,4,9,(x,y,z)=>z%2&&(x===1||x===2||y===1||y===2)?7:3,1);BW_BOX(o,0,0,9,4,4,1,16);BW_SET(o,1,3,0,4);BW_SET(o,2,3,0,4);return o}},
+ winkel:{n:'Winkel',f:()=>{const o=BW_BOX([],0,0,0,5,4,3,13,1);for(let x=0;x<5;x++){BW_SET(o,x,3,0,x===2?4:7);BW_SET(o,x,3,1,7)}BW_BOX(o,0,0,3,5,4,1,12);for(let x=0;x<5;x++)o.push([x,4,2,x%2?12:14]);return o}},
+ school:{n:'School',f:()=>{const o=BW_BOX([],0,0,0,8,4,3,19,1);for(let x=1;x<8;x+=2)BW_SET(o,x,3,1,7);BW_SET(o,4,3,0,4);BW_SET(o,4,3,1,4);for(let l=0;l<2;l++)BW_BOX(o,0,l,3+l,8,4-2*l,1,11);o.push([4,3,3,13]);return o}},
+ schuur:{n:'Boerderij',f:()=>{const o=BW_BOX([],0,0,0,5,6,3,21,1);for(const x of [2,3])for(const z of [0,1])BW_SET(o,x,5,z,23);BW_SET(o,0,2,1,12);BW_SET(o,4,2,1,12);for(let l=0;l<3;l++)BW_BOX(o,l,0,3+l,5-2*l,6,1,l===2?12:11);
+   for(let x=-1;x<6;x+=2)o.push([x,8,0,12]);for(let y=6;y<9;y+=2){o.push([-1,y,0,12]);o.push([5,y,0,12])}return o}},
+ kasteel:{n:'Kasteel',f:()=>{const o=BW_BOX([],0,0,0,9,9,3,3,1);for(const [x,y] of [[0,0],[7,0],[0,7],[7,7]])BW_BOX(o,x,y,0,2,2,5,3);
+   for(let i=0;i<9;i+=2)for(const [x,y] of [[i,0],[i,8],[0,i],[8,i]])o.push([x,y,3,3]);for(const [x,y] of [[0,0],[8,0],[0,8],[8,8]])o.push([x,y,5,3]);
+   const r=BW_DEL(o,(x,y,z)=>y===8&&(x===4)&&z<2);r.push([4,8,2,23]);r.push([1,1,5,5],[1,1,6,5],[1,1,7,14]);return r}},
+ toren:{n:'Toren',f:()=>{const o=BW_BOX([],0,0,0,3,3,6,3,1);BW_SET(o,1,2,3,7);const r=BW_DEL(o,(x,y,z)=>x===1&&y===2&&z<2);for(const [x,y] of [[0,0],[2,0],[0,2],[2,2]])r.push([x,y,6,3]);return r}},
+ vuurtoren:{n:'Vuurtoren',f:()=>{const o=BW_BOX([],0,0,0,3,3,7,(x,y,z)=>(z>>1)%2?21:12);BW_BOX(o,0,0,7,3,3,1,7,1);o.push([1,1,7,17]);BW_BOX(o,0,0,8,3,3,1,21);o.push([1,1,9,21]);return o}},
+ molen:{n:'Molen',f:()=>{const o=BW_BOX([],0,0,0,3,3,5,4);BW_BOX(o,0,0,5,3,3,1,11);o.push([1,1,6,11]);BW_SET(o,1,2,0,23);BW_SET(o,1,2,1,23);
+   o.push([1,3,4,5]);for(let i=1;i<=3;i++)o.push([1,3,4+i,12],[1,3,4-i,12],[1-i,3,4,12],[1+i,3,4,12]);return o}},
+ brug:{n:'Brug',f:()=>{const o=BW_BOX([],0,0,1,8,2,1,23);for(const x of [0,7])for(const y of [0,1])o.push([x,y,0,5]);for(let x=0;x<8;x+=2){o.push([x,-1,1,5],[x,-1,2,5],[x,2,1,5],[x,2,2,5])}return o}},
+ hek:{n:'Hek',f:()=>{const o=[];for(let x=0;x<6;x++)o.push([x,0,0,12]);for(let x=0;x<6;x+=2)o.push([x,0,1,12]);return o}},
+ tent:{n:'Tent',f:()=>{const o=BW_BOX([],0,0,0,3,3,1,19);BW_DEL(o,()=>0);const r=BW_DEL(o,(x,y)=>x===1&&y===2);BW_BOX(r,1,0,1,1,3,1,19);return r}},
+ speeltuin:{n:'Speeltuin',f:()=>{const o=[[0,0,0,5],[0,0,1,5],[0,0,2,23],[1,0,2,23],[2,0,1,13],[3,0,0,13]];
+   for(const y of [3,6])BW_BOX(o,0,y,0,1,1,3,5);BW_BOX(o,0,4,2,1,2,1,23);o.push([4,4,0,9],[4,5,0,9],[5,4,0,9],[5,5,0,9]);return o}},
+ boot:{n:'Boot',f:()=>{const o=BW_BOX([],0,0,0,5,2,1,23);o.push([-1,0,0,4],[-1,1,0,4]);BW_BOX(o,0,0,1,2,2,1,12);o.push([0,0,2,7],[0,1,2,7],[3,0,1,5],[3,0,2,5],[3,0,3,12],[3,1,3,12],[3,0,4,12]);return o}},
+ trein:{n:'Trein',f:()=>{const o=BW_BOX([],0,0,0,4,2,1,16);BW_BOX(o,0,0,1,2,2,2,21);o.push([0,0,2,7],[0,1,2,7]);BW_BOX(o,2,0,1,2,2,1,16);o.push([3,0,2,16],[3,0,3,16]);
+   BW_BOX(o,5,0,0,3,2,1,16);BW_BOX(o,5,0,1,3,2,1,15);BW_BOX(o,9,0,0,3,2,1,16);BW_BOX(o,9,0,1,3,2,1,13);return o}},
+ auto:{n:'Auto',f:()=>{const o=BW_BOX([],0,0,0,3,2,1,15);o.push([1,0,1,7],[1,1,1,7],[0,0,1,15],[0,1,1,15]);return o}},
+ boom:{n:'Boom',f:()=>{const o=[[0,0,0,5],[0,0,1,5],[0,0,2,5]];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){o.push([dx,dy,3,10]);if(Math.abs(dx)+Math.abs(dy)<2)o.push([dx,dy,4,10])}o.push([0,0,5,10]);return o}},
+ den:{n:'Dennenboom',f:()=>{const o=[[0,0,0,5],[0,0,1,5]];BW_BOX(o,-1,-1,2,3,3,1,22);BW_BOX(o,-1,-1,3,3,3,1,22);o.push([0,0,4,22],[0,0,5,22],[0,0,6,12]);return o}},
+ lantaarn:{n:'Lantaarn',f:()=>[[0,0,0,16],[0,0,1,16],[0,0,2,16],[0,0,3,17]]},
+ vijver:{n:'Vijver',dig:1,f:()=>{const o=[];for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const r=Math.max(Math.abs(dx),Math.abs(dy));if(r<2)o.push([dx,dy,-1,8]);else if(!(Math.abs(dx)===2&&Math.abs(dy)===2))o.push([dx,dy,-1,9])}return o}},
+ zwembad:{n:'Zwembad',dig:1,f:()=>{const o=[];for(let dx=-1;dx<=4;dx++)for(let dy=-1;dy<=3;dy++)o.push([dx,dy,-1,dx<0||dx>3||dy<0||dy>2?12:8]);return o}},
+ weg:{n:'Weg',dig:1,f:()=>{const o=[];for(let dx=0;dx<8;dx++)o.push([dx,0,-1,20],[dx,1,-1,20]);return o}},
+ weg2:{n:'Weg (andere kant)',dig:1,f:()=>{const o=[];for(let dy=0;dy<8;dy++)o.push([0,dy,-1,20],[1,dy,-1,20]);return o}}
 };
+const BW_ITEMS=['🐶','🐱','🐮','🐷','🐴','🐑','🐔','🦆','🐰','🐸','🐢','🦄','🐻','🦒','👧','👦','👩','👨','👵','👴','👶','👮','🌻','🌷','🌹','🌵','🌴','🍄','🌾','🪴','🪑','🛋️','🛏️','🚪','🚲','⛲','🎈','🎁','⛱️','⚽','🗑️','📮'];
+const BW_ITEM0=100;
+const bwThumbs={};
+function bwThumb(k,size){const id=k+size;if(bwThumbs[id])return bwThumbs[id];const L=BW_STAMPS[k].f().map(p=>[...p]);if(BW_STAMPS[k].dig)for(const p of L)p[2]=0;
+  let mx=1e9,Mx=-1e9,my=1e9,My=-1e9;const pr=(x,y,z)=>[(x-y)*.5,(x+y)*.25-z*.6];
+  for(const [a,b,z] of L)for(const [dx,dy,dz] of [[0,0,1],[1,0,1],[0,1,1],[1,1,0],[1,0,0],[0,1,0]]){const [px,py]=pr(a+dx,b+dy,z+dz);mx=Math.min(mx,px);Mx=Math.max(Mx,px);my=Math.min(my,py);My=Math.max(My,py)}
+  const cv=document.createElement('canvas'),d=2;cv.width=cv.height=size*d;const g=cv.getContext('2d');const sc=size*.92/Math.max(Mx-mx,My-my);g.setTransform(d*sc,0,0,d*sc,d*(size-(Mx-mx)*sc)/2-d*mx*sc,d*(size-(My-my)*sc)/2-d*my*sc);
+  const col=(hex,f)=>{const n=parseInt(hex.slice(1),16);return`rgb(${(n>>16)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`};
+  L.sort((p,q)=>(p[0]+p[1])-(q[0]+q[1])||p[2]-q[2]);
+  for(const [a,b,z,t] of L){const T=BW_TYPES[t];if(!T)continue;g.globalAlpha=T.a?Math.max(.6,T.a):1;
+    const F=(pts,c)=>{g.fillStyle=c;g.beginPath();pts.forEach((p,i)=>{const [px,py]=pr(...p);i?g.lineTo(px,py):g.moveTo(px,py)});g.closePath();g.fill()};
+    F([[a+1,b,z+1],[a+1,b+1,z+1],[a+1,b+1,z],[a+1,b,z]],col(T.s||T.c,.62));F([[a,b+1,z+1],[a+1,b+1,z+1],[a+1,b+1,z],[a,b+1,z]],col(T.s||T.c,.8));F([[a,b,z+1],[a+1,b,z+1],[a+1,b+1,z+1],[a,b+1,z+1]],t===1?'#6fd35c':(T.t||T.c))}
+  return bwThumbs[id]=cv.toDataURL()}
 function bwArt(){const cube=(x,y,s,c1,c2,c3)=>`<path d="M${x} ${y}l${s} ${-s/2}l${s} ${s/2}l${-s} ${s/2}z" fill="${c1}"/><path d="M${x} ${y}l${s} ${s/2}v${s}l${-s} ${-s/2}z" fill="${c2}"/><path d="M${x+s} ${y+s/2}l${s} ${-s/2}v${s}l${-s} ${s/2}z" fill="${c3}"/>`;
   return `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd3ff"/><circle cx="135" cy="18" r="10" fill="#ffe066"/>${cube(20,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(60,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(100,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(40,60,20,'#e0574c','#c0443a','#9a352d')}${cube(40,40,20,'#c4382f','#a8322d','#86261f')}${cube(100,50,20,'#3fae4e','#2e8b3a','#23702e')}</svg>`}
 const BW_SYNC={timer:0,
@@ -2604,15 +2647,15 @@ const BW_SYNC={timer:0,
 addEventListener('online',()=>{try{BW_SYNC.sync(player)}catch(e){}});
 function makeBouwwereld(kids){return{id:kids?'bouwwereld-klein':'bouwwereld',group:kids?'klein':'groot',name:kids?'Bouwland':'Blokkenland',sub:kids?'Bouw huizen, bomen en een vijver':'Bouw je eigen wereld met blokken',tag:kids?'4+':'6+',art:bwArt(),
 start(stage){
-  const N=16,HM=12,{c,x,fit}=makeCanvas(stage);let W,H,tw,zoom=1,rot=0,panX=0,panY=0,night=false,mode='bouw',sel=kids?{t:6}:{t:1},slot=0,w=null,faces=[],undo=[],saveT=0,ov=null;
+  let N=16;const HM=12,{c,x,fit}=makeCanvas(stage);let W,H,tw,zoom=1,rot=0,panX=0,panY=0,night=false,mode='bouw',sel=kids?{t:6}:{t:1},slot=0,w=null,faces=[],undo=[],saveT=0,ov=null;
   const idx=(X,Y,Z)=>(Z*N+Y)*N+X,inb=(X,Y,Z)=>X>=0&&Y>=0&&Z>=0&&X<N&&Y<N&&Z<HM;
   const toW=(u,v)=>rot===0?[u,v]:rot===1?[v,N-1-u]:rot===2?[N-1-u,N-1-v]:[N-1-v,u];
   const get=(X,Y,Z)=>inb(X,Y,Z)?w[idx(X,Y,Z)]:0,getV=(u,v,z)=>{if(u<0||v<0||u>=N||v>=N)return 0;const[X,Y]=toW(u,v);return get(X,Y,z)};
   const key=s=>'wereld_'+player+'_'+s;
   const enc=a=>{let o='',i=0;while(i<a.length){let j=i;while(j<a.length&&a[j]===a[i]&&j-i<999)j++;o+=String.fromCharCode(65+a[i])+(j-i)+'.';i=j}return o};
-  const dec=s=>{const a=new Uint8Array(N*N*HM);let p=0;for(const part of s.split('.')){if(!part)continue;const t=part.charCodeAt(0)-65,n=+part.slice(1);a.fill(t,p,p+n);p+=n}return a};
-  const fresh=kind=>{const a=new Uint8Array(N*N*HM);for(let X=0;X<N;X++)for(let Y=0;Y<N;Y++){if(kind==='eiland'){const d=Math.hypot(X-7.5,Y-7.5);a[idx(X,Y,0)]=d<5?1:d<6.4?9:8}else a[idx(X,Y,0)]=1}return a};
-  const count=a=>{let n=0;for(let i=N*N;i<a.length;i++)if(a[i])n++;return n};
+  const dec=s=>{const parts=s.split('.').filter(Boolean);const tot=parts.reduce((m,p)=>m+ +p.slice(1),0);const a=new Uint8Array(tot);let p=0;for(const part of parts){const t=part.charCodeAt(0)-65,n=+part.slice(1);a.fill(t,p,p+n);p+=n}return a};
+  const fresh=kind=>{N=24;const a=new Uint8Array(N*N*HM),m=N/2-.5;for(let X=0;X<N;X++)for(let Y=0;Y<N;Y++){if(kind==='eiland'){const d=Math.hypot(X-m,Y-m);a[idx(X,Y,0)]=d<N*.33?1:d<N*.41?9:8}else a[idx(X,Y,0)]=1}return a};
+  const count=a=>{let n=0;for(let i=a.length/HM;i<a.length;i++)if(a[i])n++;return n};
   // colours
   const sh=(hex,f)=>{const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const nf=night?f*.42:f;return`rgb(${Math.min(255,r*nf)|0},${Math.min(255,g*nf)|0},${Math.min(255,b*nf)|0})`};
   const resize=()=>{fit();W=c.W;H=c.H;layout();draw()};
@@ -2628,22 +2671,22 @@ start(stage){
     terug:'<svg width="24" height="24" viewBox="0 0 24 24"><path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10h-3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'};
   function cubeIcon(t,s){const T=BW_TYPES[t];const top=t===1?'#6fd35c':T.c,side=T.s||T.c;const d=n=>{const v=parseInt(n.slice(1),16);return f=>`rgb(${(v>>16)*f|0},${(v>>8&255)*f|0},${(v&255)*f|0})`};
     return`<svg width="${s}" height="${s}" viewBox="0 0 40 40"><path d="M20 4l16 8-16 8-16-8z" fill="${top}" fill-opacity="${T.a||1}"/><path d="M4 12l16 8v16L4 28z" fill="${d(side)(.8)}" fill-opacity="${T.a||1}"/><path d="M36 12l-16 8v16l16-8z" fill="${d(side)(.62)}" fill-opacity="${T.a||1}"/></svg>`}
-  const stampIcon={huis:'🏠',boom:'🌳',toren:'🏰',lantaarn:'💡',vijver:'🌊',auto:'🚙'};
-  const types=kids?[6,4,1,9,7,8,11,10,13,14,15,17,12]:[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,18,19,16,17];
-  const stamps=kids?['huis','boom','vijver','lantaarn','auto','toren']:['huis','boom','toren','vijver','lantaarn','auto'];
+  const types=kids?[6,4,23,1,9,7,8,11,10,13,14,21,22,15,19,17,12,20]:[1,2,3,4,23,5,6,7,8,9,10,11,12,13,14,21,22,15,18,19,16,20,17];
+  const stamps=kids?['huis','huisblauw','huisgeel','kasteel','boom','den','vijver','zwembad','speeltuin','schuur','molen','vuurtoren','winkel','tent','boot','trein','auto','brug','lantaarn','hek','weg','weg2']:Object.keys(BW_STAMPS);
   let tab='blok',stripX={blok:0,bouw:0};
   const small=()=>Math.min(W,H)<520;
   function layout(){tools()}
   function tools(){const port=H>W*1.05,sm=small(),bs=sm?(kids?52:46):(kids?62:54),ps=sm?(kids?52:46):(kids?58:52);
     const B=(k,html,on)=>`<button data-b="${k}" style="pointer-events:auto;border-radius:14px;border:2px solid ${on?'#fff':'rgba(255,255,255,.25)'};background:${on?'#19c37d':'rgba(20,26,40,.88)'};color:#fff;font-weight:800;font-size:15px;min-width:${bs}px;height:${bs}px;padding:0 8px;display:flex;align-items:center;justify-content:center;flex:none">${html}</button>`;
-    bar.innerHTML=B('bouw',ico.bouw,mode==='bouw')+B('weg',ico.weg,mode==='weg')+(kids?'':B('verf',ico.verf,mode==='verf'))+B('links',ico.links)+B('rechts',ico.rechts)+B('in','<b style="font-size:26px">+</b>')+B('uit','<b style="font-size:26px">−</b>')+B('terug',ico.terug)+B('nacht',night?'☀️':'🌙')+B('menu','<b style="font-size:13px">Wereld</b>')+(kids?B('klaar','<b style="font-size:14px">Klaar!</b>'):'');
+    bar.innerHTML=B('bouw',ico.bouw,mode==='bouw')+B('weg',ico.weg,mode==='weg')+(kids?'':B('verf',ico.verf,mode==='verf'))+B('links',ico.links)+B('rechts',ico.rechts)+B('in','<b style="font-size:26px">+</b>')+B('uit','<b style="font-size:26px">−</b>')+B('terug',ico.terug)+B('nacht',night?'☀️':'🌙')+B('menu','<svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 10v10h12V10" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><rect x="10" y="14" width="4" height="6" fill="#fff"/></svg>')+(kids?B('klaar','<b style="font-size:14px">Klaar!</b>'):'');
     bar.querySelectorAll('[data-b]').forEach(b=>b.onclick=e=>{e.stopPropagation();act(b.dataset.b)});
     const old=pal.querySelector('.bw-strip');if(old)stripX[old.dataset.tab]=old.scrollLeft;
     const T=(k,ic,lab)=>`<button data-tab="${k}" style="flex:none;height:${ps}px;border-radius:12px;padding:0 ${kids?8:10}px;background:${tab===k?'#ffd23f':'rgba(20,26,40,.88)'};color:${tab===k?'#111':'#fff'};border:2px solid ${tab===k?'#fff':'rgba(255,255,255,.25)'};font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px"><span style="font-size:${kids?28:22}px">${ic}</span>${kids?'':lab}</button>`;
     const A=d=>`<button data-arr="${d}" style="flex:none;width:${sm?34:40}px;height:${ps}px;border-radius:12px;background:rgba(20,26,40,.88);color:#fff;border:2px solid rgba(255,255,255,.25);font-size:20px;font-weight:800">${d<0?'◀':'▶'}</button>`;
     const items=tab==='blok'?types.map(t=>`<button data-t="${t}" title="${BW_TYPES[t].n}" style="flex:none;width:${ps}px;height:${ps}px;border-radius:12px;background:${sel.t===t?'#fff':'rgba(20,26,40,.85)'};border:2px solid ${sel.t===t?'#19c37d':'rgba(255,255,255,.2)'};display:flex;align-items:center;justify-content:center">${cubeIcon(t,ps-14)}</button>`).join('')
-      :stamps.map(k=>`<button data-s="${k}" style="flex:none;height:${ps}px;border-radius:12px;padding:0 10px;background:${sel.s===k?'#fff':'rgba(20,26,40,.85)'};color:${sel.s===k?'#111':'#fff'};border:2px solid ${sel.s===k?'#19c37d':'rgba(255,255,255,.2)'};font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px"><span style="font-size:${kids?28:24}px">${stampIcon[k]}</span>${kids||sm?'':BW_STAMPS[k].n}</button>`).join('');
-    const tabs=`<div style="display:flex;gap:6px;flex:none">${T('blok','🧱','Blokken')}${T('bouw','🏠','Bouwwerken')}</div>`;
+      :tab==='ding'?BW_ITEMS.map((e,i)=>`<button data-i="${i}" style="flex:none;width:${ps}px;height:${ps}px;border-radius:12px;background:${sel.i===i?'#fff':'rgba(20,26,40,.85)'};border:2px solid ${sel.i===i?'#19c37d':'rgba(255,255,255,.2)'};font-size:${ps*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')
+      :stamps.map(k=>`<button data-s="${k}" style="flex:none;height:${ps}px;border-radius:12px;padding:0 ${kids||sm?3:8}px 0 3px;background:${sel.s===k?'#fff':'rgba(20,26,40,.85)'};color:${sel.s===k?'#111':'#fff'};border:2px solid ${sel.s===k?'#19c37d':'rgba(255,255,255,.2)'};font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px"><img src="${bwThumb(k,ps-10)}" width="${ps-10}" height="${ps-10}" alt="">${kids||sm?'':BW_STAMPS[k].n}</button>`).join('');
+    const tabs=`<div style="display:flex;gap:6px;flex:none">${T('blok','🧱','Blokken')}${T('bouw','🏗️','Bouwwerken')}${T('ding','🐶','Dingen')}</div>`;
     const row=`<div style="display:flex;gap:6px;align-items:center;flex:1;min-width:0">${A(-1)}<div class="bw-strip" data-tab="${tab}" style="display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;flex:1;min-width:0;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;-webkit-overflow-scrolling:touch">${items}</div>${A(1)}</div>`;
     const pb='calc(6px + env(safe-area-inset-bottom,0px))';
     if(port){bar.style.cssText='position:absolute;left:0;right:0;top:0;display:flex;gap:6px;padding:6px;flex-wrap:wrap;justify-content:center;pointer-events:none';
@@ -2658,9 +2701,10 @@ start(stage){
     pal.querySelectorAll('[data-arr]').forEach(b=>b.onclick=()=>{strip.scrollBy({left:+b.dataset.arr*strip.clientWidth*.8,behavior:'smooth'});beep(500,.03,'square',.03)});
     pal.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;beep(650,.04,'triangle',.05);tools()});
     pal.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{sel={t:+b.dataset.t};if(mode==='weg')mode='bouw';beep(700,.04,'triangle',.05);tools()});
-    pal.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel={s:b.dataset.s};mode='bouw';beep(700,.04,'triangle',.05);tools()})}
+    pal.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{sel={s:b.dataset.s};mode='bouw';beep(700,.04,'triangle',.05);tools()});
+    pal.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{sel={i:+b.dataset.i};mode='bouw';beep(700,.04,'triangle',.05);tools()})}
   function act(k){beep(600,.04,'square',.04);
-    if(k==='bouw'||k==='weg'||k==='verf'){mode=k;if(k==='verf'&&sel.s)sel={t:6}}
+    if(k==='bouw'||k==='weg'||k==='verf'){mode=k;if(k==='verf'&&!sel.t)sel={t:6}}
     else if(k==='links')rot=(rot+3)%4;else if(k==='rechts')rot=(rot+1)%4;
     else if(k==='in')zoom=Math.min(3,zoom*1.25);else if(k==='uit')zoom=Math.max(.6,zoom/1.25);
     else if(k==='terug'){const g=undo.pop();if(g){for(let i=g.length-1;i>=0;i--)w[g[i][0]]=g[i][1];save()}}
@@ -2678,14 +2722,14 @@ start(stage){
     x.stroke()}
   function poly(pts,fill,alpha,T){x.globalAlpha=alpha;x.fillStyle=fill;x.beginPath();x.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)x.lineTo(...pts[i]);x.closePath();x.fill();x.globalAlpha=1;
     if(T)pattern(T,pts);x.strokeStyle=night?'rgba(0,0,0,.4)':'rgba(0,0,0,.16)';x.lineWidth=1;x.beginPath();x.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)x.lineTo(...pts[i]);x.closePath();x.stroke()}
-  const see=(t,n)=>!n||(BW_TYPES[n].a&&n!==t);
+  const see=(t,n)=>!n||n>=BW_ITEM0||(BW_TYPES[n].a&&n!==t);
   function draw(){if(!w||!W)return;const ar=Math.min(W*(H>W?.97:.86)/N,(H-(small()&&W>H?70:150))/(N/2+3.2))*zoom;tw=Math.max(8,ar);OY=H/2+panY-N*tw/4+tw*.9;
     const g=x.createLinearGradient(0,0,0,H);if(night){g.addColorStop(0,'#0b1430');g.addColorStop(1,'#1b2550')}else{g.addColorStop(0,'#7cc8ff');g.addColorStop(1,'#d6f0ff')}x.fillStyle=g;x.fillRect(0,0,W,H);
     if(night){x.fillStyle='#fff';for(let i=0;i<40;i++){x.globalAlpha=.4+.6*((i*37)%10)/10;x.fillRect((i*97)%W,(i*53)%(H*.5),2,2)}x.globalAlpha=1;x.fillStyle='#f4f1d0';x.beginPath();x.arc(W-50,H>W?H*.3:60,22,0,7);x.fill()}else{x.fillStyle='#ffe066';x.beginPath();x.arc(W-50,H>W?H*.3:60,26,0,7);x.fill()}
     faces=[];const lamps=[];
     for(let s=0;s<=2*(N-1);s++)for(let u=Math.max(0,s-N+1);u<=Math.min(N-1,s);u++){const v=s-u;
       if(!getV(u,v,0)){const pts=[P(u,v,0),P(u+1,v,0),P(u+1,v+1,0),P(u,v+1,0)];poly(pts,night?'#141a2a':'#3a3f4a',1);faces.push({pts,u,v,z:-1,n:[0,0,1],floor:1})}
-      for(let z=0;z<HM;z++){const t=getV(u,v,z);if(!t)continue;const T=BW_TYPES[t],al=T.a||1;
+      for(let z=0;z<HM;z++){const t=getV(u,v,z);if(!t)continue;if(t>=BW_ITEM0){const e=BW_ITEMS[t-BW_ITEM0];if(!e)continue;const [cx,cy]=P(u+.5,v+.5,z),fs=tw*.95;x.font=fs+'px system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif';x.textAlign='center';x.textBaseline='alphabetic';x.globalAlpha=night?.55:1;x.fillText(e,cx,cy+tw*.12);x.globalAlpha=1;faces.push({pts:[[cx-fs*.45,cy-fs*.85],[cx+fs*.45,cy-fs*.85],[cx+fs*.45,cy+tw*.15],[cx-fs*.45,cy+tw*.15]],u,v,z,n:[0,0,1],item:1});continue}const T=BW_TYPES[t],al=T.a||1;
         if(see(t,getV(u+1,v,z))){const pts=[P(u+1,v,z+1),P(u+1,v+1,z+1),P(u+1,v+1,z),P(u+1,v,z)];poly(pts,T.glow&&night?T.c:sh(T.s||T.c,.62),al,T);faces.push({pts,u,v,z,n:[1,0,0]})}
         if(see(t,getV(u,v+1,z))){const pts=[P(u,v+1,z+1),P(u+1,v+1,z+1),P(u+1,v+1,z),P(u,v+1,z)];poly(pts,T.glow&&night?T.c:sh(T.s||T.c,.8),al,T);faces.push({pts,u,v,z,n:[0,1,0]})}
         if(see(t,getV(u,v,z+1))){const pts=[P(u,v,z+1),P(u+1,v,z+1),P(u+1,v+1,z+1),P(u,v+1,z+1)];poly(pts,T.glow&&night?T.c:sh(T.t||(t===1?'#6fd35c':T.c),1),al,T.p==='brick'?null:T);faces.push({pts,u,v,z,n:[0,0,1]})}
@@ -2696,11 +2740,13 @@ start(stage){
   function tap(px,py){let f=null;for(let i=faces.length-1;i>=0;i--)if(inPoly(px,py,faces[i].pts)){f=faces[i];break}if(!f)return;const g=[];
     let tu=f.u+f.n[0],tv=f.v+f.n[1],tz=f.z+f.n[2];
     if(mode==='weg'){if(f.floor)return;const[X,Y]=toW(f.u,f.v);setC(X,Y,f.z,0,g);beep(260,.08,'triangle',.08)}
-    else if(mode==='verf'){if(f.floor||!sel.t)return;const[X,Y]=toW(f.u,f.v);setC(X,Y,f.z,sel.t,g);beep(900,.05,'sine',.06)}
+    else if(mode==='verf'){if(f.floor||f.item||!sel.t)return;const[X,Y]=toW(f.u,f.v);setC(X,Y,f.z,sel.t,g);beep(900,.05,'sine',.06)}
+    else if(f.item)return;
+    else if(sel.i!=null){if(tu<0||tv<0||tu>=N||tv>=N||tz>=HM||tz<0)return;const[X,Y]=toW(tu,tv);if(get(X,Y,tz))return;setC(X,Y,tz,BW_ITEM0+sel.i,g);beep(760,.06,'triangle',.07)}
     else if(sel.s){const S=BW_STAMPS[sel.s];let bu=tu,bv=tv,bz=tz;if(S.dig){bu=f.u;bv=f.v;bz=f.floor?0:f.z+1}
       const[X,Y]=toW(bu,bv);for(const[dx,dy,dz,t] of S.f()){const Z=bz+dz;if(S.dig){if(Z>=0&&get(X+dx,Y+dy,Z)&&!get(X+dx,Y+dy,Z+1))setC(X+dx,Y+dy,Z,t,g)}else if(inb(X+dx,Y+dy,Z)&&!get(X+dx,Y+dy,Z))setC(X+dx,Y+dy,Z,t,g)}
       if(g.length)tune([523,659,784])}
-    else{if(tu<0||tv<0||tu>=N||tv>=N||tz>=HM||tz<0)return;const[X,Y]=toW(tu,tv);if(get(X,Y,tz))return;setC(X,Y,tz,sel.t,g);beep(520+tz*40,.05,'triangle',.07)}
+    else{if(tu<0||tv<0||tu>=N||tv>=N||tz>=HM||tz<0)return;const[X,Y]=toW(tu,tv);if(get(X,Y,tz)||(tz>0&&get(X,Y,tz-1)>=BW_ITEM0))return;setC(X,Y,tz,sel.t,g);beep(520+tz*40,.05,'triangle',.07)}
     if(g.length){undo.push(g);if(undo.length>200)undo.shift();save();draw()}}
   function save(now){clearTimeout(saveT);const f=()=>{store.set(key(slot),{w:enc(w),t:Date.now(),d:1});BW_SYNC.later(player)};if(now)f();else saveT=setTimeout(f,400)}
   // input: tap = build, drag = move around, two fingers = zoom
@@ -2720,7 +2766,7 @@ start(stage){
     paintM()}
   function pickNew(){ov.remove();ov=overlay(stage,`<h3>Nieuwe wereld</h3><p>Waar wil je beginnen?</p><div class="choices"><button class="choice" data-k="gras">🌱 Grasveld</button><button class="choice" data-k="eiland">🏝️ Eiland</button></div>`);
     ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{open(fresh(b.dataset.k));save(true)})}
-  function open(a){try{ov.remove()}catch(e){}w=a;undo=[];panX=0;panY=0;zoom=1;draw()}
+  function open(a){try{ov.remove()}catch(e){}N=Math.round(Math.sqrt(a.length/HM));w=a;undo=[];panX=0;panY=0;zoom=1;draw()}
   const ro=new ResizeObserver(resize);ro.observe(stage);resize();menu();
   return()=>{ro.disconnect();if(w)save(true)};
 }}}
