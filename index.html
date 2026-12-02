@@ -249,7 +249,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 56</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 57</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1089,7 +1089,7 @@ start(stage){
   const box=document.createElement('div');box.style.cssText=`position:absolute;inset:0;background:${bg};touch-action:none;overflow:hidden`;stage.appendChild(box);
   const COUNTS=big?[12,16,24,36,48,64,128]:[4,6,8,12,16,20,24,40,64];const key=big?'pz_n_groot':'pz_n_klein';
   let n=store.get(key,big?16:6),pi=0,pieces=null,tP=0,ov=null,pg=null;if(!COUNTS.includes(n))n=COUNTS[1];
-  const pics=()=>{const l=[];if(big){for(const f of PZ_FOTOS)l.push({img:f.src,n:f.n});for(const s of pzOwn())l.push({img:s,n:'Eigen foto'})}for(const p of PICS)l.push({svg:p,n:p.n});return l};
+  const pics=()=>{const l=[];if(big){for(const f of PZ_FOTOS)l.push({img:f.src,n:f.n});for(const s of pzOwn())l.push({img:s,n:'Eigen foto'})}const sv=PICS.map(p=>({svg:p,n:p.n}));if(big)l.push(...sv);else{const ph=PZ_FOTOS.map(f=>({img:f.src,n:f.n}));for(let i=0;i<Math.max(sv.length,ph.length);i++){if(sv[i])l.push(sv[i]);if(ph[i])l.push(ph[i])}}return l};
   const fill=pic=>pic.img?`<img src="${pic.img}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none">`:picSVG(pic.svg,true).replace('<svg ','<svg style="width:100%;height:100%" ');
   function chooser(){try{ov&&ov.remove()}catch(e){}const L=pics();const SW=stage.clientWidth,SH=stage.clientHeight,tw=SH<460?84:104,th=tw*.75,cols=Math.max(1,Math.floor((SW-40-2*52)/(tw+8))),rows=SH>560&&cols<4?2:1,per=cols*rows,items=[...L.map((p,i)=>[p,i]),[null,-1]],pages=Math.ceil(items.length/per);if(pg==null)pg=Math.floor(Math.max(0,items.findIndex(x=>x[1]===pi))/per);pg=Math.max(0,Math.min(pages-1,pg));
     ov=overlay(stage,`${SH<460?'':`<h3>${big?'Fotopuzzel':'Puzzel'}</h3>`}<p style="margin:0">Hoeveel stukjes?</p><div class="choices" style="max-width:640px">${COUNTS.map(c=>`<button class="choice" data-n="${c}" style="min-width:${SW<500?58:big?84:96}px;${SH<460?'padding:8px 10px;':''}${c===n?'background:#19c37d;color:#fff':''}">${c}</button>`).join('')}</div>
