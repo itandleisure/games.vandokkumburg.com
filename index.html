@@ -2882,7 +2882,7 @@ async function start(){
   if(!st)return;
   let vorige=st.stand(),gewaarschuwd=false;
   function blokkeer(s){
-    $('#stUitleg').textContent=s.maxBereikt?'Je speeltijd voor vandaag is op. Morgen mag je weer!':`Je speeltijd is op. Doe ${s.nogGoed} oefeningen goed in Leren, dan krijg je ${s.minPerBeloning} minuten extra.`;
+    $('#stUitleg').textContent=s.maxBereikt?'Je speeltijd voor vandaag is op. Morgen mag je weer!':s.minPerBeloning?`Je speeltijd is op. Doe ${s.nogGoed} oefeningen goed in Leren, dan krijg je ${s.minPerBeloning} minuten extra.`:`Je speeltijd is op. Speel je stickerboek vol in Leren, dan krijg je ${s.boekMin} minuten extra.`;
     $('#stOp').hidden=false;
   }
   function teken(s){
@@ -2890,7 +2890,7 @@ async function start(){
     const op=s.tegoedSec<=0;
     banner.hidden=false;
     banner.innerHTML=op?`📚 Speeltijd op. <a href="https://familie.vandokkumburg.com/leren/">Verdien minuten bij Leren</a>`
-      :`🎮 Nog ${mmss(s.tegoedSec)} speeltijd`+(s.maxBereikt?'':` · <small>${s.nogGoed} goed in Leren = +${s.minPerBeloning} min</small>`);
+      :`🎮 Nog ${mmss(s.tegoedSec)} speeltijd`+(s.maxBereikt?'':s.minPerBeloning?` · <small>${s.nogGoed} goed in Leren = +${s.minPerBeloning} min</small>`:` · <small>vol stickerboek in Leren = +${s.boekMin} min</small>`);
     pill.hidden=false;pill.textContent='⏱ '+mmss(s.tegoedSec);pill.classList.toggle('laag',s.tegoedSec<=60);
     if(op&&inSpel()){location.hash='';blokkeer(s);zeg('Je speeltijd is op. Eerst even leren!')}
     if(!op&&vorige.beperkt&&vorige.tegoedSec<=0){$('#stOp').hidden=true;toast('🎉 Je mag weer gamen!');tune();zeg('Je mag weer gamen!')}
