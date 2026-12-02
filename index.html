@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 61</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 62</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1392,12 +1392,66 @@ art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#c9f0c0"/><
 start(s){return maze.start(s,true)}};
 
 /* ================= Zoek de verschillen (4+) ================= */
+/* ===== Foto-verschillen: twee gelijke foto's, met een paar kleine verschillen in de rechter ===== */
+function photoDiff(stage,o){/* o:{src,n,r,bg,penalty,onFound(k,n),onWrong(),onWin()} */
+  const wrap=document.createElement('div');wrap.style.cssText=`position:absolute;inset:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;background:${o.bg||'#0b0e14'}`;stage.appendChild(wrap);
+  let A,B,IW,IH,diffs=[],found=new Set(),dead=false,ro,marks=[];const img=new Image();
+  img.onload=()=>{if(dead)return;IW=img.naturalWidth;IH=img.naturalHeight;const sc=Math.min(1,1200/Math.max(IW,IH));IW=Math.round(IW*sc);IH=Math.round(IH*sc);
+    A=document.createElement('canvas');A.width=IW;A.height=IH;const ax=A.getContext('2d',{willReadFrequently:true});ax.drawImage(img,0,0,IW,IH);
+    B=document.createElement('canvas');B.width=IW;B.height=IH;const bx=B.getContext('2d',{willReadFrequently:true});bx.drawImage(A,0,0);
+    make(ax,bx);o.onReady&&o.onReady(diffs.length);render();ro=new ResizeObserver(()=>render());ro.observe(stage)};
+  img.onerror=()=>{if(!dead)o.onError&&o.onError()};img.src=o.src;
+  function make(ax,bx){const R=Math.round(o.r*IW/1200),N=o.n;
+    // detailkaart: waar gebeurt er iets in de foto
+    const gw=60,gh=Math.round(60*IH/IW),g=document.createElement('canvas');g.width=gw;g.height=gh;const gx=g.getContext('2d',{willReadFrequently:true});gx.drawImage(A,0,0,gw,gh);
+    const gd=gx.getImageData(0,0,gw,gh).data,L=new Float32Array(gw*gh);for(let i=0;i<gw*gh;i++)L[i]=gd[i*4]*.3+gd[i*4+1]*.59+gd[i*4+2]*.11;
+    const det=(cx,cy,rr)=>{const x0=Math.max(1,(cx-rr)*gw/IW|0),x1=Math.min(gw-2,(cx+rr)*gw/IW|0),y0=Math.max(1,(cy-rr)*gh/IH|0),y1=Math.min(gh-2,(cy+rr)*gh/IH|0);let s=0,n=0;
+      for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=y*gw+x;s+=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+gw]-L[i-gw]);n++}return n?s/n:0};
+    const cands=[];for(let k=0;k<400;k++){const x=R*1.2+Math.random()*(IW-R*2.4),y=R*1.2+Math.random()*(IH-R*2.4);cands.push({x,y,d:det(x,y,R)})}
+    cands.sort((a,b)=>b.d-a.d);const pool=cands.slice(0,Math.max(N*6,cands.length*.55|0)).sort(()=>Math.random()-.5);
+    const flat=cands.slice(-120);
+    const patch=(sx,sy,fn)=>{const c=document.createElement('canvas');c.width=c.height=2*R;const x=c.getContext('2d',{willReadFrequently:true});fn(x,sx,sy);return c};
+    const soft=c=>{const x=c.getContext('2d');x.globalCompositeOperation='destination-in';const gr=x.createRadialGradient(R,R,R*.62,R,R,R);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,2*R,2*R);return c};
+    const diffAmt=(c,cx,cy)=>{const a=ax.getImageData(cx-R*.6|0,cy-R*.6|0,R*1.2|0,R*1.2|0).data,tmp=document.createElement('canvas');tmp.width=tmp.height=2*R;const t=tmp.getContext('2d',{willReadFrequently:true});t.drawImage(A,cx-R,cy-R,2*R,2*R,0,0,2*R,2*R);t.drawImage(c,0,0);
+      const b=t.getImageData(R*.4|0,R*.4|0,R*1.2|0,R*1.2|0).data;let s=0;for(let i=0;i<a.length;i+=16)s+=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);return s/(a.length/16)/3};
+    const MODS={
+      kleur:(cx,cy)=>patch(cx,cy,(x)=>{x.drawImage(A,cx-R,cy-R,2*R,2*R,0,0,2*R,2*R);const d=x.getImageData(0,0,2*R,2*R),p=d.data,h=(140+Math.random()*80)*Math.PI/180,c=Math.cos(h),s=Math.sin(h);
+        const m=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.140,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072];
+        for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];p[i]=m[0]*r+m[1]*g+m[2]*b;p[i+1]=m[3]*r+m[4]*g+m[5]*b;p[i+2]=m[6]*r+m[7]*g+m[8]*b}x.putImageData(d,0,0)}),
+      weg:(cx,cy)=>{const ring=(x0,y0)=>{const d=ax.getImageData(Math.max(0,x0-R)|0,Math.max(0,y0-R)|0,2*R,2*R).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4*37){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return[r/n,g/n,b/n]};
+        let best=null,bd=1e9;for(let a=0;a<16;a++){const an=a/16*Math.PI*2,dist=R*(2+(a%2)*.6),sx=cx+Math.cos(an)*dist,sy=cy+Math.sin(an)*dist*.6;if(sx<R||sy<R||sx>IW-R||sy>IH-R)continue;
+          const dd=det(sx,sy,R);if(dd>14)continue;const c1=ring(sx,sy),c0=ring(cx,cy+R*1.6>IH-R?cy-R*1.6:cy+R*1.6),col=Math.abs(c1[0]-c0[0])+Math.abs(c1[1]-c0[1])+Math.abs(c1[2]-c0[2]);const cost=dd*2+col*.5;if(cost<bd){bd=cost;best={x:sx,y:sy}}}
+        if(!best||bd>90)return null;return patch(cx,cy,(x)=>{x.drawImage(A,best.x-R,best.y-R,2*R,2*R,0,0,2*R,2*R)})},
+      spiegel:(cx,cy)=>patch(cx,cy,(x)=>{x.translate(2*R,0);x.scale(-1,1);x.drawImage(A,cx-R,cy-R,2*R,2*R,0,0,2*R,2*R)})
+    };
+    const kinds=Object.keys(MODS);let tries=0;
+    for(const c of pool){if(diffs.length>=N||tries++>300)break;if(diffs.some(d=>Math.hypot(d.x-c.x,d.y-c.y)<R*2.7))continue;
+      const order=kinds.slice().sort(()=>Math.random()-.5);let pick=null;
+      for(const k of order){const p=MODS[k](c.x,c.y);if(!p)continue;soft(p);const a=diffAmt(p,c.x,c.y);if(a>(o.min||18)){pick=p;break}}
+      if(!pick)continue;bx.drawImage(pick,c.x-R,c.y-R);diffs.push({x:c.x,y:c.y,r:R})}
+  }
+  function render(){if(!A||dead)return;const port=stage.clientHeight>stage.clientWidth*1.05;wrap.style.flexDirection=port?'column':'row';
+    const W=stage.clientWidth-20,H=stage.clientHeight-20,ar=IW/IH;const w=Math.floor(port?Math.min(W,(H-10)/2*ar):Math.min((W-10)/2,H*ar)),h=Math.floor(w/ar);
+    wrap.innerHTML='';for(const src of [A,B]){const c=document.createElement('canvas');const dpr=Math.min(2,devicePixelRatio||1);c.width=w*dpr;c.height=h*dpr;c.style.cssText=`position:relative;inset:auto;width:${w}px;height:${h}px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:manipulation;flex:none`;
+      const x=c.getContext('2d');x.drawImage(src,0,0,c.width,c.height);const k=c.width/IW;x.lineWidth=Math.max(3,4*dpr);x.strokeStyle='#3cff8f';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=4;
+      for(const i of found){const d=diffs[i];x.beginPath();x.arc(d.x*k,d.y*k,d.r*k*1.05,0,7);x.stroke()}
+      c.addEventListener('pointerdown',e=>{const rc=c.getBoundingClientRect(),px=(e.clientX-rc.left)/rc.width*IW,py=(e.clientY-rc.top)/rc.height*IH;tapAt(px,py,c,e.clientX-rc.left,e.clientY-rc.top)});wrap.appendChild(c)}}
+  function tapAt(px,py,c,lx,ly){if(dead||found.size===diffs.length)return;let hit=-1,bd=1e9;diffs.forEach((d,i)=>{const dd=Math.hypot(px-d.x,py-d.y);if(dd<d.r*1.25&&dd<bd&&!found.has(i)){bd=dd;hit=i}});
+    if(hit<0){if(diffs.some((d,i)=>found.has(i)&&Math.hypot(px-d.x,py-d.y)<d.r*1.25))return;o.onWrong&&o.onWrong();const m=document.createElement('div');const r=c.getBoundingClientRect(),sr=stage.getBoundingClientRect();
+      m.textContent='✖';m.style.cssText=`position:absolute;left:${r.left-sr.left+lx-14}px;top:${r.top-sr.top+ly-18}px;font-size:28px;color:#ff4b6e;font-weight:900;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 3px #000`;stage.appendChild(m);setTimeout(()=>m.style.opacity=0,50);setTimeout(()=>m.remove(),900);return}
+    found.add(hit);tune([660,880]);render();o.onFound&&o.onFound(found.size,diffs.length);if(found.size===diffs.length)setTimeout(()=>{if(!dead)o.onWin&&o.onWin()},500)}
+  const api={get total(){return diffs.length},get diffs(){return diffs},IW:()=>IW,get ready(){return !!A},destroy(){dead=true;ro&&ro.disconnect();wrap.remove()}};stage._pd=api;return api;
+}
+function diffPhotos(){const l=PZ_FOTOS.filter(f=>!/foto1\.jpg$/.test(f.src)).map(f=>({src:f.src,n:f.n}));for(const s of pzOwn())l.push({src:s,n:'Eigen foto'});return l}
+
 const diffs={id:'verschillen',group:'klein',name:'Zoek de verschillen',sub:'Tik wat anders is in het rechter plaatje',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1d6"/><rect x="8" y="18" width="68" height="56" fill="#8fd3ff" stroke="#222" stroke-width="2"/><rect x="84" y="18" width="68" height="56" fill="#8fd3ff" stroke="#222" stroke-width="2"/><circle cx="24" cy="32" r="7" fill="#ffc400"/><circle cx="100" cy="32" r="7" fill="#ff4b3e"/><circle cx="100" cy="32" r="11" fill="none" stroke="#ff2d55" stroke-width="2.5"/><rect x="30" y="44" width="28" height="24" fill="#ff8c1a"/><rect x="106" y="44" width="28" height="24" fill="#ff8c1a"/></svg>`,
 start(stage){
-  stage.style.background='#fff1d6';let lvl=store.get('q_verschillen',1),pi=Math.random()*PICS.length|0,found,need,tS=performance.now(),ov;
+  stage.style.background='#fff1d6';let lvl=store.get('q_verschillen',1),pi=Math.random()*PICS.length|0,found,need,tS=performance.now(),ov,rk=0,pd=null,fi=store.get('q_vfoto',0);
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;gap:2vw;align-items:center;justify-content:center;padding:14px 14px 14px 100px';box.className='vbox';stage.appendChild(box);
-  function round(){const pic=PICS[pi];need=Math.min(7,2+lvl);found=new Set();tS=tS||performance.now();
+  function photoRound(){const L=diffPhotos(),f=L[fi%L.length];fi++;store.set('q_vfoto',fi);box.style.display='none';need=Math.min(5,2+lvl);info([['v-n','Gevonden: 0 / '+need],['v-l','Niveau '+lvl]]);
+    pd=photoDiff(stage,{src:f.src,n:need,r:Math.max(80,115-lvl*7),min:26,bg:'#fff1d6',onReady:n=>{need=n;setInfo('v-n','Gevonden: 0 / '+n)},onFound:(k,n)=>setInfo('v-n','Gevonden: '+k+' / '+n),onWrong:()=>beep(220,.12,'triangle',.08),onWin:win,onError:()=>{pd.destroy();pd=null;box.style.display='';round()}})}
+  function round(){if(true){photoRound();return}box.style.display='';const pic=PICS[pi];need=Math.min(7,2+lvl);found=new Set();tS=tS||performance.now();
     const tmp=document.createElement('div');tmp.style.cssText='position:absolute;left:-9999px;top:0;width:400px;visibility:hidden';tmp.innerHTML=picSVG(pic,true);stage.appendChild(tmp);
     const BB={};tmp.querySelectorAll('[data-i]').forEach(n=>{try{BB[n.dataset.i]=n.getBBox()}catch(e){}});tmp.remove();
     const apart=(a,b)=>{const A=BB[a],B=BB[b];if(!A||!B)return true;const m=14;return A.x+A.width+m<B.x||B.x+B.width+m<A.x||A.y+A.height+m<B.y||B.y+B.height+m<A.y};
@@ -1417,8 +1471,8 @@ start(stage){
       if(found.size===need)setTimeout(win,600)}))}
   function win(){const sec=Math.round((performance.now()-tS)/1000);lvl=Math.min(5,lvl+1);store.set('q_verschillen',lvl);
     ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Alles gevonden!</h3>${sb('verschillen:'+need+' verschillen',sec,true,' sec')}<button class="big">Volgende plaat</button>`);party(stage,'Alles gevonden!','Knap gezocht!');
-    ov.querySelector('button').onclick=()=>{ov.remove();pi=(pi+1)%PICS.length;tS=performance.now();round()}}
-  round();return()=>{stage.style.background=''};
+    ov.querySelector('button').onclick=()=>{ov.remove();if(pd){pd.destroy();pd=null}else pi=(pi+1)%PICS.length;tS=performance.now();round()}}
+  round();return()=>{stage.style.background='';pd&&pd.destroy()};
 }};
 
 /* ================= Galgje (8+) ================= */
@@ -2265,65 +2319,17 @@ PICS.push(
 );
 
 /* ================= Zoek de verschillen PRO (8+): 10 verschillen, getekend uit losse voorwerpen ================= */
-const diffsPro={id:'verschillen-pro',group:'groot',name:'Zoek de 10 verschillen',sub:'Pittige platen, subtiele verschillen, op tijd',tag:'8+',
+const diffsPro={id:'verschillen-pro',group:'groot',name:'Zoek de 10 verschillen',sub:'Twee foto’s, tien kleine verschillen, op tijd',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="6" y="16" width="70" height="66" rx="4" fill="#101a3c" stroke="#00beff" stroke-opacity=".5"/><rect x="84" y="16" width="70" height="66" rx="4" fill="#101a3c" stroke="#00beff" stroke-opacity=".5"/><circle cx="28" cy="40" r="10" fill="#c77dff"/><ellipse cx="28" cy="40" rx="16" ry="4" fill="none" stroke="#ffe27a" stroke-width="2" transform="rotate(-20 28 40)"/><circle cx="106" cy="40" r="10" fill="#3cff8f"/><ellipse cx="106" cy="40" rx="16" ry="4" fill="none" stroke="#ffe27a" stroke-width="2" transform="rotate(-20 106 40)"/><circle cx="106" cy="40" r="17" fill="none" stroke="#3cff8f" stroke-width="2.5"/><text x="80" y="96" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="11" fill="#ff7a1a">3 / 10</text></svg>`,
-start(stage){
-  const K='#0b0e14',PAL=['#ff7a1a','#00beff','#3cff8f','#ffe27a','#c77dff','#ff4b6e','#ffffff','#35e8d8'];
-  const D=s=>`<g class="d">${s}</g>`;
-  const OBJ={
-    planeet:[1,c=>`<circle r="20" fill="${c}"/>${D('<circle cx="-7" cy="-6" r="5" fill="rgba(0,0,0,.25)"/>')}<ellipse rx="32" ry="7" fill="none" stroke="#ffe27a" stroke-width="3" transform="rotate(-22)"/>`],
-    raket:[1,c=>`<g transform="rotate(25)"><path d="M0-28q12 12 12 34v10h-24v-10q0-22 12-34z" fill="${c}"/>${D('<circle cy="-6" r="5" fill="#35e8d8"/>')}<path d="M-12 8l-8 14h8zM12 8l8 14h-8z" fill="#ff4b6e"/><path d="M-6 16h12l-6 14z" fill="#ffe27a"/></g>`],
-    ufo:[0,c=>`<ellipse cy="-6" rx="11" ry="10" fill="#35e8d8" opacity=".8"/><ellipse rx="28" ry="9" fill="${c}"/>${D('<circle cx="-14" cy="2" r="3" fill="#ffe27a"/><circle cy="4" r="3" fill="#ffe27a"/><circle cx="14" cy="2" r="3" fill="#ffe27a"/>')}`],
-    maan:[1,c=>`<path d="M6-22a22 22 0 1 0 14 34a18 18 0 0 1-14-34z" fill="${c}"/>${D('<circle cx="-6" cy="4" r="3" fill="rgba(0,0,0,.2)"/>')}`],
-    komeet:[1,c=>`<path d="M-26 18L6-6l6 8z" fill="${c}" opacity=".5"/><circle cx="10" cy="-8" r="9" fill="${c}"/>`],
-    ster:[0,c=>`<path d="M0-20l6 13 14 1-11 9 4 14-13-8-13 8 4-14-11-9 14-1z" fill="${c}"/>`],
-    satelliet:[0,c=>`<rect x="-7" y="-7" width="14" height="14" fill="${c}"/><rect x="-28" y="-5" width="18" height="10" fill="#00beff"/><rect x="10" y="-5" width="18" height="10" fill="#00beff"/>${D('<path d="M0-7v-10" stroke="#fff" stroke-width="2"/><circle cy="-18" r="2.5" fill="#ff4b6e"/>')}`],
-    flat:[0,c=>`<rect x="-16" y="-28" width="32" height="56" fill="${c}"/>${D('<rect x="-11" y="-22" width="8" height="8" fill="#ffe27a"/>')}<rect x="3" y="-22" width="8" height="8" fill="#ffe27a"/><rect x="-11" y="-8" width="8" height="8" fill="#ffe27a"/><rect x="3" y="-8" width="8" height="8" fill="#1c2a5a"/><rect x="-4" y="12" width="8" height="16" fill="#1c2a5a"/>`],
-    auto:[1,c=>`<path d="M-26 8v-10l8-2 6-10h18l8 10h12v12z" fill="${c}"/><circle cx="-14" cy="9" r="5" fill="#222" stroke="#888" stroke-width="2"/><circle cx="14" cy="9" r="5" fill="#222" stroke="#888" stroke-width="2"/>${D('<circle cx="24" cy="0" r="2.5" fill="#ffe27a"/>')}`],
-    lantaarn:[1,c=>`<path d="M-4 28V-20h14" stroke="#8a8f99" stroke-width="3" fill="none"/><path d="M4-20h12l-2 7h-8z" fill="${c}"/>${D('<circle cx="10" cy="-10" r="5" fill="#ffe27a" opacity=".6"/>')}`],
-    boom:[0,c=>`<rect x="-3" y="4" width="6" height="22" fill="#8b5a2b"/><circle cy="-6" r="18" fill="${c}"/>${D('<circle cx="6" cy="-10" r="3" fill="#ff4b6e"/>')}`],
-    kat:[1,c=>`<ellipse cy="10" rx="12" ry="10" fill="${c}"/><circle cy="-6" r="9" fill="${c}"/><path d="M-8-12l2-9 5 6zM8-12l-2-9-5 6z" fill="${c}"/><path d="M12 14q14-2 10-18" stroke="${c}" stroke-width="4" fill="none" stroke-linecap="round"/>${D('<circle cx="-3" cy="-7" r="1.6" fill="#3cff8f"/><circle cx="3" cy="-7" r="1.6" fill="#3cff8f"/>')}`],
-    vis:[1,c=>`<path d="M-22 0q16-16 34 0q-18 16-34 0zM12 0l12-10v20z" fill="${c}"/>${D('<circle cx="-12" cy="-2" r="2.5" fill="#fff"/>')}<path d="M-2-8v16" stroke="rgba(0,0,0,.25)" stroke-width="2"/>`],
-    krab:[0,c=>`<ellipse rx="16" ry="10" fill="${c}"/><path d="M-16-2l-10-10M16-2l10-10M-12 8l-8 8M12 8l8 8" stroke="${c}" stroke-width="3"/>${D('<circle cx="-5" cy="-11" r="2.5" fill="#fff"/><circle cx="5" cy="-11" r="2.5" fill="#fff"/>')}`],
-    schelp:[0,c=>`<path d="M0 16L-18-4a18 18 0 0 1 36 0z" fill="${c}"/>${D('<path d="M0 16V-18M0 16L-10-14M0 16L10-14" stroke="rgba(0,0,0,.25)" stroke-width="2"/>')}`],
-    kwal:[0,c=>`<path d="M-16 0a16 16 0 0 1 32 0z" fill="${c}" opacity=".85"/><path d="M-10 0q-4 10 0 20M0 0q4 10 0 22M10 0q-4 10 0 20" stroke="${c}" stroke-width="2.5" fill="none"/>`],
-    zeewier:[1,c=>`<path d="M-4 28q-10-14 0-28t2-28q10 14 2 28t4 28z" fill="${c}"/>`],
-    paddo:[0,c=>`<rect x="-5" y="0" width="10" height="16" rx="3" fill="#f2e6d0"/><path d="M-20 2a20 18 0 0 1 40 0z" fill="${c}"/>${D('<circle cx="-8" cy="-6" r="3" fill="#fff"/><circle cx="6" cy="-10" r="3" fill="#fff"/>')}`],
-    vogel:[1,c=>`<ellipse rx="14" ry="10" fill="${c}"/><circle cx="12" cy="-8" r="7" fill="${c}"/><path d="M18-8l8 2-8 3z" fill="#ffe27a"/><path d="M-4-4q-14-8-16 4z" fill="rgba(0,0,0,.2)"/>${D('<circle cx="13" cy="-10" r="1.8" fill="#000"/>')}`],
-    bloem:[0,c=>`<path d="M0 6v22" stroke="#3cff8f" stroke-width="3"/>${[0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*9).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*9-4).toFixed(1)}" r="7" fill="${c}"/>`).join('')}${D('<circle cy="-4" r="5" fill="#ffe27a"/>')}`],
-    huisje:[1,c=>`<rect x="-18" y="-6" width="36" height="30" fill="${c}"/><path d="M-22-6L0-26 22-6z" fill="#ff4b6e"/><rect x="8" y="-24" width="6" height="12" fill="#8a8f99"/>${D('<rect x="-12" y="2" width="10" height="10" fill="#ffe27a"/>')}<rect x="4" y="6" width="9" height="18" fill="#8b5a2b"/>`]};
-  const THEMES=[{n:'Ruimte',bg:'#0a1030',o:['planeet','raket','ufo','maan','komeet','ster','satelliet','ster']},{n:'Stad',bg:'#141c3a',o:['flat','auto','lantaarn','boom','kat','flat','maan','ster']},
-    {n:'Onderwater',bg:'#073a5a',o:['vis','krab','schelp','kwal','zeewier','vis','ster']},{n:'Bos',bg:'#10301e',o:['boom','paddo','vogel','bloem','huisje','boom','maan']}];
-  const VW=480,VH=320;let plaat=store.get('q_vpro',0),scene,diffs,found,t0,pen,tick,busy,ov;
-  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;background:#0b0e14';stage.appendChild(wrap);
-  function build(){const th=THEMES[plaat%THEMES.length],items=[],GX=6,GY=4,cw=VW/GX,ch=VH/GY;
-    for(let gy=0;gy<GY;gy++)for(let gx=0;gx<GX;gx++){const k=th.o[Math.random()*th.o.length|0];items.push({k,x:gx*cw+cw/2+(Math.random()-.5)*cw*.25,y:gy*ch+ch/2+(Math.random()-.5)*ch*.2,s:.85+Math.random()*.35,c:PAL[Math.random()*PAL.length|0]})}
-    const bits=Array.from({length:40},()=>`<circle cx="${(Math.random()*VW).toFixed(0)}" cy="${(Math.random()*VH).toFixed(0)}" r="${(Math.random()*1.6+.4).toFixed(1)}" fill="#fff" opacity="${(Math.random()*.5+.2).toFixed(2)}"/>`).join('');
-    const ids=items.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,10);
-    diffs=ids.map((i,n)=>{const it=items[i],ty=['kleur','weg','detail','groot','spiegel','schuif'];let t=ty[n%ty.length];
-      if(t==='spiegel'&&!OBJ[it.k][0])t='kleur';if(t==='detail'&&!OBJ[it.k][1]('#000').includes('class="d"'))t='groot';
-      let c2;do{c2=PAL[Math.random()*PAL.length|0]}while(c2===it.c);return{i,t,c2}});
-    scene={th,items,bits};found=new Set();pen=0;busy=false;render();t0=performance.now();clearInterval(tick);
-    tick=setInterval(()=>setInfo('vp-t','⏱ '+Math.round((performance.now()-t0)/1000+pen)),500);info([['vp-n','0 / 10'],['vp-t','⏱ 0'],['vp-p','Plaat '+(plaat+1)]])}
-  function svg(alt){const{th,items,bits}=scene;return`<svg viewBox="0 0 ${VW} ${VH}" style="width:100%;height:100%;display:block;background:${th.bg};border-radius:10px">${bits}${items.map((it,i)=>{
-      const d=alt&&diffs.find(q=>q.i===i);let c=it.c,s=it.s,x=it.x,y=it.y,fx=1,op=1;let inner;
-      if(d){if(d.t==='kleur')c=d.c2;if(d.t==='weg')op=0;if(d.t==='groot')s*=1.35;if(d.t==='spiegel')fx=-1;if(d.t==='schuif'){x+=14;y-=8}}
-      inner=OBJ[it.k][1](c);if(d&&d.t==='detail')inner=inner.replace('<g class="d">','<g class="d" opacity="0">');
-      return`<g data-i="${i}" opacity="${op}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*fx).toFixed(2)} ${s.toFixed(2)})" stroke="${K}" stroke-width="1.2">${inner}</g>`}).join('')}
-      ${[...found].map(i=>{const it=scene.items[i];return`<circle cx="${it.x}" cy="${it.y}" r="${36*it.s}" fill="none" stroke="#3cff8f" stroke-width="4"/>`}).join('')}</svg>`}
-  function render(){const port=stage.clientHeight>stage.clientWidth;wrap.style.flexDirection=port?'column':'row';
-    const W=stage.clientWidth-20,H=stage.clientHeight-20,r=VW/VH;let w=port?Math.min(W,(H-10)/2*r):Math.min((W-10)/2,H*r);
-    wrap.innerHTML=[0,1].map(a=>`<div data-a="${a}" style="width:${w}px;height:${w/r}px;flex:none">${svg(a)}</div>`).join('');
-    wrap.querySelectorAll('svg').forEach(s=>s.addEventListener('pointerdown',e=>{if(busy)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(s.getScreenCTM().inverse());
-      const hit=diffs.find(d=>{const it=scene.items[d.i];return Math.hypot(p.x-it.x,p.y-it.y)<32*it.s+6});
-      if(!hit||found.has(hit.i)){if(!hit){pen+=5;beep(160,.2,'sawtooth',.06);s.insertAdjacentHTML('beforeend',`<g><path d="M${p.x-10} ${p.y-10}l20 20M${p.x+10} ${p.y-10}l-20 20" stroke="#ff4b6e" stroke-width="5" stroke-linecap="round"/><animate attributeName="opacity" from="1" to="0" dur=".8s" fill="freeze"/></g>`)}return}
-      found.add(hit.i);tune([660,880]);setInfo('vp-n',found.size+' / 10');render();if(found.size===10)win()}))}
-  function win(){busy=true;clearInterval(tick);const sec=Math.round((performance.now()-t0)/1000+pen);plaat++;store.set('q_vpro',plaat);tune([523,659,784,1047,1319]);
-    setTimeout(()=>{ov=overlay(stage,`<h3>Alle 10 gevonden!</h3><p>${sec} seconden${pen?` (incl. ${pen} strafseconden)`:''}</p>${sb('verschillen-pro',sec,true,' sec')}<button class="big">Volgende plaat</button>`);ov.querySelector('button').onclick=()=>{ov.remove();build()}},700)}
-  ov=overlay(stage,`<h3>Zoek de 10 verschillen</h3><p>Er zijn 10 verschillen tussen de twee platen: een andere kleur, iets dat weg is, groter, gespiegeld of verschoven. Een verkeerde tik kost 5 strafseconden!</p>${board('verschillen-pro',' sec')}<button class="big">Start</button>`);
+start(stage){let plaat=store.get('q_vpro',0),pd=null,t0=0,pen=0,tick,ov,total=10;const L=diffPhotos();
+  function build(){if(pd)pd.destroy();const f=L[plaat%L.length];pen=0;clearInterval(tick);info([['vp-n','0 / 10'],['vp-t','⏱ 0']]);
+    pd=photoDiff(stage,{src:f.src,n:10,r:50,min:14,bg:'#0b0e14',onReady:n=>{total=n;setInfo('vp-n','0 / '+n);t0=performance.now();tick=setInterval(()=>setInfo('vp-t','⏱ '+Math.round((performance.now()-t0)/1000+pen)),500)},
+      onWrong:()=>{pen+=5;beep(160,.2,'sawtooth',.06)},onFound:(k,n)=>setInfo('vp-n',k+' / '+n),onWin:win,onError:()=>{plaat++;build()}})}
+  function win(){clearInterval(tick);const sec=Math.round((performance.now()-t0)/1000+pen);plaat++;store.set('q_vpro',plaat);tune([523,659,784,1047,1319]);
+    setTimeout(()=>{ov=overlay(stage,`<h3>Alle ${total} gevonden!</h3><p>${sec} seconden${pen?` (incl. ${pen} strafseconden)`:''}</p>${sb('verschillen-pro',sec,true,' sec')}<button class="big">Volgende foto</button>`);ov.querySelector('button').onclick=()=>{ov.remove();build()}},700)}
+  ov=overlay(stage,`<h3>Zoek de 10 verschillen</h3><p>Twee dezelfde foto's, maar in de rechter zijn 10 kleine dingen anders: een andere kleur, iets weg, lichter of donkerder, of gespiegeld. Tik ze aan in een van de twee foto's. Een verkeerde tik kost 5 strafseconden!</p>${board('verschillen-pro',' sec')}<button class="big">Start</button>`);
   ov.querySelector('button').onclick=()=>{ov.remove();build()};
-  const ro=new ResizeObserver(()=>{if(scene)render()});ro.observe(stage);
-  return()=>{clearInterval(tick);ro.disconnect()};
+  return()=>{clearInterval(tick);pd&&pd.destroy()};
 }};
 
 /* ================= Escape-kamer (8+): puzzels die na elkaar opengaan ================= */
