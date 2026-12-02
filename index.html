@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 54 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 55</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -3013,6 +3013,10 @@ async function start(){
 }
 if(window.vdkIk)start();
 else{let klaar=false;const ga=()=>{if(!klaar){klaar=true;start()}};addEventListener('vdk-ingelogd',ga);setTimeout(()=>{if(document.documentElement.classList.contains('vdk-ok'))ga()},4000)}
+</script>
+<script>
+// Knop "Zoek naar updates" en automatisch herladen bij een nieuwere versie (gedeeld bestand van familie: /updates.js).
+import('../updates.js').then(m=>m.updates({huidig:Number(document.getElementById('versieNr').textContent.match(/\d+/)[0]),bron:'index.html',patroon:/id="versieNr">Versie (\d+)/,knop:document.getElementById('updates'),sleutel:'games'})).catch(()=>{});
 </script>
 </body>
 </html>
