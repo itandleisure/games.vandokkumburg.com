@@ -244,7 +244,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 43 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 45 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2650,6 +2650,75 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}}catch(e){}
 }
+</script>
+<!-- Speeltijd: dagtegoed voor kinderen, aftellen tijdens het spelen, op = eerst even leren. Werkt ook offline. -->
+<style>
+#stBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.14);border-radius:18px;padding:8px 16px;margin:0 0 14px;font-size:19px;font-weight:700}
+#stBanner[hidden],#stPill[hidden]{display:none}
+#stBanner a{color:var(--sun)}
+#stPill.laag{background:var(--red)}
+#stOp{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:rgba(16,32,90,.97)}
+#stOp[hidden]{display:none}
+#stOp .groot{font-size:84px;line-height:1}
+#stOp h3{margin:0;font-size:clamp(30px,6vw,48px);font-weight:800;color:var(--sun)}
+#stOp p{margin:0;font-size:20px;max-width:30em}
+#stOp a.big,#stOp button{background:var(--sun);color:#22223a;font-weight:800;font-size:24px;border-radius:20px;padding:14px 28px;text-decoration:none}
+#stOp button.zacht{background:rgba(255,255,255,.16);color:#fff;font-size:18px;padding:10px 20px}
+#stToast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:70;background:var(--sun);color:#22223a;font-weight:800;font-size:22px;border-radius:20px;padding:12px 24px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#stToast[hidden]{display:none}
+</style>
+<div id="stOp" hidden role="dialog" aria-modal="true">
+  <div class="groot">📚</div>
+  <h3>Eerst even leren!</h3>
+  <p id="stUitleg"></p>
+  <a class="big" href="https://familie.vandokkumburg.com/leren/">📚 Naar Leren</a>
+  <button class="zacht" id="stSluit">Terug naar het menu</button>
+</div>
+<div id="stToast" hidden></div>
+<script type="module">
+const $=s=>document.querySelector(s);
+const top=$('#home .top');const banner=document.createElement('div');banner.id='stBanner';banner.hidden=true;top.after(banner);
+const pill=document.createElement('span');pill.id='stPill';pill.className='pill';pill.hidden=true;$('#gtitle').after(pill);
+const mmss=sec=>{sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const inSpel=()=>$('#game').classList.contains('on');
+let toastT=0;function toast(t){const e=$('#stToast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
+function zeg(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function tune(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t=a.currentTime+i*.12;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+
+async function start(){
+  let st=null;
+  try{st=await (await import('https://familie.vandokkumburg.com/speeltijd.js')).speeltijd()}catch(e){console.warn('Speeltijd niet beschikbaar',e)}
+  if(!st)return;
+  let vorige=st.stand(),gewaarschuwd=false;
+  function blokkeer(s){
+    $('#stUitleg').textContent=s.maxBereikt?'Je speeltijd voor vandaag is op. Morgen mag je weer!':`Je speeltijd is op. Doe ${s.nogGoed} oefeningen goed in Leren, dan krijg je ${s.minPerBeloning} minuten extra.`;
+    $('#stOp').hidden=false;
+  }
+  function teken(s){
+    if(!s.beperkt){banner.hidden=true;pill.hidden=true;$('#stOp').hidden=true;return}
+    const op=s.tegoedSec<=0;
+    banner.hidden=false;
+    banner.innerHTML=op?`📚 Speeltijd op. <a href="https://familie.vandokkumburg.com/leren/">Verdien minuten bij Leren</a>`
+      :`🎮 Nog ${mmss(s.tegoedSec)} speeltijd`+(s.maxBereikt?'':` · <small>${s.nogGoed} goed in Leren = +${s.minPerBeloning} min</small>`);
+    pill.hidden=false;pill.textContent='⏱ '+mmss(s.tegoedSec);pill.classList.toggle('laag',s.tegoedSec<=60);
+    if(op&&inSpel()){location.hash='';blokkeer(s);zeg('Je speeltijd is op. Eerst even leren!')}
+    if(!op&&vorige.beperkt&&vorige.tegoedSec<=0){$('#stOp').hidden=true;toast('🎉 Je mag weer gamen!');tune();zeg('Je mag weer gamen!')}
+    if(s.tegoedSec>60)gewaarschuwd=false;
+    if(!op&&s.tegoedSec<=60&&inSpel()&&!gewaarschuwd){gewaarschuwd=true;toast('⏱ Nog 1 minuut!');zeg('Nog één minuut')}
+    vorige=s;
+  }
+  st.op(teken);teken(st.stand());
+  // Een spel openen terwijl de tijd op is: terug naar het menu
+  const poort=()=>{const s=st.stand();if(s.beperkt&&s.tegoedSec<=0&&inSpel()){location.hash='';blokkeer(s)}};
+  addEventListener('hashchange',()=>setTimeout(poort));setTimeout(poort);
+  $('#stSluit').onclick=()=>{$('#stOp').hidden=true};
+  // Elke seconde dat er een spel open staat en het scherm aan is, telt mee
+  let laatst=Date.now();
+  setInterval(()=>{const nu=Date.now(),d=Math.min(5,(nu-laatst)/1000);laatst=nu;
+    if(inSpel()&&document.visibilityState==='visible')st.gebruik(d);else teken(st.stand())},1000);
+}
+if(window.vdkIk)start();
+else{let klaar=false;const ga=()=>{if(!klaar){klaar=true;start()}};addEventListener('vdk-ingelogd',ga);setTimeout(()=>{if(document.documentElement.classList.contains('vdk-ok'))ga()},4000)}
 </script>
 </body>
 </html>
