@@ -50,12 +50,6 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 /* Spelbalk */
 .bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-left));background:var(--bg2)}
 .bar h2{margin:0;font-size:24px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.speeltijd.bijna{background:#ff5a4e}
-#tijd-op{position:fixed;inset:0;z-index:50;background:rgba(10,20,50,.85);display:grid;place-items:center;padding:20px}
-#tijd-op .kaart{background:#fff;color:#1b2130;border-radius:24px;padding:28px;max-width:440px;text-align:center;font-size:19px}
-#tijd-op h3{font-size:30px;margin:6px 0}
-#tijd-op a,#tijd-op button{display:inline-block;margin:10px 6px 0;padding:14px 22px;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
-#tijd-op a{background:#19c37d;color:#fff}#tijd-op button{background:#e8ecf3;color:#1b2130}
 .pill{background:rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;font-weight:700;font-size:18px;white-space:nowrap}
 .stage{position:relative;flex:1;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -240,7 +234,6 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   <div class="top">
     <button class="buddy-home" id="buddy" aria-label="Zeg hoi"></button><div class="hgroup"><h1 id="htitle">Kies een <span>spel!</span></h1><p id="hsub"></p></div>
     <div class="sp"></div>
-    <span class="round speeltijd" id="tijd-home" hidden title="Speeltijd vandaag"></span>
     <a class="round" href="https://familie.vandokkumburg.com/" aria-label="Naar de familiepagina" title="Familie" style="text-decoration:none;font-size:24px">🏠</a>
     <button class="round" id="who" aria-label="Wie speelt er?" style="font-size:18px"></button>
     <button class="round" id="rec" aria-label="Records"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg></button>
@@ -251,7 +244,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 43 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 44 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -262,7 +255,6 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
     </button>
     <h2 id="gtitle"></h2>
     <div id="ginfo" style="display:flex;gap:8px"></div>
-    <span class="pill speeltijd" id="tijd-spel" hidden></span>
   </div>
   <div class="stage" id="stage"></div>
 </section>
@@ -2597,47 +2589,13 @@ const setTab=t=>{if(tab===t)return;tab=t;store.set('tab',tab);beep(600,.05,'tria
 for(const t of['klein','groot','online']){const b=$('#tab-'+t);b.addEventListener('click',e=>{e.preventDefault();setTab(t)});b.addEventListener('touchend',e=>{e.preventDefault();setTab(t)},{passive:false})}
 $('#buddy').onclick=()=>{const b=$('#buddy');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(tab==='groot'){tune([392,523,784]);say('Klaar voor de start? Go!')}else{beep(700,.08,'square');setTimeout(()=>beep(900,.1,'square'),120);say('Woef woef! Hoi, ik ben Zoë!')}};
 renderHome();
-/* ================= Speeltijd ================= */
-/* Kinderen spelen 30 minuten per dag. Extra minuten verdienen ze in Leren met een vol stickerboek
-   (Leren schrijft die in localStorage 'vdk-speeltijd'; Leren en Games draaien allebei op familie.vandokkumburg.com).
-   Ouders spelen onbeperkt. Alleen de tijd dat een spel open staat telt mee. */
-const Speeltijd=(()=>{
-  const KEY='vdk-speeltijd',BASIS=30*60;
-  const ik=()=>{if(window.vdkIk)return window.vdkIk;try{return JSON.parse(localStorage.getItem('vdk-toegang'))}catch(e){return null}};
-  const vandaag=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-  const telt=()=>{const i=ik();return !!(i&&i.rol==='kind'&&i.id)};
-  function lees(){let a={};try{a=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const i=ik(),m=a[i.id]||{bonus:0,log:[]};
-    if(m.dag!==vandaag()){m.dag=vandaag();m.gebruikt=0}return[a,m]}
-  function schrijf(a,m){a[ik().id]=m;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
-  function over(){if(!telt())return Infinity;const[,m]=lees();return Math.round(Math.max(0,BASIS-(m.gebruikt||0))+Math.max(0,(m.bonus||0)*60))}
-  function tik(){if(!telt())return;const[a,m]=lees();if((m.gebruikt||0)<BASIS)m.gebruikt=(m.gebruikt||0)+1;else m.bonus=Math.max(0,(m.bonus||0)-1/60);schrijf(a,m)}
-  function tekst(sec){const min=Math.ceil(sec/60);return '⏱️ '+min+' min'}
-  function toon(){const sec=over();for(const id of['tijd-home','tijd-spel']){const el=$('#'+id);if(!el)continue;
-      if(sec===Infinity){el.hidden=true;continue}el.hidden=false;el.textContent=tekst(sec);el.classList.toggle('bijna',sec<=120)}}
-  function op(){if($('#tijd-op'))return;const d=document.createElement('div');d.id='tijd-op';
-    d.innerHTML=`<div class="kaart"><div style="font-size:56px">⏰</div><h3>De speeltijd is op!</h3><p>Je hebt vandaag lekker gespeeld. Morgen heb je weer 30 minuten.</p>
-      <p><b>Wil je nu extra tijd?</b> Speel stickers vrij in <b>Leren</b>: een vol stickerboek = 15 minuten extra!</p>
-      <p style="color:#667;font-style:italic">🇪🇸 Se acabó el tiempo de juego. Llena tu álbum en Leren para 15 minutos más.</p>
-      <a href="https://familie.vandokkumburg.com/leren/">📚 Naar Leren</a><button>OK</button></div>`;
-    document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();try{say('De speeltijd is op voor vandaag.')}catch(e){}}
-  let gewaarschuwd=false;
-  setInterval(()=>{const inSpel=$('#game').classList.contains('on');
-    if(inSpel&&document.visibilityState==='visible'&&telt()){tik();const sec=over();
-      if(sec<=60&&sec>0&&!gewaarschuwd){gewaarschuwd=true;try{say('Nog één minuut!')}catch(e){}}
-      if(sec<=0){location.hash='';op()}}
-    toon()},1000);
-  addEventListener('vdk-ingelogd',toon);addEventListener('storage',toon);addEventListener('focus',toon);setTimeout(toon);
-  return{over,op,toon};
-})();
-
 let stop=null;
 function route(){
   if(stop){stop();stop=null}
   const stage=$('#stage');stage.innerHTML='';$('#ginfo').innerHTML='';
   const h=location.hash.slice(1);
   if(h==='klein'||h==='groot'||h==='online'){if(tab!==h){tab=h;store.set('tab',tab);renderHome()}history.replaceState(null,'',location.pathname+location.search)}
-  let g=GAMES.find(g=>g.id===location.hash.slice(1));
-  if(g&&Speeltijd.over()<=0){Speeltijd.op();history.replaceState(null,'',location.pathname+location.search);g=null}
+  const g=GAMES.find(g=>g.id===location.hash.slice(1));
   $('#home').classList.toggle('on',!g);$('#game').classList.toggle('on',!!g);
   document.body.classList.toggle('pro',g?g.group==='groot':tab==='groot');
   const ob=document.querySelector('.buddy-game');if(ob)ob.remove();
@@ -2685,6 +2643,75 @@ document.addEventListener('dblclick',e=>e.preventDefault());
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{});
   let reloaded=false;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!reloaded){reloaded=true;location.reload()}})}}catch(e){}
 }
+</script>
+<!-- Speeltijd: dagtegoed voor kinderen, aftellen tijdens het spelen, op = eerst even leren. Werkt ook offline. -->
+<style>
+#stBanner{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.14);border-radius:18px;padding:8px 16px;margin:0 0 14px;font-size:19px;font-weight:700}
+#stBanner[hidden],#stPill[hidden]{display:none}
+#stBanner a{color:var(--sun)}
+#stPill.laag{background:var(--red)}
+#stOp{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;background:rgba(16,32,90,.97)}
+#stOp[hidden]{display:none}
+#stOp .groot{font-size:84px;line-height:1}
+#stOp h3{margin:0;font-size:clamp(30px,6vw,48px);font-weight:800;color:var(--sun)}
+#stOp p{margin:0;font-size:20px;max-width:30em}
+#stOp a.big,#stOp button{background:var(--sun);color:#22223a;font-weight:800;font-size:24px;border-radius:20px;padding:14px 28px;text-decoration:none}
+#stOp button.zacht{background:rgba(255,255,255,.16);color:#fff;font-size:18px;padding:10px 20px}
+#stToast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:70;background:var(--sun);color:#22223a;font-weight:800;font-size:22px;border-radius:20px;padding:12px 24px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#stToast[hidden]{display:none}
+</style>
+<div id="stOp" hidden role="dialog" aria-modal="true">
+  <div class="groot">📚</div>
+  <h3>Eerst even leren!</h3>
+  <p id="stUitleg"></p>
+  <a class="big" href="https://familie.vandokkumburg.com/leren/">📚 Naar Leren</a>
+  <button class="zacht" id="stSluit">Terug naar het menu</button>
+</div>
+<div id="stToast" hidden></div>
+<script type="module">
+const $=s=>document.querySelector(s);
+const top=$('#home .top');const banner=document.createElement('div');banner.id='stBanner';banner.hidden=true;top.after(banner);
+const pill=document.createElement('span');pill.id='stPill';pill.className='pill';pill.hidden=true;$('#gtitle').after(pill);
+const mmss=sec=>{sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+const inSpel=()=>$('#game').classList.contains('on');
+let toastT=0;function toast(t){const e=$('#stToast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500)}
+function zeg(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function tune(){try{const a=new (window.AudioContext||window.webkitAudioContext)();[523,659,784,1047].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t=a.currentTime+i*.12;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
+
+async function start(){
+  let st=null;
+  try{st=await (await import('https://familie.vandokkumburg.com/speeltijd.js')).speeltijd()}catch(e){console.warn('Speeltijd niet beschikbaar',e)}
+  if(!st)return;
+  let vorige=st.stand(),gewaarschuwd=false;
+  function blokkeer(s){
+    $('#stUitleg').textContent=s.maxBereikt?'Je speeltijd voor vandaag is op. Morgen mag je weer!':`Je speeltijd is op. Doe ${s.nogGoed} oefeningen goed in Leren, dan krijg je ${s.minPerBeloning} minuten extra.`;
+    $('#stOp').hidden=false;
+  }
+  function teken(s){
+    if(!s.beperkt){banner.hidden=true;pill.hidden=true;$('#stOp').hidden=true;return}
+    const op=s.tegoedSec<=0;
+    banner.hidden=false;
+    banner.innerHTML=op?`📚 Speeltijd op. <a href="https://familie.vandokkumburg.com/leren/">Verdien minuten bij Leren</a>`
+      :`🎮 Nog ${mmss(s.tegoedSec)} speeltijd`+(s.maxBereikt?'':` · <small>${s.nogGoed} goed in Leren = +${s.minPerBeloning} min</small>`);
+    pill.hidden=false;pill.textContent='⏱ '+mmss(s.tegoedSec);pill.classList.toggle('laag',s.tegoedSec<=60);
+    if(op&&inSpel()){location.hash='';blokkeer(s);zeg('Je speeltijd is op. Eerst even leren!')}
+    if(!op&&vorige.beperkt&&vorige.tegoedSec<=0){$('#stOp').hidden=true;toast('🎉 Je mag weer gamen!');tune();zeg('Je mag weer gamen!')}
+    if(s.tegoedSec>60)gewaarschuwd=false;
+    if(!op&&s.tegoedSec<=60&&inSpel()&&!gewaarschuwd){gewaarschuwd=true;toast('⏱ Nog 1 minuut!');zeg('Nog één minuut')}
+    vorige=s;
+  }
+  st.op(teken);teken(st.stand());
+  // Een spel openen terwijl de tijd op is: terug naar het menu
+  const poort=()=>{const s=st.stand();if(s.beperkt&&s.tegoedSec<=0&&inSpel()){location.hash='';blokkeer(s)}};
+  addEventListener('hashchange',()=>setTimeout(poort));setTimeout(poort);
+  $('#stSluit').onclick=()=>{$('#stOp').hidden=true};
+  // Elke seconde dat er een spel open staat en het scherm aan is, telt mee
+  let laatst=Date.now();
+  setInterval(()=>{const nu=Date.now(),d=Math.min(5,(nu-laatst)/1000);laatst=nu;
+    if(inSpel()&&document.visibilityState==='visible')st.gebruik(d);else teken(st.stand())},1000);
+}
+if(window.vdkIk)start();
+else{let klaar=false;const ga=()=>{if(!klaar){klaar=true;start()}};addEventListener('vdk-ingelogd',ga);setTimeout(()=>{if(document.documentElement.classList.contains('vdk-ok'))ga()},4000)}
 </script>
 </body>
 </html>
