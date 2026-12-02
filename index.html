@@ -95,6 +95,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .ttt.k{background:#fff4d6}
 .tbar{display:flex;gap:clamp(10px,3vw,30px);align-items:center;font-weight:800;font-size:clamp(15px,2.4vw,22px);color:#c9d1e0}
 .ttt.k .tbar{color:#6a4a00}
+.c4w .tbar{color:#1d3a8a}.c4w .tbar b{color:#0b1b4a}.c4w .tbar span.on{border-color:#1a4fb8;background:rgba(255,255,255,.7)}.c4w .tmid{opacity:.8}
 .tbar span{display:flex;align-items:center;gap:6px;padding:4px 12px;border-radius:12px;border:2px solid transparent}
 .tbar span svg{width:1.6em;height:1.6em}.tbar span.on{border-color:#ff7a1a;background:rgba(255,122,26,.15)}.ttt.k .tbar span.on{border-color:#ffb020;background:#ffe39a}
 .tbar b{font-size:1.2em;color:#fff}.ttt.k .tbar b{color:#2a2000}.tmid{opacity:.7;font-size:.8em}
@@ -249,7 +250,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 59</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 60</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2096,11 +2097,11 @@ start(stage){
 
 /* ================= Vier op een rij (7+) ================= */
 const four={id:'vieropeenrij',group:'groot',name:'Vier op een rij',sub:'Laat munten vallen: wie heeft er vier op een rij?',tag:'7+',duo:1,
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="30" y="14" width="100" height="82" rx="8" fill="#1d3a8a"/>${Array.from({length:30},(_,i)=>{const c=i%6,r=i/6|0,v='..........O....XO...XXO..OXXXO'[i];return`<circle cx="${41+c*15.6}" cy="${26+r*15}" r="6" fill="${v==='X'?'#ff7a1a':v==='O'?'#ffe27a':'#0b0e14'}"/>`}).join('')}</svg>`,
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="30" y="14" width="100" height="82" rx="8" fill="#1d3a8a"/>${Array.from({length:30},(_,i)=>{const c=i%6,r=i/6|0,v='..........O....XO...XXO..OXXXO'[i];return`<circle cx="${41+c*15.6}" cy="${26+r*15}" r="6" fill="${v==='X'?'#e8262c':v==='O'?'#ffe27a':'#0b0e14'}"/>`}).join('')}</svg>`,
 start(stage){
   const C=7,R=6;let b,turn,first=1,mode,lvl,score=[0,0,0],done,busy,names=null,net=null,lobby=null,rnd=0;
-  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:#0b0e14';stage.appendChild(wrap);
-  const COL=['#ff7a1a','#ffe27a'],NM=()=>net?[0,1].map(i=>i===net.me?player:(net.peerName||['Oranje','Geel'][i])):mode==='2'?(names||['Oranje','Geel']):['Jij','Computer'];
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:linear-gradient(180deg,#9fd8ff 0%,#dff3ff 70%,#bfe8b0 100%)';wrap.className='c4w';stage.appendChild(wrap);
+  const COL=['#e8262c','#ffc61a'],COLG=['radial-gradient(circle at 35% 30%,#ff7b6e 0,#e8262c 45%,#a3121a 100%)','radial-gradient(circle at 35% 30%,#fff3a6 0,#ffc61a 45%,#c98a00 100%)'],NM=()=>net?[0,1].map(i=>i===net.me?player:(net.peerName||['Rood','Geel'][i])):mode==='2'?(names||['Rood','Geel']):['Jij','Computer'];
   const at=(bb,c,r)=>bb[c*R+r];
   function drop(bb,c){for(let r=R-1;r>=0;r--)if(bb[c*R+r]==null)return r;return -1}
   function winLine(bb){const D=[[1,0],[0,1],[1,1],[1,-1]];for(let c=0;c<C;c++)for(let r=0;r<R;r++){const v=at(bb,c,r);if(v==null)continue;
@@ -2116,9 +2117,9 @@ start(stage){
       if(lvl===0)s+=Math.random()*400;if(s>best){best=s;pick=[c]}else if(s===best)pick.push(c)}
     play(pick[Math.random()*pick.length|0])}
   function render(line){if(!b)return;const nm=NM(),u=Math.floor(Math.min((stage.clientWidth-30)/C,(stage.clientHeight-120)/R,90));
-    wrap.innerHTML=`${net?`<div class="tnet" style="color:#9aa4b8">Online · ${!net.peer?'wachten op een tegenstander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tbar" style="font-size:clamp(14px,2.4vw,20px)"><span class="${turn===0&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[0]};display:inline-block"></i>${nm[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[1]};display:inline-block"></i>${nm[1]} <b>${score[1]}</b></span></div>
-    <div id="c4" style="display:grid;grid-template-columns:repeat(${C},${u}px);grid-auto-rows:${u}px;background:#1d3a8a;padding:${u*.12}px;border-radius:${u*.25}px;box-shadow:0 8px 0 #10245a;touch-action:manipulation">${Array.from({length:C*R},(_,i)=>{const r=i/C|0,c=i%C,v=at(b,c,r),w=line&&line.some(([a,q])=>a===c&&q===r);
-      return`<div data-c="${c}" style="display:flex;align-items:center;justify-content:center"><div style="width:82%;height:82%;border-radius:50%;background:${v==null?'#0b0e14':COL[v]};${w?'box-shadow:0 0 0 4px #fff,0 0 18px #fff':'box-shadow:inset 0 3px 0 rgba(0,0,0,.35)'};${b.last===c*R+r?`animation:c4drop .${3+r%4}s ease-in`:''}"></div></div>`}).join('')}</div>`;
+    wrap.innerHTML=`${net?`<div class="tnet" style="color:#1d3a8a;font-weight:700">Online · ${!net.peer?'wachten op een tegenstander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tbar" style="font-size:clamp(14px,2.4vw,20px)"><span class="${turn===0&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[0]};display:inline-block"></i>${nm[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[1]};display:inline-block"></i>${nm[1]} <b>${score[1]}</b></span></div>
+    <div id="c4" style="display:grid;grid-template-columns:repeat(${C},${u}px);grid-auto-rows:${u}px;background:linear-gradient(180deg,#2f6fe0,#1a4fb8);padding:${u*.12}px;border-radius:${u*.25}px;box-shadow:0 8px 0 #0f3480,0 14px 24px rgba(0,40,100,.35);touch-action:manipulation">${Array.from({length:C*R},(_,i)=>{const r=i/C|0,c=i%C,v=at(b,c,r),w=line&&line.some(([a,q])=>a===c&&q===r);
+      return`<div data-c="${c}" style="display:flex;align-items:center;justify-content:center"><div style="width:82%;height:82%;border-radius:50%;background:${v==null?'#eaf6ff':COLG[v]};${w?'box-shadow:0 0 0 4px #fff,0 0 18px #fff':v==null?'box-shadow:inset 0 4px 0 rgba(0,40,110,.35)':'box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25)'};${b.last===c*R+r?`animation:c4drop .${3+r%4}s ease-in`:''}"></div></div>`}).join('')}</div>`;
     wrap.querySelector('#c4').style.setProperty('--h',`-${(R+1)*u}px`);
     wrap.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{if(done||busy||(mode==='c'&&turn===1)||(net&&(turn!==net.me||!net.peer)))return;const c=+e.dataset.c;if(drop(b,c)<0)return;play(c);if(net)net.send({t:'move',c})})}
   function play(c){const r=drop(b,c);if(r<0)return;b[c*R+r]=turn;b.last=c*R+r;beep(turn?520:700,.08,'triangle');const w=winLine(b);
