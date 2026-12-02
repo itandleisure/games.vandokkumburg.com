@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 49 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 50 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1074,34 +1074,60 @@ function confettiOn(stage){const cv=document.createElement('canvas');cv.style.cs
   (function step(){g.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.x+=p.vx;p.y+=p.vy;p.a+=.1;g.save();g.translate(p.x,p.y);g.rotate(p.a);g.fillStyle=p.c;g.fillRect(-6,-4,12,8);g.restore()}if(++f<220)requestAnimationFrame(step);else cv.remove()})()}
 
 /* ================= Puzzel (4+) ================= */
-const puzzle={id:'puzzel',group:'klein',name:'Puzzel',sub:'Sleep de stukjes op de goede plek',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ff4b3e" stroke="#fff" stroke-width="3"/></g></svg>`,
+const PZ_GRID={4:[2,2],6:[3,2],8:[4,2],12:[4,3],16:[4,4],20:[5,4],24:[6,4],36:[6,6],48:[8,6],64:[8,8]};
+const PZ_FOTOS=[];/* echte foto's: bestanden in map puzzels/ (zie puzzels/bronnen.md) */
+function pzOwn(){return store.get('pz_eigen',[])}
+function makePuzzle(big){return{id:big?'fotopuzzel':'puzzel',group:big?'groot':'klein',name:big?'Fotopuzzel':'Puzzel',sub:big?'Kies zelf hoeveel stukjes, tot 64':'Sleep de stukjes op de goede plek',tag:big?'7+':'4+',
+art:big?`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><rect x="16" y="14" width="80" height="60" fill="#2a3346" stroke="#00beff" stroke-dasharray="4 3"/>${[0,1,2,3].map(i=>`<rect x="${16+(i%2)*40}" y="${14+(i>>1)*30}" width="40" height="30" fill="${['#ff7a1a','#2f6fe0','#19c37d','#ffd23f'][i]}" opacity="${i===3?0:1}"/>`).join('')}<g transform="rotate(12 125 60)"><rect x="108" y="46" width="40" height="30" fill="#ffd23f" stroke="#fff" stroke-width="2"/></g><text x="104" y="96" font-family="sans-serif" font-weight="800" font-size="13" fill="#fff">64 stukjes</text></svg>`
+:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ffc400" stroke="#fff" stroke-width="3"/></g></svg>`,
 start(stage){
-  const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;background:#ffe0ec;touch-action:none';stage.appendChild(box);
-  let lvl=0,pi=0,pieces,slots,board,tP=0;const LV=[[3,2],[3,3],[4,3]];
-  function build(){box.innerHTML='';tP=performance.now();const[cx,cy]=LV[lvl],pic=PICS[pi],R=stage.getBoundingClientRect();
-    const bw=Math.min(R.width*.55,(R.height-30)*4/3),bh=bw*3/4,bx=24,by=(R.height-bh)/2,pw=bw/cx,ph=bh/cy;
-    board=document.createElement('div');board.style.cssText=`position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:#fff;border-radius:12px;box-shadow:0 6px 0 rgba(0,0,0,.1);opacity:1`;
-    board.innerHTML=`<div style="position:absolute;inset:0;opacity:.18">${picSVG(pic,true)}</div>`+Array.from({length:cx*cy},(_,i)=>`<div style="position:absolute;left:${(i%cx)*pw}px;top:${(i/cx|0)*ph}px;width:${pw}px;height:${ph}px;border:2px dashed rgba(0,0,0,.2);box-sizing:border-box"></div>`).join('');
-    board.querySelector('svg').style.cssText='width:100%;height:100%';box.appendChild(board);
-    const area={x:bx+bw+20,y:10,w:R.width-bx-bw-30,h:R.height-20};
+  const bg=big?'#151a28':'#ffe0ec',ink=big?'#fff':'#22223a';
+  const box=document.createElement('div');box.style.cssText=`position:absolute;inset:0;background:${bg};touch-action:none;overflow:hidden`;stage.appendChild(box);
+  const COUNTS=big?[12,16,24,36,48,64]:[4,6,8,12,16,20,24];const key=big?'pz_n_groot':'pz_n_klein';
+  let n=store.get(key,big?16:6),pi=0,pieces=null,tP=0,ov=null;if(!COUNTS.includes(n))n=COUNTS[1];
+  const pics=()=>{const l=[];if(big){for(const f of PZ_FOTOS)l.push({img:f.src,n:f.n});for(const s of pzOwn())l.push({img:s,n:'Eigen foto'})}for(const p of PICS)l.push({svg:p,n:p.n});return l};
+  const fill=pic=>pic.img?`<img src="${pic.img}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none">`:picSVG(pic.svg,true).replace('<svg ','<svg style="width:100%;height:100%" ');
+  function chooser(){try{ov&&ov.remove()}catch(e){}const L=pics();
+    ov=overlay(stage,`<h3>${big?'Fotopuzzel':'Puzzel'}</h3><p>Hoeveel stukjes?</p><div class="choices" style="max-width:640px">${COUNTS.map(c=>`<button class="choice" data-n="${c}" style="min-width:${big?84:96}px;${c===n?'background:#19c37d;color:#fff':''}">${c}</button>`).join('')}</div>
+      ${big?`<p style="margin:4px 0 0">Welke foto?</p><div style="display:flex;gap:8px;overflow-x:auto;max-width:92vw;padding:4px">${L.map((p,i)=>`<button data-p="${i}" style="flex:none;width:96px;height:72px;border-radius:10px;overflow:hidden;padding:0;border:3px solid ${i===pi?'#19c37d':'transparent'};background:#fff">${fill(p)}</button>`).join('')}<button data-o="eigen" style="flex:none;width:96px;height:72px;border-radius:10px;background:#2a3346;color:#fff;font-weight:800;font-size:14px">📷<br>Eigen foto</button></div>`:''}
+      <button class="big" data-o="go">Start</button>`);
+    ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;store.set(key,n);beep(600,.04,'triangle');chooser()});
+    ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pi=+b.dataset.p;beep(600,.04,'triangle');chooser()});
+    const e=ov.querySelector('[data-o=eigen]');if(e)e.onclick=pickOwn;
+    ov.querySelector('[data-o=go]').onclick=()=>{ov.remove();ov=null;build()}}
+  function pickOwn(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{
+      const cv=document.createElement('canvas');cv.width=1200;cv.height=900;const g=cv.getContext('2d');const s=Math.max(1200/im.width,900/im.height);g.drawImage(im,(1200-im.width*s)/2,(900-im.height*s)/2,im.width*s,im.height*s);
+      const own=pzOwn();own.unshift(cv.toDataURL('image/jpeg',.82));while(own.length>6)own.pop();while(own.length){store.set('pz_eigen',own);if((localStorage.getItem('vdg_pz_eigen')||'').length>100)break;own.pop()}pi=PZ_FOTOS.length;URL.revokeObjectURL(im.src);chooser()};im.src=URL.createObjectURL(f)};inp.click()}
+  function build(){box.innerHTML='';tP=performance.now();const L=pics();pi=pi%L.length;const pic=L[pi];const[cx,cy]=PZ_GRID[n],R=stage.getBoundingClientRect(),port=R.height>R.width;
+    let bw,bh,bx,by,area;
+    if(port){bw=Math.min(R.width-24,(R.height*.5)*4/3);bh=bw*3/4;bx=(R.width-bw)/2;by=12;area={x:8,y:by+bh+16,w:R.width-16,h:R.height-bh-by-24}}
+    else{bw=Math.min(R.width*.58,(R.height-30)*4/3);bh=bw*3/4;bx=16;by=(R.height-bh)/2;area={x:bx+bw+16,y:10,w:R.width-bx-bw-26,h:R.height-20}}
+    const pw=bw/cx,ph=bh/cy;info([['pz-n',n+' stukjes'],['pz-k','Nog '+n]]);
+    const board=document.createElement('div');board.style.cssText=`position:absolute;left:${bx}px;top:${by}px;width:${bw}px;height:${bh}px;background:${big?'#232b3d':'#fff'};border-radius:10px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.12)`;
+    board.innerHTML=`<div style="position:absolute;inset:0;opacity:${big?.22:.18}">${fill(pic)}</div>`+Array.from({length:cx*cy},(_,i)=>`<div style="position:absolute;left:${(i%cx)*pw}px;top:${(i/cx|0)*ph}px;width:${pw}px;height:${ph}px;border:${n>24?1:2}px dashed ${big?'rgba(255,255,255,.28)':'rgba(0,0,0,.2)'};box-sizing:border-box"></div>`).join('');box.appendChild(board);
+    const sc=Math.min(1,(area.w*.95)/pw,(area.h*.95)/ph,Math.sqrt(area.w*area.h/(n*pw*ph))*1.25);const brd=n>24?2:3;
+    const left=()=>pieces.filter(q=>!q.done).length;
     pieces=Array.from({length:cx*cy},(_,i)=>{const el=document.createElement('div'),tx=(i%cx)*pw,ty=(i/cx|0)*ph;
-      el.style.cssText=`position:absolute;width:${pw}px;height:${ph}px;overflow:hidden;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.3);border:3px solid #fff;box-sizing:border-box;cursor:grab;transition:box-shadow .2s`;
-      el.innerHTML=`<div style="position:absolute;left:${-tx-3}px;top:${-ty-3}px;width:${bw}px;height:${bh}px">${picSVG(pic,true)}</div>`;el.querySelector('svg').style.cssText='width:100%;height:100%';
-      const sc=Math.min(1,area.w/pw*.9);const p={el,tx:bx+tx,ty:by+ty,x:area.x+Math.random()*Math.max(0,area.w-pw*sc),y:area.y+Math.random()*Math.max(0,area.h-ph),done:false,sc};
-      el.style.transform=`translate(${p.x}px,${p.y}px) scale(${sc}) rotate(${Math.random()*16-8}deg)`;el.style.transformOrigin='0 0';
-      let d=null;el.addEventListener('pointerdown',e=>{if(p.done)return;try{el.setPointerCapture(e.pointerId)}catch(_){}d=[e.clientX-p.x,e.clientY-p.y];el.style.zIndex=10;el.style.transform=`translate(${p.x}px,${p.y}px)`;beep(500,.04,'triangle')});
+      el.style.cssText=`position:absolute;left:0;top:0;width:${pw}px;height:${ph}px;overflow:hidden;border-radius:${n>24?3:6}px;box-shadow:0 4px 10px rgba(0,0,0,.35);border:${brd}px solid #fff;box-sizing:border-box;transform-origin:0 0`;
+      el.innerHTML=`<div style="position:absolute;left:${-tx-brd}px;top:${-ty-brd}px;width:${bw}px;height:${bh}px">${fill(pic)}</div>`;
+      const p={el,tx:bx+tx,ty:by+ty,x:area.x+Math.random()*Math.max(0,area.w-pw*sc),y:area.y+Math.random()*Math.max(0,area.h-ph*sc),done:false,sc,r:Math.random()*14-7};
+      el.style.transform=`translate(${p.x}px,${p.y}px) scale(${sc}) rotate(${p.r}deg)`;
+      let d=null;el.addEventListener('pointerdown',e=>{if(p.done)return;try{el.setPointerCapture(e.pointerId)}catch(_){}const bx0=box.getBoundingClientRect();d=[e.clientX-p.x,e.clientY-p.y];el.style.zIndex=10;el.style.transform=`translate(${p.x}px,${p.y}px)`;beep(500,.04,'triangle')});
       el.addEventListener('pointermove',e=>{if(!d)return;p.x=e.clientX-d[0];p.y=e.clientY-d[1];el.style.transform=`translate(${p.x}px,${p.y}px)`});
-      el.addEventListener('pointerup',()=>{if(!d)return;d=null;el.style.zIndex='';
-        if(Math.hypot(p.x-p.tx,p.y-p.ty)<Math.min(pw,ph)*.4){p.done=true;p.x=p.tx;p.y=p.ty;el.style.transition='transform .15s';el.style.transform=`translate(${p.x}px,${p.y}px)`;el.style.boxShadow='none';el.style.border='0';el.firstChild.style.left=-(p.tx-bx)+'px';el.firstChild.style.top=-(p.ty-by)+'px';tune([660,880]);
-          if(pieces.every(q=>q.done))setTimeout(win,500)}
-        else el.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.sc})`});
+      const up=()=>{if(!d)return;d=null;el.style.zIndex='';
+        if(Math.hypot(p.x-p.tx,p.y-p.ty)<Math.min(pw,ph)*.4){p.done=true;p.x=p.tx;p.y=p.ty;el.style.transition='transform .15s';el.style.transform=`translate(${p.x}px,${p.y}px)`;el.style.boxShadow='none';el.style.border='0';el.style.borderRadius='0';el.style.zIndex=1;el.firstChild.style.left=-(p.tx-bx)+'px';el.firstChild.style.top=-(p.ty-by)+'px';tune([660,880]);
+          setInfo('pz-k','Nog '+left());if(!left())setTimeout(win,500)}
+        else el.style.transform=`translate(${p.x}px,${p.y}px) scale(${p.sc})`};
+      el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
       box.appendChild(el);return p})}
-  function win(){say('Hoera! De puzzel is af!');confettiOn(stage);const ov=overlay(stage,`<h3>Puzzel af!</h3>${sb('puzzel:'+LV[lvl][0]*LV[lvl][1]+' stukjes',Math.round((performance.now()-tP)/1000),true,' sec')}<div class="choices"><button class="big">Volgende puzzel</button>${lvl<2?'<button class="choice" style="min-width:0">Meer stukjes</button>':''}</div>`);
-    const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();pi=(pi+1)%PICS.length;build()};if(b[1])b[1].onclick=()=>{ov.remove();lvl++;pi=(pi+1)%PICS.length;build()}}
-  requestAnimationFrame(build);const ro=new ResizeObserver(()=>{if(pieces&&!pieces.some(p=>p.done))build()});ro.observe(stage);
+  function win(){const sec=Math.round((performance.now()-tP)/1000);
+    if(big){tune([523,659,784,1047,1319]);confettiOn(stage)}else{say('Hoera! De puzzel is af!');party(stage,'Puzzel af!','Knap gedaan!')}
+    ov=overlay(stage,`<h3>Puzzel af!</h3><p>${n} stukjes in ${sec} seconden</p>${sb((big?'fotopuzzel:':'puzzel:')+n+' stukjes',sec,true,' sec')}<div class="choices"><button class="big">Volgende puzzel</button><button class="choice" style="min-width:0">Ander aantal stukjes</button></div>`);
+    const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();ov=null;pi=(pi+1)%pics().length;build()};b[1].onclick=()=>{pi=(pi+1)%pics().length;chooser()}}
+  chooser();let sz=stage.clientWidth+'x'+stage.clientHeight;const ro=new ResizeObserver(()=>{const z=stage.clientWidth+'x'+stage.clientHeight;if(z===sz)return;sz=z;if(pieces&&!ov&&!pieces.some(p=>p.done))build()});ro.observe(stage);
   return()=>ro.disconnect();
-}};
+}}}
+const puzzle=makePuzzle(false),photoPuzzle=makePuzzle(true);
 
 /* ================= Grijpmachine ================= */
 function clawStart(stage,K){
@@ -2837,7 +2863,7 @@ start(stage){
   next();return()=>{};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
