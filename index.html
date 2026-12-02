@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 53 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 54 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1084,20 +1084,24 @@ start(stage){
   const bg=big?'#151a28':'#ffe0ec',ink=big?'#fff':'#22223a';
   const box=document.createElement('div');box.style.cssText=`position:absolute;inset:0;background:${bg};touch-action:none;overflow:hidden`;stage.appendChild(box);
   const COUNTS=big?[12,16,24,36,48,64,128]:[4,6,8,12,16,20,24,40,64];const key=big?'pz_n_groot':'pz_n_klein';
-  let n=store.get(key,big?16:6),pi=0,pieces=null,tP=0,ov=null;if(!COUNTS.includes(n))n=COUNTS[1];
+  let n=store.get(key,big?16:6),pi=0,pieces=null,tP=0,ov=null,pg=null;if(!COUNTS.includes(n))n=COUNTS[1];
   const pics=()=>{const l=[];if(big){for(const f of PZ_FOTOS)l.push({img:f.src,n:f.n});for(const s of pzOwn())l.push({img:s,n:'Eigen foto'})}for(const p of PICS)l.push({svg:p,n:p.n});return l};
   const fill=pic=>pic.img?`<img src="${pic.img}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none">`:picSVG(pic.svg,true).replace('<svg ','<svg style="width:100%;height:100%" ');
-  function chooser(){try{ov&&ov.remove()}catch(e){}const L=pics();
-    ov=overlay(stage,`<h3>${big?'Fotopuzzel':'Puzzel'}</h3><p>Hoeveel stukjes?</p><div class="choices" style="max-width:640px">${COUNTS.map(c=>`<button class="choice" data-n="${c}" style="min-width:${big?84:96}px;${c===n?'background:#19c37d;color:#fff':''}">${c}</button>`).join('')}</div>
-      ${big?`<p style="margin:4px 0 0">Welke foto?</p><div style="display:flex;gap:8px;overflow-x:auto;max-width:92vw;padding:4px;scrollbar-width:thin">${L.map((p,i)=>`<button data-p="${i}" style="flex:none;width:96px;height:72px;border-radius:10px;overflow:hidden;padding:0;border:3px solid ${i===pi?'#19c37d':'transparent'};background:#fff">${fill(p)}</button>`).join('')}<button data-o="eigen" style="flex:none;width:96px;height:72px;border-radius:10px;background:#2a3346;color:#fff;font-weight:800;font-size:14px">📷<br>Eigen foto</button></div>`:''}
+  function chooser(){try{ov&&ov.remove()}catch(e){}const L=pics();const SW=stage.clientWidth,SH=stage.clientHeight,tw=SH<460?84:104,th=tw*.75,cols=Math.max(1,Math.floor((SW-40-2*52)/(tw+8))),rows=SH>560&&cols<4?2:1,per=cols*rows,items=[...L.map((p,i)=>[p,i]),[null,-1]],pages=Math.ceil(items.length/per);if(pg==null)pg=Math.floor(Math.max(0,items.findIndex(x=>x[1]===pi))/per);pg=Math.max(0,Math.min(pages-1,pg));
+    ov=overlay(stage,`${SH<460?'':`<h3>${big?'Fotopuzzel':'Puzzel'}</h3>`}<p style="margin:0">Hoeveel stukjes?</p><div class="choices" style="max-width:640px">${COUNTS.map(c=>`<button class="choice" data-n="${c}" style="min-width:${SW<500?58:big?84:96}px;${SH<460?'padding:8px 10px;':''}${c===n?'background:#19c37d;color:#fff':''}">${c}</button>`).join('')}</div>
+      ${big?`<p style="margin:2px 0 0">Welke foto? <span style="opacity:.7">${pg+1} / ${pages}</span></p><div style="display:flex;gap:8px;align-items:center;justify-content:center">
+        <button data-pg="-1" style="flex:none;width:44px;height:${th*rows+(rows-1)*8}px;border-radius:12px;background:#2a3346;color:#fff;font-size:20px;opacity:${pg>0?1:.35}">◀</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;width:${cols*(tw+8)-8}px">${items.slice(pg*per,pg*per+per).map(([p,i])=>i<0?`<button data-o="eigen" style="flex:none;width:${tw}px;height:${th}px;border-radius:10px;background:#2a3346;color:#fff;font-weight:800;font-size:14px">📷<br>Eigen foto</button>`:`<button data-p="${i}" style="flex:none;width:${tw}px;height:${th}px;border-radius:10px;overflow:hidden;padding:0;border:3px solid ${i===pi?'#19c37d':'transparent'};background:#fff">${fill(p)}</button>`).join('')}</div>
+        <button data-pg="1" style="flex:none;width:44px;height:${th*rows+(rows-1)*8}px;border-radius:12px;background:#2a3346;color:#fff;font-size:20px;opacity:${pg<pages-1?1:.35}">▶</button></div>`:''}
       <button class="big" data-o="go">Start</button>`);
     ov.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;store.set(key,n);beep(600,.04,'triangle');chooser()});
     ov.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pi=+b.dataset.p;beep(600,.04,'triangle');chooser()});
+    ov.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{pg+= +b.dataset.pg;beep(500,.03,'square',.03);chooser()});
     const e=ov.querySelector('[data-o=eigen]');if(e)e.onclick=pickOwn;
     ov.querySelector('[data-o=go]').onclick=()=>{ov.remove();ov=null;build()}}
   function pickOwn(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{
       const cv=document.createElement('canvas');cv.width=1200;cv.height=900;const g=cv.getContext('2d');const s=Math.max(1200/im.width,900/im.height);g.drawImage(im,(1200-im.width*s)/2,(900-im.height*s)/2,im.width*s,im.height*s);
-      const own=pzOwn();own.unshift(cv.toDataURL('image/jpeg',.82));while(own.length>6)own.pop();while(own.length){store.set('pz_eigen',own);if((localStorage.getItem('vdg_pz_eigen')||'').length>100)break;own.pop()}pi=PZ_FOTOS.length;URL.revokeObjectURL(im.src);chooser()};im.src=URL.createObjectURL(f)};inp.click()}
+      const own=pzOwn();own.unshift(cv.toDataURL('image/jpeg',.82));while(own.length>6)own.pop();while(own.length){store.set('pz_eigen',own);if((localStorage.getItem('vdg_pz_eigen')||'').length>100)break;own.pop()}pi=PZ_FOTOS.length;pg=null;URL.revokeObjectURL(im.src);chooser()};im.src=URL.createObjectURL(f)};inp.click()}
   function build(){box.innerHTML='';tP=performance.now();const L=pics();pi=pi%L.length;const pic=L[pi];const[cx,cy]=PZ_GRID[n],R=stage.getBoundingClientRect(),port=R.height>R.width;
     let bw,bh,bx,by,area;
     if(port){bw=Math.min(R.width-24,(R.height*.5)*4/3);bh=bw*3/4;bx=(R.width-bw)/2;by=12;area={x:8,y:by+bh+16,w:R.width-16,h:R.height-bh-by-24}}
