@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 46 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 47 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1233,7 +1233,7 @@ const SB={url:'https://zopnuwnwceislikkvvsv.supabase.co',key:'sb_publishable_TfA
 const cloud={ok:null,
   async req(schema,path,opt={}){const h={apikey:SB.key,'Accept-Profile':schema,'Content-Profile':schema};
     /* inlog via familie.vandokkumburg.com: zonder inlog geen toegang tot de database */
-    const ses=window.vdkSb&&(await window.vdkSb.auth.getSession()).data.session;if(!ses)throw new Error('niet ingelogd');h.Authorization='Bearer '+ses.access_token;if(opt.body){h['Content-Type']='application/json';h.Prefer='return=minimal'}
+    const ses=window.vdkSb&&(await window.vdkSb.auth.getSession()).data.session;if(!ses)throw new Error('niet ingelogd');h.Authorization='Bearer '+ses.access_token;if(opt.body){h['Content-Type']='application/json';h.Prefer=opt.prefer||'return=minimal'}
     const r=await fetch(SB.url+'/rest/v1/'+path,{method:opt.method||'GET',headers:h,body:opt.body?JSON.stringify(opt.body):undefined});if(!r.ok)throw new Error(r.status);cloud.ok=true;return opt.body?null:r.json()},
   queue(rec){const q=store.get('outbox',[]);q.push(rec);store.set('outbox',q.slice(-200));this.flush()},
   async flush(){const q=store.get('outbox',[]);if(!q.length||this.busy)return;this.busy=true;try{await this.req('games','scores',{method:'POST',body:q});store.set('outbox',[])}catch(e){cloud.ok=false}this.busy=false},
@@ -2592,6 +2592,16 @@ const BW_STAMPS={
 };
 function bwArt(){const cube=(x,y,s,c1,c2,c3)=>`<path d="M${x} ${y}l${s} ${-s/2}l${s} ${s/2}l${-s} ${s/2}z" fill="${c1}"/><path d="M${x} ${y}l${s} ${s/2}v${s}l${-s} ${-s/2}z" fill="${c2}"/><path d="M${x+s} ${y+s/2}l${s} ${-s/2}v${s}l${-s} ${s/2}z" fill="${c3}"/>`;
   return `<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd3ff"/><circle cx="135" cy="18" r="10" fill="#ffe066"/>${cube(20,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(60,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(100,70,20,'#6fd35c','#8b5a2b','#6e4521')}${cube(40,60,20,'#e0574c','#c0443a','#9a352d')}${cube(40,40,20,'#c4382f','#a8322d','#86261f')}${cube(100,50,20,'#3fae4e','#2e8b3a','#23702e')}</svg>`}
+const BW_SYNC={timer:0,
+  key:(p,s)=>'wereld_'+p+'_'+s,
+  async pull(p){const rows=await cloud.req('games','werelden?speler=eq.'+encodeURIComponent(p)+'&select=slot,data,t');
+    for(const r of rows){const k=this.key(p,r.slot),l=store.get(k,null);if(!l||+r.t>l.t)store.set(k,{w:r.data,t:+r.t,d:0})}},
+  async push(p){const rows=[];for(let s=0;s<3;s++){const l=store.get(this.key(p,s),null);if(l&&l.d)rows.push({speler:p,slot:s,data:l.w||'',t:l.t})}if(!rows.length)return;
+    await cloud.req('games','werelden?on_conflict=speler,slot',{method:'POST',body:rows,prefer:'resolution=merge-duplicates,return=minimal'});
+    for(const r of rows){const k=this.key(p,r.slot),l=store.get(k,null);if(l&&l.t===r.t){l.d=0;store.set(k,l)}}},
+  async sync(p){try{await this.pull(p);await this.push(p);return true}catch(e){return false}},
+  later(p){clearTimeout(this.timer);this.timer=setTimeout(()=>this.sync(p),2500)}};
+addEventListener('online',()=>{try{BW_SYNC.sync(player)}catch(e){}});
 function makeBouwwereld(kids){return{id:kids?'bouwwereld-klein':'bouwwereld',group:kids?'klein':'groot',name:kids?'Bouwland':'Blokkenland',sub:kids?'Bouw huizen, bomen en een vijver':'Bouw je eigen wereld met blokken',tag:kids?'4+':'6+',art:bwArt(),
 start(stage){
   const N=16,HM=12,{c,x,fit}=makeCanvas(stage);let W,H,tw,zoom=1,rot=0,panX=0,panY=0,night=false,mode='bouw',sel=kids?{t:6}:{t:1},slot=0,w=null,faces=[],undo=[],saveT=0,ov=null;
@@ -2675,7 +2685,7 @@ start(stage){
       if(g.length)tune([523,659,784])}
     else{if(tu<0||tv<0||tu>=N||tv>=N||tz>=HM||tz<0)return;const[X,Y]=toW(tu,tv);if(get(X,Y,tz))return;setC(X,Y,tz,sel.t,g);beep(520+tz*40,.05,'triangle',.07)}
     if(g.length){undo.push(g);if(undo.length>200)undo.shift();save();draw()}}
-  function save(now){clearTimeout(saveT);const f=()=>{store.set(key(slot),{w:enc(w),t:Date.now()})};if(now)f();else saveT=setTimeout(f,400)}
+  function save(now){clearTimeout(saveT);const f=()=>{store.set(key(slot),{w:enc(w),t:Date.now(),d:1});BW_SYNC.later(player)};if(now)f();else saveT=setTimeout(f,400)}
   // input: tap = build, drag = move around, two fingers = zoom
   const pts=new Map();let drag=null,pinch=null;
   c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);if(pts.size===1)drag={x:e.offsetX,y:e.offsetY,px:panX,py:panY,moved:false};else if(pts.size===2){const a=[...pts.values()];pinch={d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),z:zoom};drag=null}});
@@ -2685,11 +2695,11 @@ start(stage){
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(drag&&!drag.moved&&!pinch)tap(e.offsetX,e.offsetY);drag=null;if(pts.size===0)pinch=null};
   c.addEventListener('pointerup',up);c.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);drag=null;pinch=null});
   c.style.touchAction='none';
-  function menu(){try{ov&&ov.remove()}catch(e){}let sure=-1;
-    const paintM=()=>{try{ov&&ov.remove()}catch(e){}ov=overlay(stage,`<h3>${kids?'Bouwland':'Blokkenland'}</h3><p>Kies een wereld van ${esc(player)}. Alles wordt vanzelf bewaard.</p><div class="choices">${[0,1,2].map(s=>{const d=store.get(key(s),null);const n=d?count(dec(d.w)):0;
-      return`<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><button class="choice" data-w="${s}">Wereld ${s+1}<small style="font-weight:500;font-size:15px">${d?n+' blokken':'nog leeg'}</small></button>${d?`<button data-x="${s}" style="background:none;color:${sure===s?'#ff5a4e':'#9aa4b8'};font-weight:700;font-size:14px;padding:4px 8px">${sure===s?'Zeker? Tik nog eens':'Opnieuw beginnen'}</button>`:''}</div>`}).join('')}</div>`);
-      ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const s=+b.dataset.w,d=store.get(key(s),null);slot=s;if(d){open(dec(d.w))}else pickNew()});
-      ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const s=+b.dataset.x;if(sure===s){try{localStorage.removeItem('vdg_'+key(s))}catch(e){}sure=-1}else sure=s;paintM()})};
+  function menu(){try{ov&&ov.remove()}catch(e){}let sure=-1,synced=null;BW_SYNC.sync(player).then(ok=>{synced=ok;if(ov&&ov.isConnected&&ov.querySelector('[data-w]'))paintM()});
+    const paintM=()=>{try{ov&&ov.remove()}catch(e){}const dirty=[0,1,2].some(s=>{const d=store.get(key(s),null);return d&&d.d});ov=overlay(stage,`<h3>${kids?'Bouwland':'Blokkenland'}</h3><p>Kies een wereld van ${esc(player)}. Alles wordt vanzelf bewaard.</p><p style="font-size:14px;opacity:.75;margin:0">${synced===null?'Bezig met ophalen…':synced&&!dirty?'☁️ Ook online bewaard':'📴 Bewaard op dit toestel. Online bijwerken gebeurt vanzelf zodra er internet is.'}</p><div class="choices">${[0,1,2].map(s=>{let d=store.get(key(s),null);if(d&&!d.w)d=null;const n=d?count(dec(d.w)):0;
+      return`<div style="display:flex;flex-direction:column;gap:6px;align-items:center"><button class="choice" data-w="${s}">Wereld ${s+1}<small style="font-weight:500;font-size:15px">${d?n+(n===1?' blok':' blokken'):'nog leeg'}</small></button>${d?`<button data-x="${s}" style="background:none;color:${sure===s?'#ff5a4e':'#9aa4b8'};font-weight:700;font-size:14px;padding:4px 8px">${sure===s?'Zeker? Tik nog eens':'Opnieuw beginnen'}</button>`:''}</div>`}).join('')}</div>`);
+      ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const s=+b.dataset.w,d=store.get(key(s),null);slot=s;if(d&&d.w){open(dec(d.w))}else pickNew()});
+      ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const s=+b.dataset.x;if(sure===s){store.set(key(s),{w:'',t:Date.now(),d:1});BW_SYNC.later(player);sure=-1}else sure=s;paintM()})};
     paintM()}
   function pickNew(){ov.remove();ov=overlay(stage,`<h3>Nieuwe wereld</h3><p>Waar wil je beginnen?</p><div class="choices"><button class="choice" data-k="gras">🌱 Grasveld</button><button class="choice" data-k="eiland">🏝️ Eiland</button></div>`);
     ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{open(fresh(b.dataset.k));save(true)})}
