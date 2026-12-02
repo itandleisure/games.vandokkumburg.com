@@ -50,6 +50,12 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 /* Spelbalk */
 .bar{flex:none;display:flex;align-items:center;gap:10px;padding:8px max(10px,env(safe-area-inset-left));background:var(--bg2)}
 .bar h2{margin:0;font-size:24px;font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.speeltijd.bijna{background:#ff5a4e}
+#tijd-op{position:fixed;inset:0;z-index:50;background:rgba(10,20,50,.85);display:grid;place-items:center;padding:20px}
+#tijd-op .kaart{background:#fff;color:#1b2130;border-radius:24px;padding:28px;max-width:440px;text-align:center;font-size:19px}
+#tijd-op h3{font-size:30px;margin:6px 0}
+#tijd-op a,#tijd-op button{display:inline-block;margin:10px 6px 0;padding:14px 22px;border-radius:16px;font-weight:800;font-size:19px;text-decoration:none}
+#tijd-op a{background:#19c37d;color:#fff}#tijd-op button{background:#e8ecf3;color:#1b2130}
 .pill{background:rgba(255,255,255,.14);border-radius:14px;padding:4px 14px;font-weight:700;font-size:18px;white-space:nowrap}
 .stage{position:relative;flex:1;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
@@ -234,6 +240,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   <div class="top">
     <button class="buddy-home" id="buddy" aria-label="Zeg hoi"></button><div class="hgroup"><h1 id="htitle">Kies een <span>spel!</span></h1><p id="hsub"></p></div>
     <div class="sp"></div>
+    <span class="round speeltijd" id="tijd-home" hidden title="Speeltijd vandaag"></span>
     <a class="round" href="https://familie.vandokkumburg.com/" aria-label="Naar de familiepagina" title="Familie" style="text-decoration:none;font-size:24px">🏠</a>
     <button class="round" id="who" aria-label="Wie speelt er?" style="font-size:18px"></button>
     <button class="round" id="rec" aria-label="Records"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4a3 3 0 003 4M17 6h3a3 3 0 01-3 4M12 14v4M8 20h8"/></svg></button>
@@ -244,7 +251,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 42 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 43 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -255,6 +262,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
     </button>
     <h2 id="gtitle"></h2>
     <div id="ginfo" style="display:flex;gap:8px"></div>
+    <span class="pill speeltijd" id="tijd-spel" hidden></span>
   </div>
   <div class="stage" id="stage"></div>
 </section>
@@ -2589,13 +2597,47 @@ const setTab=t=>{if(tab===t)return;tab=t;store.set('tab',tab);beep(600,.05,'tria
 for(const t of['klein','groot','online']){const b=$('#tab-'+t);b.addEventListener('click',e=>{e.preventDefault();setTab(t)});b.addEventListener('touchend',e=>{e.preventDefault();setTab(t)},{passive:false})}
 $('#buddy').onclick=()=>{const b=$('#buddy');b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop');if(tab==='groot'){tune([392,523,784]);say('Klaar voor de start? Go!')}else{beep(700,.08,'square');setTimeout(()=>beep(900,.1,'square'),120);say('Woef woef! Hoi, ik ben Zoë!')}};
 renderHome();
+/* ================= Speeltijd ================= */
+/* Kinderen spelen 30 minuten per dag. Extra minuten verdienen ze in Leren met een vol stickerboek
+   (Leren schrijft die in localStorage 'vdk-speeltijd'; Leren en Games draaien allebei op familie.vandokkumburg.com).
+   Ouders spelen onbeperkt. Alleen de tijd dat een spel open staat telt mee. */
+const Speeltijd=(()=>{
+  const KEY='vdk-speeltijd',BASIS=30*60;
+  const ik=()=>{if(window.vdkIk)return window.vdkIk;try{return JSON.parse(localStorage.getItem('vdk-toegang'))}catch(e){return null}};
+  const vandaag=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+  const telt=()=>{const i=ik();return !!(i&&i.rol==='kind'&&i.id)};
+  function lees(){let a={};try{a=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}const i=ik(),m=a[i.id]||{bonus:0,log:[]};
+    if(m.dag!==vandaag()){m.dag=vandaag();m.gebruikt=0}return[a,m]}
+  function schrijf(a,m){a[ik().id]=m;try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+  function over(){if(!telt())return Infinity;const[,m]=lees();return Math.round(Math.max(0,BASIS-(m.gebruikt||0))+Math.max(0,(m.bonus||0)*60))}
+  function tik(){if(!telt())return;const[a,m]=lees();if((m.gebruikt||0)<BASIS)m.gebruikt=(m.gebruikt||0)+1;else m.bonus=Math.max(0,(m.bonus||0)-1/60);schrijf(a,m)}
+  function tekst(sec){const min=Math.ceil(sec/60);return '⏱️ '+min+' min'}
+  function toon(){const sec=over();for(const id of['tijd-home','tijd-spel']){const el=$('#'+id);if(!el)continue;
+      if(sec===Infinity){el.hidden=true;continue}el.hidden=false;el.textContent=tekst(sec);el.classList.toggle('bijna',sec<=120)}}
+  function op(){if($('#tijd-op'))return;const d=document.createElement('div');d.id='tijd-op';
+    d.innerHTML=`<div class="kaart"><div style="font-size:56px">⏰</div><h3>De speeltijd is op!</h3><p>Je hebt vandaag lekker gespeeld. Morgen heb je weer 30 minuten.</p>
+      <p><b>Wil je nu extra tijd?</b> Speel stickers vrij in <b>Leren</b>: een vol stickerboek = 15 minuten extra!</p>
+      <p style="color:#667;font-style:italic">🇪🇸 Se acabó el tiempo de juego. Llena tu álbum en Leren para 15 minutos más.</p>
+      <a href="https://familie.vandokkumburg.com/leren/">📚 Naar Leren</a><button>OK</button></div>`;
+    document.body.appendChild(d);d.querySelector('button').onclick=()=>d.remove();try{say('De speeltijd is op voor vandaag.')}catch(e){}}
+  let gewaarschuwd=false;
+  setInterval(()=>{const inSpel=$('#game').classList.contains('on');
+    if(inSpel&&document.visibilityState==='visible'&&telt()){tik();const sec=over();
+      if(sec<=60&&sec>0&&!gewaarschuwd){gewaarschuwd=true;try{say('Nog één minuut!')}catch(e){}}
+      if(sec<=0){location.hash='';op()}}
+    toon()},1000);
+  addEventListener('vdk-ingelogd',toon);addEventListener('storage',toon);addEventListener('focus',toon);setTimeout(toon);
+  return{over,op,toon};
+})();
+
 let stop=null;
 function route(){
   if(stop){stop();stop=null}
   const stage=$('#stage');stage.innerHTML='';$('#ginfo').innerHTML='';
   const h=location.hash.slice(1);
   if(h==='klein'||h==='groot'||h==='online'){if(tab!==h){tab=h;store.set('tab',tab);renderHome()}history.replaceState(null,'',location.pathname+location.search)}
-  const g=GAMES.find(g=>g.id===location.hash.slice(1));
+  let g=GAMES.find(g=>g.id===location.hash.slice(1));
+  if(g&&Speeltijd.over()<=0){Speeltijd.op();history.replaceState(null,'',location.pathname+location.search);g=null}
   $('#home').classList.toggle('on',!g);$('#game').classList.toggle('on',!!g);
   document.body.classList.toggle('pro',g?g.group==='groot':tab==='groot');
   const ob=document.querySelector('.buddy-game');if(ob)ob.remove();
