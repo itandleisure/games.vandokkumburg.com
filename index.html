@@ -5,6 +5,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#1b3a8c">
+<meta name="color-scheme" content="light dark">
+<meta name="darkreader-lock">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Van Dokkumburg Spellen</title>
@@ -19,8 +21,9 @@
    PICTURE: elk spel heeft een eigen getekende tegel; in het spel is het speelveld zelf het beeld
    COLOUR: diep nachtblauw, zonnig geel, tomaatrood accent; het speelveld kleurt mee
    TYPE: Baloo 2, rond en dik; LAYOUT: tegels in een raster, spellen schermvullend */
-:root{color-scheme:light dark;--bg:#1b3a8c;--bg2:#13286a;--ink:#fff;--sun:#ffcf33;--red:#ff5a4e;--card:#fff8e6}
+:root{color-scheme:light dark;forced-color-adjust:none;--bg:#1b3a8c;--bg2:#13286a;--ink:#fff;--sun:#ffcf33;--red:#ff5a4e;--card:#fff8e6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme:dark){:root{color-scheme:light dark}}
 html,body{height:100%;overscroll-behavior:none;touch-action:pan-y;-ms-touch-action:pan-y;-webkit-text-size-adjust:100%}
 canvas{touch-action:none}button{touch-action:manipulation}
 #home{touch-action:pan-y}#game,#game *{touch-action:none}#game .scrolly{touch-action:pan-y}
@@ -104,6 +107,7 @@ button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
 .ttt.k .tgrid button{background:#fff;border:3px solid #f0c860;border-radius:20px}
 .tgrid button svg{width:100%;height:100%;animation:tpop .25s}.tgrid button.w{background:rgba(255,122,26,.3);border-color:#ff7a1a}.ttt.k .tgrid button.w{background:#ffe39a;border-color:#ffb020}
 @media (orientation:portrait){.vbox{flex-direction:column;padding:14px 14px 90px!important}.vbox>div{max-width:min(100%,60vh)!important;width:100%;flex:none!important}}
+@keyframes mvh{from{filter:brightness(1)}to{filter:brightness(1.5)}}
 @keyframes c4drop{from{transform:translateY(var(--h,-300px))}to{transform:none}}
 @keyframes tpop{from{transform:scale(.3)}to{transform:scale(1)}}
 
@@ -250,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 60</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 61</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2100,7 +2104,7 @@ const four={id:'vieropeenrij',group:'groot',name:'Vier op een rij',sub:'Laat mun
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="30" y="14" width="100" height="82" rx="8" fill="#1d3a8a"/>${Array.from({length:30},(_,i)=>{const c=i%6,r=i/6|0,v='..........O....XO...XXO..OXXXO'[i];return`<circle cx="${41+c*15.6}" cy="${26+r*15}" r="6" fill="${v==='X'?'#e8262c':v==='O'?'#ffe27a':'#0b0e14'}"/>`}).join('')}</svg>`,
 start(stage){
   const C=7,R=6;let b,turn,first=1,mode,lvl,score=[0,0,0],done,busy,names=null,net=null,lobby=null,rnd=0;
-  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:linear-gradient(180deg,#9fd8ff 0%,#dff3ff 70%,#bfe8b0 100%)';wrap.className='c4w';stage.appendChild(wrap);
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px;background:linear-gradient(180deg,#bfe3fb,#e6f4fd)';wrap.className='c4w';stage.appendChild(wrap);
   const COL=['#e8262c','#ffc61a'],COLG=['radial-gradient(circle at 35% 30%,#ff7b6e 0,#e8262c 45%,#a3121a 100%)','radial-gradient(circle at 35% 30%,#fff3a6 0,#ffc61a 45%,#c98a00 100%)'],NM=()=>net?[0,1].map(i=>i===net.me?player:(net.peerName||['Rood','Geel'][i])):mode==='2'?(names||['Rood','Geel']):['Jij','Computer'];
   const at=(bb,c,r)=>bb[c*R+r];
   function drop(bb,c){for(let r=R-1;r>=0;r--)if(bb[c*R+r]==null)return r;return -1}
@@ -2118,8 +2122,8 @@ start(stage){
     play(pick[Math.random()*pick.length|0])}
   function render(line){if(!b)return;const nm=NM(),u=Math.floor(Math.min((stage.clientWidth-30)/C,(stage.clientHeight-120)/R,90));
     wrap.innerHTML=`${net?`<div class="tnet" style="color:#1d3a8a;font-weight:700">Online · ${!net.peer?'wachten op een tegenstander…':turn===net.me&&!done?'jij bent aan de beurt':'de ander is aan de beurt'}</div>`:''}<div class="tbar" style="font-size:clamp(14px,2.4vw,20px)"><span class="${turn===0&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[0]};display:inline-block"></i>${nm[0]} <b>${score[0]}</b></span><span class="tmid">${score[2]} gelijk</span><span class="${turn===1&&!done?'on':''}"><i style="width:1em;height:1em;border-radius:50%;background:${COL[1]};display:inline-block"></i>${nm[1]} <b>${score[1]}</b></span></div>
-    <div id="c4" style="display:grid;grid-template-columns:repeat(${C},${u}px);grid-auto-rows:${u}px;background:linear-gradient(180deg,#2f6fe0,#1a4fb8);padding:${u*.12}px;border-radius:${u*.25}px;box-shadow:0 8px 0 #0f3480,0 14px 24px rgba(0,40,100,.35);touch-action:manipulation">${Array.from({length:C*R},(_,i)=>{const r=i/C|0,c=i%C,v=at(b,c,r),w=line&&line.some(([a,q])=>a===c&&q===r);
-      return`<div data-c="${c}" style="display:flex;align-items:center;justify-content:center"><div style="width:82%;height:82%;border-radius:50%;background:${v==null?'#eaf6ff':COLG[v]};${w?'box-shadow:0 0 0 4px #fff,0 0 18px #fff':v==null?'box-shadow:inset 0 4px 0 rgba(0,40,110,.35)':'box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 2px 0 rgba(0,0,0,.25)'};${b.last===c*R+r?`animation:c4drop .${3+r%4}s ease-in`:''}"></div></div>`}).join('')}</div>`;
+    <div id="c4" style="display:grid;grid-template-columns:repeat(${C},${u}px);grid-auto-rows:${u}px;background:#2a5cb8;padding:${u*.12}px;border-radius:${u*.25}px;box-shadow:0 8px 0 #1b3f86;touch-action:manipulation">${Array.from({length:C*R},(_,i)=>{const r=i/C|0,c=i%C,v=at(b,c,r),w=line&&line.some(([a,q])=>a===c&&q===r);
+      return`<div data-c="${c}" style="display:flex;align-items:center;justify-content:center"><div style="width:82%;height:82%;border-radius:50%;background:${v==null?'#ffffff':COL[v]};${w?'box-shadow:0 0 0 4px #fff,0 0 18px #fff':v==null?'box-shadow:inset 0 3px 0 #c9d6ea':`border:3px solid ${['#b5141a','#d99a00'][v]};box-sizing:border-box`};${b.last===c*R+r?`animation:c4drop .${3+r%4}s ease-in`:''}"></div></div>`}).join('')}</div>`;
     wrap.querySelector('#c4').style.setProperty('--h',`-${(R+1)*u}px`);
     wrap.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{if(done||busy||(mode==='c'&&turn===1)||(net&&(turn!==net.me||!net.peer)))return;const c=+e.dataset.c;if(drop(b,c)<0)return;play(c);if(net)net.send({t:'move',c})})}
   function play(c){const r=drop(b,c);if(r<0)return;b[c*R+r]=turn;b.last=c*R+r;beep(turn?520:700,.08,'triangle');const w=winLine(b);
@@ -2194,18 +2198,38 @@ start(stage){
 const mines={id:'mijnenveld',group:'groot',name:'Mijnenveld',sub:'Open alle vakjes zonder op een mijn te stappen',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/>${Array.from({length:40},(_,i)=>{const c=i%8,r=i/8|0,o='oooo..11o..1..1o.12.1o.1.1o1.o11'.charAt(i)||'o';return`<rect x="${22+c*15}" y="${12+r*16}" width="14" height="15" rx="2" fill="${o==='o'?'#24324f':'#152036'}"/>${o==='1'?`<text x="${29+c*15}" y="${24+r*16}" text-anchor="middle" font-size="11" font-weight="800" fill="#00beff" font-family="sans-serif">1</text>`:o==='2'?`<text x="${29+c*15}" y="${24+r*16}" text-anchor="middle" font-size="11" font-weight="800" fill="#3cff8f" font-family="sans-serif">2</text>`:''}`}).join('')}<path d="M126 22v-8l8 3-8 3" fill="#ff4b6e" stroke="#fff" stroke-width="1"/></svg>`,
 start(stage){
-  const LV=[['Makkelijk',8,8,9],['Normaal',9,12,18],['Moeilijk',11,16,32]];
-  let lv,W,H,M,cells,first,over,flagMode=false,t0,tick,left,flags;
-  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:#0b0e14';stage.appendChild(wrap);
-  const NC=['','#00beff','#3cff8f','#ff7a1a','#c77dff','#ff4b6e','#35e8d8','#fff','#aaa'];
+  const LV=[['Oefenen',7,8,6],['Makkelijk',8,8,9],['Normaal',9,12,18],['Moeilijk',11,16,32]];
+  let lv,W,H,M,cells,first,over,flagMode=false,t0,tick,left,flags,hint=null,hints=0;
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:linear-gradient(180deg,#cfe9ff,#eef8ff)';stage.appendChild(wrap);
+  const NC=['','#1e5bd8','#1f8a3a','#d62828','#6a2bb8','#8a1c1c','#0f7f86','#222','#555'];
   const nb=(i)=>{const cx=i%W,cy=i/W|0,o=[];for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const a=cx+dx,b=cy+dy;if(a>=0&&b>=0&&a<W&&b<H)o.push(b*W+a)}return o};
   function setup(k){lv=k;const[,a,b2,m]=LV[k];const port=stage.clientHeight>stage.clientWidth;W=port?a:b2;H=port?b2:a;M=m;
-    cells=Array.from({length:W*H},()=>({m:false,n:0,open:false,flag:false}));first=true;over=false;flags=0;left=W*H-M;clearInterval(tick);t0=0;
+    cells=Array.from({length:W*H},()=>({m:false,n:0,open:false,flag:false}));first=true;over=false;flags=0;hint=null;hints=0;left=W*H-M;clearInterval(tick);t0=0;
     info([['mv-m','💣 '+M],['mv-t','⏱ 0']]);render()}
+  /* Hint: logisch afleiden welk vakje zeker veilig is of zeker een mijn heeft */
+  function solve(){const mine=new Set(),safe=new Set(),why=new Map();let changed=true,guard=0;
+    const cons=()=>{const out=[];cells.forEach((c,i)=>{if(!c.open||c.m||!c.n)return;const un=nb(i).filter(j=>!cells[j].open&&!mine.has(j)&&!safe.has(j)),km=nb(i).filter(j=>mine.has(j)).length;if(un.length)out.push({i,un,need:c.n-km})});return out};
+    while(changed&&guard++<50){changed=false;const cs=cons();
+      for(const k of cs){if(k.need===0){for(const j of k.un)if(!safe.has(j)){safe.add(j);why.set(j,k.i);changed=true}}else if(k.need===k.un.length){for(const j of k.un)if(!mine.has(j)){mine.add(j);why.set(j,k.i);changed=true}}}
+      if(changed)continue;
+      for(const a of cs)for(const b of cs){if(a===b||a.un.length>=b.un.length)continue;if(!a.un.every(j=>b.un.includes(j)))continue;const rest=b.un.filter(j=>!a.un.includes(j)),d=b.need-a.need;
+        if(d===0){for(const j of rest)if(!safe.has(j)){safe.add(j);why.set(j,b.i);changed=true}}else if(d===rest.length){for(const j of rest)if(!mine.has(j)){mine.add(j);why.set(j,b.i);changed=true}}}}
+    return{mine,safe,why}}
+  function giveHint(){if(over)return;hints++;beep(880,.08,'triangle',.06);
+    if(first){const i=(H>>1)*W+(W>>1);hint={i,kind:'start'};setHintText('Begin hier in het midden: de eerste klik is altijd veilig.');render();return}
+    const wrong=cells.findIndex(c=>c.flag&&!c.m);if(wrong>=0){hint={i:wrong,kind:'wrong'};setHintText('Deze vlag klopt niet: hier ligt géén mijn.');render();return}
+    const {mine,safe,why}=solve();const sf=[...safe].filter(j=>!cells[j].flag);
+    if(sf.length){const i=sf[0];hint={i,kind:'safe',r:why.get(i)};setHintText('Dit vakje is veilig. Kijk naar het gele getal: dat vertelt het je.');render();return}
+    const mn=[...mine].filter(j=>!cells[j].flag);
+    if(mn.length){const i=mn[0];hint={i,kind:'mine',r:why.get(i)};setHintText('Hier ligt zeker een mijn. Zet er een vlag op. Het gele getal bewijst het.');render();return}
+    const cand=cells.map((c,i)=>i).filter(i=>!cells[i].open&&!cells[i].m&&!cells[i].flag);if(!cand.length)return;
+    const near=cand.filter(i=>nb(i).some(j=>cells[j].open));const pick=(near.length?near:cand)[Math.random()*(near.length?near:cand).length|0];
+    hint={i:pick,kind:'safe'};setHintText('Hier moet je eigenlijk gokken. Dit vakje is veilig, dat verklap ik je.');render()}
+  let hintText='';function setHintText(t){hintText=t}
   function plant(safe){const no=new Set([safe,...nb(safe)]);let k=0;while(k<M){const i=Math.random()*W*H|0;if(no.has(i)||cells[i].m)continue;cells[i].m=true;k++}
     cells.forEach((c,i)=>c.n=nb(i).filter(j=>cells[j].m).length);t0=performance.now();tick=setInterval(()=>setInfo('mv-t','⏱ '+Math.round((performance.now()-t0)/1000)),500)}
   function open(i){const c=cells[i];if(c.open||c.flag)return;c.open=true;left--;if(c.n===0&&!c.m)for(const j of nb(i))open(j)}
-  function tap(i,flag){if(over)return;const c=cells[i];
+  function tap(i,flag){if(over)return;const c=cells[i];if(hint){hint=null;hintText=''}
     if(flag||flagMode){if(c.open)return;c.flag=!c.flag;flags+=c.flag?1:-1;setInfo('mv-m','💣 '+(M-flags));beep(c.flag?660:440,.05,'square',.04);render();return}
     if(c.flag)return;if(first){first=false;plant(i)}
     if(c.open){const f=nb(i).filter(j=>cells[j].flag).length;if(c.n&&f===c.n){for(const j of nb(i))if(!cells[j].flag&&!cells[j].open){if(cells[j].m){boom(j);return}open(j)}}else return}
@@ -2213,17 +2237,17 @@ start(stage){
     render();if(left===0)win()}
   function boom(i){over=true;clearInterval(tick);cells.forEach(c=>{if(c.m)c.open=true});cells[i].hit=true;render();beep(90,.5,'sawtooth',.2);
     setTimeout(()=>{ov.innerHTML=`<h3>Boem!</h3><p>Je stapte op een mijn. Nog een poging?</p><button class="big">Opnieuw</button><button class="choice" style="min-width:0">Ander niveau</button>`;ov.hidden=false;const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;setup(lv)};bt[1].onclick=menu},900)}
-  function win(){over=true;clearInterval(tick);const s=Math.round((performance.now()-t0)/1000);cells.forEach(c=>{if(c.m)c.flag=true});render();tune([523,659,784,1047,1319]);
-    setTimeout(()=>{ov.innerHTML=`<h3>Veld vrij!</h3><p>${LV[lv][0]} in ${s} seconden</p>${sb('mijnenveld:'+LV[lv][0],s,true,' sec')}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander niveau</button>`;ov.hidden=false;const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;setup(lv)};bt[1].onclick=menu},700)}
-  function render(){const u=Math.floor(Math.min((stage.clientWidth-20-(W-1)*2)/W,(stage.clientHeight-100-(H-1)*2)/H,60));
-    wrap.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${W},${u}px);grid-auto-rows:${u}px;gap:2px;touch-action:manipulation;user-select:none;-webkit-user-select:none">${cells.map((c,i)=>`<button data-i="${i}" style="border-radius:${u*.14}px;font-weight:800;font-size:${u*.55}px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;background:${c.hit?'#ff4b6e':c.open?'#152036':'#24324f'};color:${c.m&&c.open?'#fff':NC[c.n]};${c.open?'':'box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)'}">${c.open?(c.m?'💣':c.n||''):c.flag?'🚩':''}</button>`).join('')}</div>
-      <div style="display:flex;gap:10px"><button id="mv-f" class="choice" style="min-width:0;padding:8px 18px;${flagMode?'background:#ff4b6e;color:#fff':''}">${flagMode?'🚩 Vlaggen zetten':'⛏ Graven'}</button></div>`;
-    wrap.querySelector('#mv-f').onclick=()=>{flagMode=!flagMode;beep(600,.04,'triangle');render()};
+  function win(){over=true;clearInterval(tick);const s=Math.round((performance.now()-t0)/1000)+hints*10;cells.forEach(c=>{if(c.m)c.flag=true});render();tune([523,659,784,1047,1319]);
+    setTimeout(()=>{ov.innerHTML=`<h3>Veld vrij!</h3><p>${LV[lv][0]} in ${s} seconden${hints?` (met ${hints} hint${hints>1?'s':''}, +10 sec per hint)`:''}</p>${sb('mijnenveld:'+LV[lv][0],s,true,' sec')}<button class="big">Nog een keer</button><button class="choice" style="min-width:0">Ander niveau</button>`;ov.hidden=false;const bt=ov.querySelectorAll('button');bt[0].onclick=()=>{ov.hidden=true;setup(lv)};bt[1].onclick=menu},700)}
+  function render(){const u=Math.floor(Math.min((stage.clientWidth-20-(W-1)*2)/W,(stage.clientHeight-(hintText?140:100)-(H-1)*2)/H,60));
+    wrap.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${W},${u}px);grid-auto-rows:${u}px;gap:2px;touch-action:manipulation;user-select:none;-webkit-user-select:none">${cells.map((c,i)=>`<button data-i="${i}" style="border-radius:${u*.14}px;font-weight:800;font-size:${u*.55}px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;background:${c.hit?'#ff4b6e':hint&&hint.i===i?(hint.kind==='mine'||hint.kind==='wrong'?'#ffb3b3':'#c8ffb0'):c.open?'#f3e7c9':'linear-gradient(180deg,#6fcf55,#43a535)'};color:${c.m&&c.open?'#fff':NC[c.n]};${hint&&hint.i===i?`box-shadow:0 0 0 3px ${hint.kind==='mine'||hint.kind==='wrong'?'#d62828':'#0a7a2f'},0 0 14px ${hint.kind==='mine'||hint.kind==='wrong'?'#d62828':'#0a7a2f'};animation:mvh 1s ease-in-out infinite alternate;position:relative;z-index:1`:hint&&hint.r===i?'box-shadow:0 0 0 3px #ff9f00;position:relative;z-index:1':c.open?'box-shadow:inset 0 0 0 1px #d9c89c':'box-shadow:inset 0 -3px 0 #2f7d25,inset 0 2px 0 rgba(255,255,255,.35)'}">${c.open?(c.m?'💣':c.n||''):c.flag?'🚩':hint&&hint.i===i?(hint.kind==='mine'?'❗':hint.kind==='start'?'👆':hint.kind==='safe'?'<span style="color:#0a7a2f">✔</span>':''):''}</button>`).join('')}</div>
+      <div style="display:flex;gap:10px"><button id="mv-f" class="choice" style="min-width:0;padding:8px 18px;${flagMode?'background:#ff4b6e;color:#fff':''}">${flagMode?'🚩 Vlaggen zetten':'⛏ Graven'}</button><button id="mv-h" class="choice" style="min-width:0;padding:8px 18px">💡 Hint</button></div>${hintText?`<div style="color:#7a3e00;font-weight:700;font-size:clamp(13px,2vw,16px);text-align:center;max-width:94%;min-height:1.2em;margin-top:-4px">${hintText}</div>`:''}`;
+    wrap.querySelector('#mv-f').onclick=()=>{flagMode=!flagMode;beep(600,.04,'triangle');render()};wrap.querySelector('#mv-h').onclick=giveHint;
     wrap.querySelectorAll('[data-i]').forEach(b=>{let lt=null,long=false;const i=+b.dataset.i;
       b.addEventListener('pointerdown',()=>{long=false;lt=setTimeout(()=>{long=true;tap(i,true)},450)});
       for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>clearTimeout(lt));
       b.addEventListener('contextmenu',e=>e.preventDefault());b.onclick=()=>{if(long)return;tap(i,false)}})}
-  function menu(){ov.innerHTML=`<h3>Mijnenveld</h3><p>Open alle vakjes zonder mijn. Een getal vertelt hoeveel mijnen er naast dat vakje liggen. Zet een vlag (lang drukken of met de vlag-knop) waar je een mijn vermoedt.</p><div class="choices">${LV.map((l,i)=>`<button class="choice" data-l="${i}">${l[0]}<small style="font-weight:500;font-size:14px;display:block">${l[1]}×${l[2]}, ${l[3]} mijnen</small></button>`).join('')}</div>`;ov.hidden=false;
+  function menu(){ov.innerHTML=`<h3>Mijnenveld</h3><p>Open alle vakjes zonder mijn. Een getal vertelt hoeveel mijnen er naast dat vakje liggen. Zet een vlag (lang drukken of met de vlag-knop) waar je een mijn vermoedt. Kom je er niet uit? Druk op 💡 Hint.</p><div class="choices">${LV.map((l,i)=>`<button class="choice" data-l="${i}">${l[0]}<small style="font-weight:500;font-size:14px;display:block">${l[1]}×${l[2]}, ${l[3]} mijnen</small></button>`).join('')}</div>`;ov.hidden=false;
     ov.querySelectorAll('[data-l]').forEach(e=>e.onclick=()=>{ov.hidden=true;setup(+e.dataset.l)})}
   const ov=overlay(stage,'');menu();setup(0);ov.hidden=false;
   const ro=new ResizeObserver(()=>{if(cells)render()});ro.observe(stage);
