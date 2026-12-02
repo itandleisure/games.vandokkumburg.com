@@ -245,7 +245,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot">Versie 52 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot">Versie 53 · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1075,7 +1075,7 @@ function confettiOn(stage){const cv=document.createElement('canvas');cv.style.cs
 
 /* ================= Puzzel (4+) ================= */
 const PZ_GRID={4:[2,2],6:[3,2],8:[4,2],12:[4,3],16:[4,4],20:[5,4],24:[6,4],36:[6,6],40:[8,5],48:[8,6],64:[8,8],128:[16,8]};
-const PZ_FOTOS=[{src:'puzzels/foto1.jpg',n:'Dinosaurussen bij zonsondergang'},{src:'puzzels/foto2.jpg',n:'Dino’s bij het water'},{src:'puzzels/foto3.jpg',n:'Ontdekkingsreiziger'},{src:'puzzels/foto4.jpg',n:'Op avontuur'},{src:'puzzels/foto5.jpg',n:'Bouwplaats'},{src:'puzzels/foto6.jpg',n:'Dino-eieren'},{src:'puzzels/foto7.jpg',n:'Glijbanen'}];/* echte foto's: bestanden in map puzzels/ (zie puzzels/bronnen.md) */
+const PZ_FOTOS=[{src:'puzzels/foto1.jpg',n:'Dinosaurussen bij zonsondergang'},{src:'puzzels/foto2.jpg',n:'Dino’s bij het water'},{src:'puzzels/foto3.jpg',n:'Ontdekkingsreiziger'},{src:'puzzels/foto4.jpg',n:'Op avontuur'},{src:'puzzels/foto5.jpg',n:'Bouwplaats'},{src:'puzzels/foto6.jpg',n:'Dino-eieren'},{src:'puzzels/samen-bouwen.jpg',n:'Samen bouwen'}];/* echte foto's: bestanden in map puzzels/ (zie puzzels/bronnen.md) */
 function pzOwn(){return store.get('pz_eigen',[])}
 function makePuzzle(big){return{id:big?'fotopuzzel':'puzzel',group:big?'groot':'klein',name:big?'Fotopuzzel':'Puzzel',sub:big?'Kies zelf hoeveel stukjes, tot 128':'Sleep de stukjes op de goede plek',tag:big?'7+':'4+',
 art:big?`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><rect x="16" y="14" width="80" height="60" fill="#2a3346" stroke="#00beff" stroke-dasharray="4 3"/>${[0,1,2,3].map(i=>`<rect x="${16+(i%2)*40}" y="${14+(i>>1)*30}" width="40" height="30" fill="${['#ff7a1a','#2f6fe0','#19c37d','#ffd23f'][i]}" opacity="${i===3?0:1}"/>`).join('')}<g transform="rotate(12 125 60)"><rect x="108" y="46" width="40" height="30" fill="#ffd23f" stroke="#fff" stroke-width="2"/></g><text x="104" y="96" font-family="sans-serif" font-weight="800" font-size="13" fill="#fff">128 stukjes</text></svg>`
