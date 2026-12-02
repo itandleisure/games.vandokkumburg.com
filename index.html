@@ -249,7 +249,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 58</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 59</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -278,7 +278,7 @@ function beep(f=440,d=.1,type='sine',vol=.15){
     o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
 const tune=notes=>{notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,'triangle'),i*120));const b=document.querySelector('.buddy-game');if(b){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}};
-function say(t){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,lang){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=lang||'nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${soundOn?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 drawSnd();
 $('#snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);drawSnd();beep(660)};
@@ -2998,6 +2998,13 @@ const TR_L={
  Y:[[[10,5],[50,70]],[[90,5],[50,70],[50,135]]],
  Z:[[[12,5],[88,5],[12,135],[88,135]]]};
 TR_L['Ë']=[...TR_L.E,[[32,-22]],[[68,-22]]];
+TR_L['Ñ']=[...TR_L.N,Array.from({length:13},(_,i)=>[22+i*4.7,-20-8*Math.sin(i/12*Math.PI*2)])];
+TR_L['Á']=[...TR_L.A,[[60,-30],[42,-12]]];TR_L['Ó']=[...TR_L.O,[[60,-30],[42,-12]]];TR_L['É']=[...TR_L.E,[[60,-30],[42,-12]]];
+const TR_HI=/[ËÑÁÓÉ]/;
+const TR_ES={order:'AEIOUMPLSTNDRCFBVÑGJHYZQKXW'.split(''),names:{A:'a',B:'be',C:'ce',D:'de',E:'e',F:'efe',G:'ge',H:'hache',I:'i',J:'jota',K:'ka',L:'ele',M:'eme',N:'ene','Ñ':'eñe',O:'o',P:'pe',Q:'cu',R:'erre',S:'ese',T:'te',U:'u',V:'uve',W:'uve doble',X:'equis',Y:'ye',Z:'zeta'},
+ words:{A:['abeja','🐝'],B:['bebé','👶'],C:['casa','🏠'],D:['dado','🎲'],E:['elefante','🐘'],F:['foca','🦭'],G:['gato','🐱'],H:['hada','🧚'],I:['isla','🏝️'],J:['jirafa','🦒'],K:['kiwi','🥝'],L:['luna','🌙'],M:['mono','🐒'],N:['nube','☁️'],'Ñ':['ñu','🐃'],O:['oso','🐻'],P:['pato','🦆'],Q:['queso','🧀'],R:['rana','🐸'],S:['sol','☀️'],T:['toro','🐂'],U:['uva','🍇'],V:['vaca','🐄'],W:['wifi','📶'],X:['xilófono','🎶'],Y:['yoyó','🪀'],Z:['zapato','👟']}};
+const TR_WORDS_ES=[['ZOË','👧'],['MAMÁ','👩'],['PAPÁ','👨'],['SVEN','👦'],['SOL','☀️'],['CASA','🏠'],['GATO','🐱'],['OSO','🐻'],['LUNA','🌙'],['PATO','🦆'],['UVA','🍇'],['VACA','🐄']];
+(async()=>{try{const r=await cloud.req('leren','alphabets?code=eq.es&select=letters,letter_names');if(r&&r[0]&&Array.isArray(r[0].letters)){const L=r[0].letters.filter(c=>TR_L[c]);if(L.length>=20){TR_ES.order=L;Object.assign(TR_ES.names,r[0].letter_names||{})}}}catch(e){}})();
 const TR_W={A:['aap','🐒'],B:['bal','⚽'],C:['cadeau','🎁'],D:['dino','🦖'],E:['eend','🦆'],F:['fiets','🚲'],G:['giraf','🦒'],H:['huis','🏠'],I:['inktvis','🐙'],J:['jas','🧥'],K:['kat','🐱'],L:['leeuw','🦁'],M:['maan','🌙'],N:['neus','👃'],O:['olifant','🐘'],P:['paard','🐴'],Q:['quiz','❓'],R:['raket','🚀'],S:['slang','🐍'],T:['taart','🎂'],U:['uil','🦉'],V:['vis','🐟'],W:['walvis','🐳'],X:['xylofoon','🎶'],Y:['jojo','🪀'],Z:['zon','☀️']};
 const TR_WORDS=[['ZOË','👧'],['MAMA','👩'],['PAPA','👨'],['SVEN','👦'],['KAT','🐱'],['AAP','🐒'],['OMA','👵'],['OPA','👴'],['ZON','☀️'],['VIS','🐟'],['BOOT','⛵'],['HUIS','🏠']];
 const traceKid={id:'letters',group:'klein',name:'Letters schrijven',sub:'Trek de letters na met je vinger',tag:'4+',
@@ -3005,12 +3012,14 @@ art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><
 start(stage){
   stage.style.background='#fff4d6';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
   let mode=null,item=null,strokes=[],si=0,prog=0,done=false,ov=null,trail=[],t=0,raf=0,layoutBox=null;const COLS=['#ff4b3e','#2f7cf6','#2fb34a','#ff8a1e','#9b4dea','#ff5fa2'];
-  const doneL=new Set(store.get('letters_done',[]));
+  let lang=store.get('letters_taal','nl');const ES=()=>lang==='es';
+  const doneKey=()=>ES()?'letters_done_es':'letters_done';let doneL=new Set(store.get(doneKey(),[]));
+  const order=()=>ES()?TR_ES.order:Object.keys(TR_W),exW=L=>ES()?TR_ES.words[L]:TR_W[L],wordsList=()=>ES()?TR_WORDS_ES:TR_WORDS,lname=L=>ES()?(TR_ES.names[L]||L):L,sp=t=>say(t,ES()?'es-ES':'nl-NL'),van=ES()?' de ':' van ';
   const resample=pts=>{const out=[pts[0]];for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/2.5));for(let k=1;k<=n;k++)out.push([ax+(bx-ax)*k/n,ay+(by-ay)*k/n])}return out};
   let curText='',curCols=0;
   function bestCols(n){const W=c.W||300,H=c.H||300;let best=n,bs=0;for(let k=1;k<=n;k++){const rows=Math.ceil(n/k),lw=k*118-18,lh=rows*170-30,s=Math.min((W-32)/lw,(H*.6)/lh);if(s>bs*1.08){bs=s;best=k}}return best}
-  function build(cols){const chars=[...curText],w=100,gx=18,gy=30;strokes=[];chars.forEach((ch,i)=>{const cx=(i%cols)*(w+gx),cy=Math.floor(i/cols)*(140+gy+(curText.includes('Ë')?30:0));for(const s of TR_L[ch]||[])strokes.push(resample(s.map(([px,py])=>[px+cx,py+cy])))});
-    const rows=Math.ceil(chars.length/cols);curCols=cols;layoutBox={w:Math.min(cols,chars.length)*w+(Math.min(cols,chars.length)-1)*gx,h:rows*140+(rows-1)*(gy+(curText.includes('Ë')?30:0)),top:curText.includes('Ë')?-30:0}}
+  function build(cols){const chars=[...curText],w=100,gx=18,gy=30;strokes=[];chars.forEach((ch,i)=>{const cx=(i%cols)*(w+gx),cy=Math.floor(i/cols)*(140+gy+(TR_HI.test(curText)?30:0));for(const s of TR_L[ch]||[])strokes.push(resample(s.map(([px,py])=>[px+cx,py+cy])))});
+    const rows=Math.ceil(chars.length/cols);curCols=cols;layoutBox={w:Math.min(cols,chars.length)*w+(Math.min(cols,chars.length)-1)*gx,h:rows*140+(rows-1)*(gy+(TR_HI.test(curText)?30:0)),top:TR_HI.test(curText)?-30:0}}
   function setup(text){curText=text;build(bestCols([...text].length));si=0;prog=0;done=false;trail=[];draw()}
   function relayout(){if(!curText)return;const k=bestCols([...curText].length);if(k!==curCols)build(k)}
   function geom(){const W=c.W,H=c.H,port=H>W;const pad=port?{l:16,r:16,t:H*.2,b:H*.2}:{l:W*.12,r:W*.12,t:28,b:28};const bh=layoutBox.h-layoutBox.top+20;
@@ -3041,23 +3050,24 @@ start(stage){
     if(prog>=s.length-3)next()}
   function next(){beep(660+si*80,.12,'triangle');si++;prog=0;if(si>=strokes.length)finish()}
   function finish(){done=true;trail=[];draw();
-    if(mode==='abc'){const L=item;doneL.add(L);store.set('letters_done',[...doneL]);const wd=TR_W[L];tune([523,659,784,1047]);say(L+'. '+L+' van '+wd[0]);confettiOn(stage);
-      setTimeout(()=>{ov=overlay(stage,`<div style="font-size:90px;line-height:1">${wd[1]}</div><h3>${L}</h3><p>${L} van <b>${wd[0]}</b></p><div class="choices"><button class="big">Volgende letter</button><button class="choice" style="min-width:0">Nog een keer</button><button class="choice" style="min-width:0">Kies een letter</button></div>`);
-        const b=ov.querySelectorAll('button');const keys=Object.keys(TR_W);b[0].onclick=()=>{ov.remove();const i=keys.indexOf(L);if(i===keys.length-1){menu();party(stage,'Hoera!','Alle letters geschreven!')}else go('abc',keys[i+1])};b[1].onclick=()=>{ov.remove();go('abc',L)};b[2].onclick=()=>{ov.remove();menu()}},900)}
-    else{const [w,e]=item;party(stage,w+'!','Knap geschreven!');const i=TR_WORDS.findIndex(q=>q[0]===w);const pd=[...stage.querySelectorAll('.party')].pop();
+    if(mode==='abc'){const L=item;doneL.add(L);store.set(doneKey(),[...doneL]);const wd=exW(L),v=ES()?' de ':' van ';tune([523,659,784,1047]);sp(lname(L)+'. '+lname(L)+v+wd[0]);confettiOn(stage);
+      setTimeout(()=>{ov=overlay(stage,`<div style="font-size:90px;line-height:1">${wd[1]}</div><h3>${L}</h3><p>${L}${v}<b>${wd[0]}</b></p><div class="choices"><button class="big">Volgende letter</button><button class="choice" style="min-width:0">Nog een keer</button><button class="choice" style="min-width:0">Kies een letter</button></div>`);
+        const b=ov.querySelectorAll('button');const keys=order();b[0].onclick=()=>{ov.remove();const i=keys.indexOf(L);if(i===keys.length-1){menu();party(stage,ES()?'¡Bravo!':'Hoera!','Alle letters geschreven!');if(ES())sp('¡Bravo!')}else go('abc',keys[i+1])};b[1].onclick=()=>{ov.remove();go('abc',L)};b[2].onclick=()=>{ov.remove();menu()}},900)}
+    else{const [w,e]=item;const WL=wordsList();party(stage,w+'!','Knap geschreven!');if(ES())sp(w==='ZOË'?'Zoë':w.toLowerCase());const i=WL.findIndex(q=>q[0]===w);const pd=[...stage.querySelectorAll('.party')].pop();
       const show=()=>{ov=overlay(stage,`<div style="font-size:80px;line-height:1">${e}</div><h3>${w}</h3><div class="choices"><button class="big">Volgend woord</button><button class="choice" style="min-width:0">Kies een woord</button></div>`);
-        const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();go('woord',TR_WORDS[(i+1)%TR_WORDS.length])};b[1].onclick=()=>{ov.remove();menu('woord')}};
+        const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();go('woord',WL[(i+1)%WL.length])};b[1].onclick=()=>{ov.remove();menu('woord')}};
       const pb=pd&&pd.querySelector('button');if(pb){const o=pb.onclick;pb.onclick=()=>{o&&o();show()}}else show()}}
   c.addEventListener('pointerdown',e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const r=c.getBoundingClientRect();trail=[[e.clientX-r.left,e.clientY-r.top]];feed(e)});
   c.addEventListener('pointermove',e=>{if(!down)return;const r=c.getBoundingClientRect();trail.push([e.clientX-r.left,e.clientY-r.top]);if(trail.length>40)trail.shift();feed(e)});
   const up=()=>{down=false;trail=[]};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
-  function go(m,it){mode=m;item=it;setup(m==='abc'?it:it[0]);info([['tr-l',m==='abc'?'Letter '+it:'Woord '+it[0]]]);if(m==='abc')say(it)}
+  function go(m,it){mode=m;item=it;setup(m==='abc'?it:it[0]);info([['tr-l',m==='abc'?'Letter '+it:'Woord '+it[0]]]);if(m==='abc')sp(lname(it))}
   function menu(tab='abc'){try{ov&&ov.remove()}catch(e){}layoutBox=null;curText='';x.clearRect(0,0,c.W,c.H);info([]);const sm=Math.min(stage.clientWidth,stage.clientHeight)<480,sz=Math.round(Math.max(46,Math.min(72,(stage.clientWidth-40)/5-8,(stage.clientHeight-130)/4-8)));
     const T=(k,l)=>`<button data-tab="${k}" class="choice" style="min-width:0;padding:6px 18px;${tab===k?'background:#2fb34a;color:#fff':''}">${l}</button>`;
-    ov=overlay(stage,`<div class="choices">${T('abc','A B C')}${T('woord','Woordjes')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(100%,${tab==='abc'?(sz+8)*9:760}px)">${tab==='abc'?Object.keys(TR_W).map(L=>`<button data-l="${L}" style="width:${sz}px;height:${sz}px;border-radius:16px;background:#fff;color:#22223a;font-weight:800;font-size:${sz*.5}px;box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative">${L}${doneL.has(L)?'<span style="position:absolute;right:-4px;top:-8px;font-size:18px">⭐</span>':''}</button>`).join(''):TR_WORDS.map(([w,e],i)=>`<button data-w="${i}" class="choice" style="min-width:0;padding:6px 14px;flex-direction:row;gap:8px"><span style="font-size:${sm?24:30}px">${e}</span>${w}</button>`).join('')}</div>`);
+    ov=overlay(stage,`<div class="choices">${T('abc','A B C')}${T('woord','Woordjes')}</div><div class="choices" style="margin-top:-4px"><button data-lang="nl" class="choice" style="min-width:0;padding:6px 12px;${!ES()?'background:#2fb34a;color:#fff':''}">🇳🇱 NL</button><button data-lang="es" class="choice" style="min-width:0;padding:6px 12px;${ES()?'background:#2fb34a;color:#fff':''}">🇪🇸 ES</button></div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(100%,${tab==='abc'?(sz+8)*9:760}px)">${tab==='abc'?order().map(L=>`<button data-l="${L}" style="width:${sz}px;height:${sz}px;border-radius:16px;background:#fff;color:#22223a;font-weight:800;font-size:${sz*.5}px;box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative">${L}${doneL.has(L)?'<span style="position:absolute;right:-4px;top:-8px;font-size:18px">⭐</span>':''}</button>`).join(''):wordsList().map(([w,e],i)=>`<button data-w="${i}" class="choice" style="min-width:0;padding:6px 14px;flex-direction:row;gap:8px"><span style="font-size:${sm?24:30}px">${e}</span>${w}</button>`).join('')}</div>`);
     ov.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>menu(b.dataset.tab));
+    ov.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{lang=b.dataset.lang;store.set('letters_taal',lang);doneL=new Set(store.get(doneKey(),[]));sp(ES()?'español':'Nederlands');menu(tab)});
     ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ov.remove();go('abc',b.dataset.l)});
-    ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ov.remove();go('woord',TR_WORDS[+b.dataset.w])})}
+    ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ov.remove();go('woord',wordsList()[+b.dataset.w])})}
   stage._tr={get strokes(){return strokes},geom,get si(){return si}};const ro=new ResizeObserver(()=>{fit();relayout();draw()});ro.observe(stage);menu();loop();
   return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
 }};
