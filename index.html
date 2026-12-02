@@ -249,7 +249,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 57</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 58</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2968,7 +2968,101 @@ start(stage){
   next();return()=>{};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle];
+/* ================= Letters overtrekken (4+) ================= */
+const TR_ARC=(cx,cy,rx,ry,a0,a1,n=24)=>Array.from({length:n+1},(_,i)=>{const a=(a0+(a1-a0)*i/n)*Math.PI/180;return[cx+rx*Math.cos(a),cy+ry*Math.sin(a)]});
+const TR_L={
+ A:[[[50,5],[10,135]],[[50,5],[90,135]],[[25,90],[75,90]]],
+ B:[[[15,5],[15,135]],[[15,5],[52,5],...TR_ARC(52,37,32,32,-90,90),[15,69]],[[15,69],[56,69],...TR_ARC(56,102,33,33,-90,90),[15,135]]],
+ C:[TR_ARC(55,70,42,64,-40,-320)],
+ D:[[[15,5],[15,135]],[[15,5],[40,5],...TR_ARC(40,70,45,65,-90,90),[15,135]]],
+ E:[[[15,5],[15,135]],[[15,5],[85,5]],[[15,70],[72,70]],[[15,135],[85,135]]],
+ F:[[[15,5],[15,135]],[[15,5],[85,5]],[[15,70],[72,70]]],
+ G:[[...TR_ARC(55,70,42,64,-40,-315),[85,80],[55,80]]],
+ H:[[[15,5],[15,135]],[[85,5],[85,135]],[[15,70],[85,70]]],
+ I:[[[50,5],[50,135]]],
+ J:[[[70,5],[70,100],...TR_ARC(42,100,28,32,0,180)]],
+ K:[[[15,5],[15,135]],[[85,5],[15,78]],[[38,56],[85,135]]],
+ L:[[[15,5],[15,135],[85,135]]],
+ M:[[[10,135],[10,5],[50,85],[90,5],[90,135]]],
+ N:[[[15,135],[15,5],[85,135],[85,5]]],
+ O:[TR_ARC(50,70,42,64,-90,-450,32)],
+ P:[[[15,5],[15,135]],[[15,5],[55,5],...TR_ARC(55,38,33,33,-90,90),[15,71]]],
+ Q:[TR_ARC(50,70,42,64,-90,-450,32),[[58,100],[92,138]]],
+ R:[[[15,5],[15,135]],[[15,5],[55,5],...TR_ARC(55,38,33,33,-90,90),[15,71]],[[45,71],[88,135]]],
+ S:[[...TR_ARC(50,38,35,33,-25,-270),...TR_ARC(50,103,37,32,-90,155).slice(1)]],
+ T:[[[10,5],[90,5]],[[50,5],[50,135]]],
+ U:[[[15,5],[15,95],...TR_ARC(50,95,35,40,180,0),[85,5]]],
+ V:[[[10,5],[50,135],[90,5]]],
+ W:[[[5,5],[27,135],[50,40],[73,135],[95,5]]],
+ X:[[[12,5],[88,135]],[[88,5],[12,135]]],
+ Y:[[[10,5],[50,70]],[[90,5],[50,70],[50,135]]],
+ Z:[[[12,5],[88,5],[12,135],[88,135]]]};
+TR_L['Ë']=[...TR_L.E,[[32,-22]],[[68,-22]]];
+const TR_W={A:['aap','🐒'],B:['bal','⚽'],C:['cadeau','🎁'],D:['dino','🦖'],E:['eend','🦆'],F:['fiets','🚲'],G:['giraf','🦒'],H:['huis','🏠'],I:['inktvis','🐙'],J:['jas','🧥'],K:['kat','🐱'],L:['leeuw','🦁'],M:['maan','🌙'],N:['neus','👃'],O:['olifant','🐘'],P:['paard','🐴'],Q:['quiz','❓'],R:['raket','🚀'],S:['slang','🐍'],T:['taart','🎂'],U:['uil','🦉'],V:['vis','🐟'],W:['walvis','🐳'],X:['xylofoon','🎶'],Y:['jojo','🪀'],Z:['zon','☀️']};
+const TR_WORDS=[['ZOË','👧'],['MAMA','👩'],['PAPA','👨'],['SVEN','👦'],['KAT','🐱'],['AAP','🐒'],['OMA','👵'],['OPA','👴'],['ZON','☀️'],['VIS','🐟'],['BOOT','⛵'],['HUIS','🏠']];
+const traceKid={id:'letters',group:'klein',name:'Letters schrijven',sub:'Trek de letters na met je vinger',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><path d="M60 85L80 15L100 85M68 60H92" stroke="#e3dccb" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 85L80 15L90 50" stroke="#ff7a1a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="15" r="7" fill="#2fb34a"/><text x="112" y="40" font-size="26">✏️</text></svg>`,
+start(stage){
+  stage.style.background='#fff4d6';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
+  let mode=null,item=null,strokes=[],si=0,prog=0,done=false,ov=null,trail=[],t=0,raf=0,layoutBox=null;const COLS=['#ff4b3e','#2f7cf6','#2fb34a','#ff8a1e','#9b4dea','#ff5fa2'];
+  const doneL=new Set(store.get('letters_done',[]));
+  const resample=pts=>{const out=[pts[0]];for(let i=1;i<pts.length;i++){const [ax,ay]=pts[i-1],[bx,by]=pts[i],d=Math.hypot(bx-ax,by-ay),n=Math.max(1,Math.ceil(d/2.5));for(let k=1;k<=n;k++)out.push([ax+(bx-ax)*k/n,ay+(by-ay)*k/n])}return out};
+  let curText='',curCols=0;
+  function bestCols(n){const W=c.W||300,H=c.H||300;let best=n,bs=0;for(let k=1;k<=n;k++){const rows=Math.ceil(n/k),lw=k*118-18,lh=rows*170-30,s=Math.min((W-32)/lw,(H*.6)/lh);if(s>bs*1.08){bs=s;best=k}}return best}
+  function build(cols){const chars=[...curText],w=100,gx=18,gy=30;strokes=[];chars.forEach((ch,i)=>{const cx=(i%cols)*(w+gx),cy=Math.floor(i/cols)*(140+gy+(curText.includes('Ë')?30:0));for(const s of TR_L[ch]||[])strokes.push(resample(s.map(([px,py])=>[px+cx,py+cy])))});
+    const rows=Math.ceil(chars.length/cols);curCols=cols;layoutBox={w:Math.min(cols,chars.length)*w+(Math.min(cols,chars.length)-1)*gx,h:rows*140+(rows-1)*(gy+(curText.includes('Ë')?30:0)),top:curText.includes('Ë')?-30:0}}
+  function setup(text){curText=text;build(bestCols([...text].length));si=0;prog=0;done=false;trail=[];draw()}
+  function relayout(){if(!curText)return;const k=bestCols([...curText].length);if(k!==curCols)build(k)}
+  function geom(){const W=c.W,H=c.H,port=H>W;const pad=port?{l:16,r:16,t:H*.2,b:H*.2}:{l:W*.12,r:W*.12,t:28,b:28};const bh=layoutBox.h-layoutBox.top+20;
+    const s=Math.min((W-pad.l-pad.r)/layoutBox.w,(H-pad.t-pad.b)/bh,4.2*Math.min(1,H/600+.3));return{s,ox:(W-layoutBox.w*s)/2,oy:pad.t+((H-pad.t-pad.b)-bh*s)/2-layoutBox.top*s+10*s}}
+  const P=(g,p)=>[g.ox+p[0]*g.s,g.oy+p[1]*g.s];
+  function path(g,pts,upto){x.beginPath();const n=upto==null?pts.length:upto+1;for(let i=0;i<n;i++){const [a,b]=P(g,pts[i]);i?x.lineTo(a,b):x.moveTo(a,b)}if(n===1){const [a,b]=P(g,pts[0]);x.lineTo(a+.1,b)}x.stroke()}
+  function draw(){if(!layoutBox)return;const g=geom(),W=c.W,H=c.H;x.clearRect(0,0,W,H);
+    // schrijflijnen
+    x.strokeStyle='#e8dcc0';x.lineWidth=2;const rowsN=Math.max(1,Math.ceil([...curText].length/(curCols||1))),rg=140+(rowsN>1?(layoutBox.h-rowsN*140)/(rowsN-1):0);for(const yy of Array.from({length:rowsN},(_,r)=>[0,70,140].map(v=>v+r*rg)).flat()){const y=g.oy+yy*g.s;x.setLineDash(yy===70?[8,8]:[]);x.beginPath();x.moveTo(12,y);x.lineTo(W-12,y);x.stroke()}x.setLineDash([]);
+    x.lineCap='round';x.lineJoin='round';
+    x.strokeStyle='#e9e2d0';x.lineWidth=Math.max(18,26*g.s/2.4);for(const s of strokes)path(g,s);
+    x.strokeStyle='#b9ae95';x.lineWidth=Math.max(2,3*g.s/2.4);x.setLineDash([2,10]);for(const s of strokes)path(g,s);x.setLineDash([]);
+    x.lineWidth=Math.max(14,20*g.s/2.4);for(let i=0;i<si;i++){x.strokeStyle=COLS[i%COLS.length];path(g,strokes[i])}
+    if(!done&&strokes[si]){x.strokeStyle=COLS[si%COLS.length];if(prog>0)path(g,strokes[si],prog);
+      const s=strokes[si],st=P(g,s[0]),pulse=1+.15*Math.sin(t*5),r=Math.max(15,13*g.s/2.4)*pulse;
+      x.fillStyle='#2fb34a';x.beginPath();x.arc(st[0],st[1],r,0,7);x.fill();x.fillStyle='#fff';x.font=`800 ${r*1.1}px "Baloo 2",system-ui`;x.textAlign='center';x.textBaseline='middle';x.fillText(si+1,st[0],st[1]+1);
+      if(s.length>4&&prog<s.length-2){const k=Math.min(s.length-1,Math.max(prog,0)+8),a=P(g,s[Math.max(prog,0)]),b=P(g,s[k]),ang=Math.atan2(b[1]-a[1],b[0]-a[0]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],L=r*1.2;
+        x.save();x.translate(m[0]+Math.cos(ang)*r*1.4,m[1]+Math.sin(ang)*r*1.4);x.rotate(ang);x.fillStyle='rgba(47,179,74,.85)';x.beginPath();x.moveTo(L*.6,0);x.lineTo(-L*.4,-L*.5);x.lineTo(-L*.4,L*.5);x.closePath();x.fill();x.restore()}}
+    if(trail.length>1){x.strokeStyle='rgba(47,124,246,.25)';x.lineWidth=8;x.beginPath();trail.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}}
+  function loop(){t+=1/60;draw();raf=requestAnimationFrame(loop)}
+  let down=false;
+  const toL=(e)=>{const r=c.getBoundingClientRect(),g=geom();return[(e.clientX-r.left-g.ox)/g.s,(e.clientY-r.top-g.oy)/g.s,g]};
+  function feed(e){if(done||!strokes[si])return;const [lx,ly]=toL(e);const s=strokes[si],tol=17;
+    if(s.length<=2){if(Math.hypot(lx-s[0][0],ly-s[0][1])<tol*1.4){prog=s.length-1;next()}return}
+    if(prog===0&&Math.hypot(lx-s[0][0],ly-s[0][1])>tol*1.5)return;
+    let best=-1,bd=1e9;for(let i=prog;i<Math.min(s.length,prog+14);i++){const d=Math.hypot(lx-s[i][0],ly-s[i][1]);if(d<tol&&d<bd+3){bd=d;best=i}}
+    if(best>prog){prog=best;if(prog%6===0)beep(420+prog*3,.03,'triangle',.04)}
+    if(prog>=s.length-3)next()}
+  function next(){beep(660+si*80,.12,'triangle');si++;prog=0;if(si>=strokes.length)finish()}
+  function finish(){done=true;trail=[];draw();
+    if(mode==='abc'){const L=item;doneL.add(L);store.set('letters_done',[...doneL]);const wd=TR_W[L];tune([523,659,784,1047]);say(L+'. '+L+' van '+wd[0]);confettiOn(stage);
+      setTimeout(()=>{ov=overlay(stage,`<div style="font-size:90px;line-height:1">${wd[1]}</div><h3>${L}</h3><p>${L} van <b>${wd[0]}</b></p><div class="choices"><button class="big">Volgende letter</button><button class="choice" style="min-width:0">Nog een keer</button><button class="choice" style="min-width:0">Kies een letter</button></div>`);
+        const b=ov.querySelectorAll('button');const keys=Object.keys(TR_W);b[0].onclick=()=>{ov.remove();const i=keys.indexOf(L);if(i===keys.length-1){menu();party(stage,'Hoera!','Alle letters geschreven!')}else go('abc',keys[i+1])};b[1].onclick=()=>{ov.remove();go('abc',L)};b[2].onclick=()=>{ov.remove();menu()}},900)}
+    else{const [w,e]=item;party(stage,w+'!','Knap geschreven!');const i=TR_WORDS.findIndex(q=>q[0]===w);const pd=[...stage.querySelectorAll('.party')].pop();
+      const show=()=>{ov=overlay(stage,`<div style="font-size:80px;line-height:1">${e}</div><h3>${w}</h3><div class="choices"><button class="big">Volgend woord</button><button class="choice" style="min-width:0">Kies een woord</button></div>`);
+        const b=ov.querySelectorAll('button');b[0].onclick=()=>{ov.remove();go('woord',TR_WORDS[(i+1)%TR_WORDS.length])};b[1].onclick=()=>{ov.remove();menu('woord')}};
+      const pb=pd&&pd.querySelector('button');if(pb){const o=pb.onclick;pb.onclick=()=>{o&&o();show()}}else show()}}
+  c.addEventListener('pointerdown',e=>{down=true;try{c.setPointerCapture(e.pointerId)}catch(_){}const r=c.getBoundingClientRect();trail=[[e.clientX-r.left,e.clientY-r.top]];feed(e)});
+  c.addEventListener('pointermove',e=>{if(!down)return;const r=c.getBoundingClientRect();trail.push([e.clientX-r.left,e.clientY-r.top]);if(trail.length>40)trail.shift();feed(e)});
+  const up=()=>{down=false;trail=[]};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+  function go(m,it){mode=m;item=it;setup(m==='abc'?it:it[0]);info([['tr-l',m==='abc'?'Letter '+it:'Woord '+it[0]]]);if(m==='abc')say(it)}
+  function menu(tab='abc'){try{ov&&ov.remove()}catch(e){}layoutBox=null;curText='';x.clearRect(0,0,c.W,c.H);info([]);const sm=Math.min(stage.clientWidth,stage.clientHeight)<480,sz=Math.round(Math.max(46,Math.min(72,(stage.clientWidth-40)/5-8,(stage.clientHeight-130)/4-8)));
+    const T=(k,l)=>`<button data-tab="${k}" class="choice" style="min-width:0;padding:6px 18px;${tab===k?'background:#2fb34a;color:#fff':''}">${l}</button>`;
+    ov=overlay(stage,`<div class="choices">${T('abc','A B C')}${T('woord','Woordjes')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:min(100%,${tab==='abc'?(sz+8)*9:760}px)">${tab==='abc'?Object.keys(TR_W).map(L=>`<button data-l="${L}" style="width:${sz}px;height:${sz}px;border-radius:16px;background:#fff;color:#22223a;font-weight:800;font-size:${sz*.5}px;box-shadow:0 4px 0 rgba(0,0,0,.25);position:relative">${L}${doneL.has(L)?'<span style="position:absolute;right:-4px;top:-8px;font-size:18px">⭐</span>':''}</button>`).join(''):TR_WORDS.map(([w,e],i)=>`<button data-w="${i}" class="choice" style="min-width:0;padding:6px 14px;flex-direction:row;gap:8px"><span style="font-size:${sm?24:30}px">${e}</span>${w}</button>`).join('')}</div>`);
+    ov.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>menu(b.dataset.tab));
+    ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ov.remove();go('abc',b.dataset.l)});
+    ov.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{ov.remove();go('woord',TR_WORDS[+b.dataset.w])})}
+  stage._tr={get strokes(){return strokes},geom,get si(){return si}};const ro=new ResizeObserver(()=>{fit();relayout();draw()});ro.observe(stage);menu();loop();
+  return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
+}};
+
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
