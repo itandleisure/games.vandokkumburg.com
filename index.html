@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 68</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 69</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -283,7 +283,7 @@ function beep(f=440,d=.1,type='sine',vol=.15){
     o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d);}catch(e){}
 }
 const tune=notes=>{notes.forEach((n,i)=>setTimeout(()=>beep(n,.18,'triangle'),i*120));const b=document.querySelector('.buddy-game');if(b){b.classList.remove('hop');void b.offsetWidth;b.classList.add('hop')}};
-function say(t,lang){if(!soundOn)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=lang||'nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function say(t,lang){if(!soundOn)return;t=String(t).replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,'').replace(/\s+/g,' ').trim();if(!t)return;try{const u=new SpeechSynthesisUtterance(t);u.lang=lang||'nl-NL';u.rate=.95;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function drawSnd(){$('#snd').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/>${soundOn?'<path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>':'<path d="M16 9l5 6M21 9l-5 6"/>'}</svg>`}
 drawSnd();
 $('#snd').onclick=()=>{soundOn=!soundOn;store.set('sound',soundOn);drawSnd();beep(660)};
@@ -1071,7 +1071,7 @@ start(stage){
 function party(stage,title,sub){
   const d=document.createElement('div');d.className='party';const cols=['#ff4b3e','#2f7cf6','#ffc400','#2fb34a','#9b4dea','#ff8a1e','#ff5fa2'];
   d.innerHTML=`<canvas></canvas>${Array.from({length:14},(_,i)=>`<svg class="pb" style="left:${(i*7.3+Math.random()*4)%96}%;animation-delay:${(Math.random()*2.5).toFixed(2)}s;animation-duration:${(5+Math.random()*3).toFixed(1)}s" viewBox="0 0 40 80"><path d="M20 50q-2 14 4 28" stroke="#fff" stroke-width="1.5" fill="none"/><ellipse cx="20" cy="22" rx="16" ry="20" fill="${cols[i%7]}"/><path d="M17 42h6l-3 5z" fill="${cols[i%7]}"/><ellipse cx="14" cy="14" rx="4" ry="7" fill="#fff" opacity=".35"/></svg>`).join('')}<div class="pmsg"><h3>${title}</h3><p>${sub}</p><button class="big">Verder spelen</button></div>`;
-  stage.appendChild(d);tune([523,659,784,1047,784,1047,1319]);say(title.replace(/!/g,'! '));
+  stage.appendChild(d);tune([523,659,784,1047,784,1047,1319]);if(store.get('feeststem',true))say(title.replace(/!/g,'! '));
   const cv=d.querySelector('canvas'),r=stage.getBoundingClientRect();cv.width=r.width;cv.height=r.height;const g=cv.getContext('2d');let ps=[],t=0,next=0,alive=true;
   const boom=()=>{const x=r.width*(.15+Math.random()*.7),y=r.height*(.15+Math.random()*.35),c=cols[Math.random()*7|0];beep(180+Math.random()*80,.25,'sine',.06);
     for(let i=0;i<60;i++){const a=Math.random()*7,v=1.5+Math.random()*3.5;ps.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}};
@@ -3260,6 +3260,8 @@ const DEV=(()=>{const ua=navigator.userAgent,touch=navigator.maxTouchPoints>1,sm
 function applyDev(){const pick=store.get('device','auto'),phone=pick==='auto'?DEV.phone:pick==='telefoon';
   document.documentElement.classList.toggle('dev-phone',phone);document.documentElement.classList.toggle('dev-tablet',!phone);document.documentElement.classList.toggle('ios',DEV.ios);
   const b=$('#dev');if(b)b.textContent=pick==='auto'?'Apparaat: '+DEV.name+' (automatisch)':'Apparaat: '+pick+' (zelf gekozen)'}
+function drawStem(){const b=$('#stemknop');if(b)b.textContent='Stem bij feestjes: '+(store.get('feeststem',true)?'aan':'uit')}drawStem();
+$('#stemknop').onclick=()=>{store.set('feeststem',!store.get('feeststem',true));drawStem();beep(600,.05,'triangle')};
 $('#dev').onclick=()=>{const o=['auto','telefoon','tablet'],cur=store.get('device','auto');store.set('device',o[(o.indexOf(cur)+1)%3]);applyDev();beep(600,.05,'triangle')};
 applyDev();
 /* iPhone/iPad: knijp-zoom extra hard blokkeren en eventuele zoom meteen terugzetten */
