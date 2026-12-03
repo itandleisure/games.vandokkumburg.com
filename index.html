@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 62</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 63</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2643,6 +2643,18 @@ start(stage){let stop=null,weg=false;stage.style.background='#7fb8ff';
   import('./turbosprint/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['ts-r','Record '+b]])})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Turbosprint kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const wolken={id:'wolkenjager',group:'groot',name:'Wolkenjager 3D',sub:'Vlieg naar voren, ontwijk alles en schiet drones kapot',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="wjl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fb6ff"/><stop offset=".7" stop-color="#cfeaff"/></linearGradient></defs><rect width="160" height="100" fill="url(#wjl)"/><path d="M0 78h160v22H0z" fill="#6cc04a"/><path d="M14 78l8-30 8 30zM128 78l6-40 10 40z" fill="#8d8f99"/><ellipse cx="40" cy="26" rx="16" ry="7" fill="#fff"/><ellipse cx="120" cy="18" rx="12" ry="5" fill="#fff"/><g transform="translate(80 56)"><rect x="-6" y="-4" width="12" height="20" rx="5" fill="#ff4b3e"/><rect x="-26" y="2" width="52" height="5" rx="2" fill="#fff"/><rect x="-10" y="14" width="20" height="3" fill="#fff"/><circle cy="-5" r="4" fill="#2b2b33"/></g><circle cx="80" cy="34" r="2" fill="#fff36b"/><circle cx="80" cy="24" r="2" fill="#fff36b"/><g transform="translate(104 30)"><rect x="-6" y="-2" width="12" height="4" fill="#3a3f4c"/><circle r="1.6" fill="#ff3b30"/></g></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#8fd0ff';
+  import('./vliegen/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['wj-r','Record '+b]])})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Wolkenjager kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const patrouille={id:'luchtpatrouille',group:'groot',name:'Luchtpatrouille',sub:'Vliegtuig van bovenaf: schiet alles uit de lucht',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#2a86d6"/><path d="M20 20q30-14 44 6t-10 34q-30 6-38-14t4-26z" fill="#f1d98a"/><path d="M26 24q24-10 34 6t-8 26q-24 4-30-12t4-20z" fill="#5cb84a"/><g transform="translate(110 30) scale(.5,-.5)"><rect x="-30" y="2" width="60" height="8" fill="#fff"/><ellipse cx="0" cy="4" rx="7" ry="26" fill="#3c8a3c"/></g><g transform="translate(80 76) scale(.6)"><rect x="-30" y="2" width="60" height="8" fill="#fff"/><rect x="-30" y="2" width="7" height="8" fill="#ff4b3e"/><rect x="23" y="2" width="7" height="8" fill="#ff4b3e"/><ellipse cx="0" cy="4" rx="7" ry="26" fill="#ff4b3e"/><ellipse cx="0" cy="-4" rx="4" ry="7" fill="#7fd3ff"/></g><rect x="78" y="46" width="3" height="8" fill="#fff36b"/><rect x="78" y="32" width="3" height="8" fill="#fff36b"/><circle cx="96" cy="52" r="4" fill="#ff7a1a"/></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#2a86d6';
+  import('./vliegen/bovenaf.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['lp-r','Record '+b]])})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Luchtpatrouille kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
 /* ================= Blokkenland (bouwwereld) ================= */
 const BW_TYPES=[null,
  {n:'Gras',c:'#5cbf4a',s:'#8b5a2b'},{n:'Aarde',c:'#8b5a2b'},{n:'Steen',c:'#9aa0a6'},{n:'Hout',c:'#c58b4a',p:'plank'},{n:'Stam',c:'#7a4a22',t:'#c99a5b'},
@@ -3103,7 +3115,7 @@ start(stage){
   return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
