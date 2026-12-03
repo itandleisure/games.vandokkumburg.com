@@ -21,6 +21,8 @@
    PICTURE: elk spel heeft een eigen getekende tegel; in het spel is het speelveld zelf het beeld
    COLOUR: diep nachtblauw, zonnig geel, tomaatrood accent; het speelveld kleurt mee
    TYPE: Baloo 2, rond en dik; LAYOUT: tegels in een raster, spellen schermvullend */
+.lv-groen,.lv-oranje,.lv-rood,.lv-paars{color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}.lv-groen *,.lv-oranje *,.lv-rood *,.lv-paars *{color:#fff!important}
+.lv-groen{background:#22a94a!important;border-color:#157a33!important}.lv-oranje{background:#f08c00!important;border-color:#b86b00!important}.lv-rood{background:#e03131!important;border-color:#a51d1d!important}.lv-paars{background:#7b3fe4!important;border-color:#5a2bb0!important}
 :root{color-scheme:light dark;forced-color-adjust:none;--bg:#1b3a8c;--bg2:#13286a;--ink:#fff;--sun:#ffcf33;--red:#ff5a4e;--card:#fff8e6}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 @media (prefers-color-scheme:dark){:root{color-scheme:light dark}}
@@ -254,7 +256,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 69</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 70</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1589,7 +1591,7 @@ start(stage){
         if(m.t==='next'&&m.n>rnd)nextRound()});
       ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;
         if(net.peer&&!was){net.send({t:'hi',name:player});tune([523,784]);if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}if(rnd===0)setTimeout(nextRound,400)}});
-      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});sov(`<h3>Wachten op een tegenstander…</h3><p>Zodra de ander er is, begint het eerste woord.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});if(net&&!net.peer)sov(`<h3>Wachten op een tegenstander…</h3><p>Zodra de ander er is, begint het eerste woord.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
     catch(e){fail()}}
   function fail(){leave();sov(`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`);ov.querySelector('.big').onclick=()=>{ov.remove();menu()}}
   function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}rnd=0;watching=false}
@@ -1680,13 +1682,18 @@ start(stage){
         if(m.t==='new'&&m.n>rnd){try{ov.remove()}catch(e){}onlineStart()}});
       ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();const others=Object.keys(st).filter(k=>!k.startsWith(me+'-'));const was=net.peer;net.peer=others.length>0;
         if(net.peer&&!was){net.send({t:'hi',name:player});if(lobby){try{lobby.untrack();lobby.unsubscribe()}catch(e){}lobby=null}if(rnd===0){try{ov.remove()}catch(e){}setTimeout(onlineStart,300)}}});
-      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});sov(`<h3>Wachten op een tegenstander…</h3><p>Jij speelt ${me===0?'oranje':'blauw'}. Je eigen speler staat altijd links.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
+      ch.subscribe(async st=>{if(st==='SUBSCRIBED'){await ch.track({name:player});if(net&&!net.peer)sov(`<h3>Wachten op een tegenstander…</h3><p>Jij speelt ${me===0?'oranje':'blauw'}. Je eigen speler staat altijd links.</p>`)}else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT')fail()})}
     catch(e){fail()}}
   function fail(){leave();sov(`<h3>Geen verbinding</h3><p>Online spelen lukt nu niet. Controleer het internet en probeer het opnieuw.</p><button class="big">Terug</button>`);ov.querySelector('.big').onclick=()=>{ov.remove();menu()}}
   function leave(){if(net){try{net.ch.unsubscribe()}catch(e){}net=null}if(lobby){try{lobby.unsubscribe()}catch(e){}lobby=null}M=false;rnd=0;run=false}
   kick(0);if(AUTO_ONLINE.take())online();else menu();return()=>{stop();ro.disconnect();leave()};
 }};
 
+/* Niveauknoppen in kleur: makkelijk groen, normaal oranje, moeilijk rood, expert paars */
+(function(){const regels=[[/expert/i,'lv-paars'],[/moeilijk/i,'lv-rood'],[/normaal|gewoon/i,'lv-oranje'],[/makkelijk|^oefenen/i,'lv-groen']];
+  let t=0;const kleur=()=>{t=0;for(const b of document.querySelectorAll('#stage button')){const tx=(b.textContent||'').trim();if(tx.length>44||b.dataset.lvk===tx)continue;b.dataset.lvk=tx;
+    b.classList.remove('lv-groen','lv-oranje','lv-rood','lv-paars');const r=regels.find(([re])=>re.test(tx));if(r)b.classList.add(r[1])}};
+  new MutationObserver(()=>{if(!t)t=requestAnimationFrame(kleur)}).observe(document.body,{childList:true,subtree:true})})();
 /* ================= Spellen-lijst: nieuw spel? Voeg het hier toe ================= */
 /* ---------- Slijmjacht: eigen doolhof-eetspel ---------- */
 const CHASE_MAPS=[
