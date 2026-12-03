@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 64</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 65</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2700,6 +2700,18 @@ start(stage){let stop=null,weg=false;stage.style.background='#2a86d6';
   import('./vliegen/bovenaf.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['lp-r','Record '+b]])})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Luchtpatrouille kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const torenknaller={id:'torenknaller',group:'groot',name:'Torenknaller',sub:'Schiet met de katapult de torens van de slijmers omver',tag:'6+',
+art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd0ff"/><path d="M0 84h160v16H0z" fill="#5cb84a"/><path d="M22 84V62M22 66l-7-10M22 66l7-10" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M40 44q30-30 60 0" stroke="#fff" stroke-width="3" stroke-dasharray="3 6" fill="none"/><circle cx="34" cy="52" r="6" fill="#8d8f99"/><rect x="104" y="58" width="5" height="26" fill="#c98b4a"/><rect x="132" y="58" width="5" height="26" fill="#c98b4a"/><rect x="100" y="52" width="41" height="6" fill="#c98b4a"/><rect x="112" y="64" width="16" height="20" fill="rgba(170,225,255,.8)" stroke="#5fb6e8"/><ellipse cx="120" cy="44" rx="9" ry="8" fill="#45c24a"/><circle cx="117" cy="43" r="2.4" fill="#fff"/><circle cx="123" cy="43" r="2.4" fill="#fff"/><circle cx="117" cy="43" r="1" fill="#1a1a24"/><circle cx="123" cy="43" r="1" fill="#1a1a24"/></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#9bd6ff';
+  import('./werpen/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,addScore:(g,s)=>Scores.add(g,s)})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Torenknaller kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const parachute={id:'parachute',group:'groot',name:'Parachutesprong',sub:'Spring, stuur en land zacht op het vlot',tag:'6+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="pcl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8f0"/><stop offset="1" stop-color="#cdeeff"/></linearGradient></defs><rect width="160" height="100" fill="url(#pcl)"/><path d="M0 90h160v10H0z" fill="#7cc25a"/><ellipse cx="80" cy="92" rx="40" ry="5" fill="#2f8fd8"/><rect x="66" y="80" width="28" height="4" fill="#c98b4a"/><ellipse cx="80" cy="80" rx="13" ry="2.5" fill="#ff4b3e"/><ellipse cx="80" cy="80" rx="6" ry="1.4" fill="#fff"/><path d="M58 30a22 14 0 0 1 44 0z" fill="#ffd23f"/><path d="M58 30a22 14 0 0 1 15-13L80 30zM87 17a22 14 0 0 1 15 13H80z" fill="#ff4b3e"/><path d="M58 30l22 22M102 30L80 52M73 30l7 22M87 30l-7 22" stroke="#444" stroke-width=".8"/><ellipse cx="80" cy="56" rx="4" ry="6" fill="#ff4b3e"/><circle cx="80" cy="48" r="3.5" fill="#2f7cf6"/><path d="M128 20l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffd23f"/><ellipse cx="30" cy="44" rx="7" ry="8" fill="#ff4b6e"/></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#7cc8ff';
+  import('./parachute/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,addScore:(g,s)=>Scores.add(g,s)})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Parachutesprong kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
 /* ================= Blokkenland (bouwwereld) ================= */
 const BW_TYPES=[null,
  {n:'Gras',c:'#5cbf4a',s:'#8b5a2b'},{n:'Aarde',c:'#8b5a2b'},{n:'Steen',c:'#9aa0a6'},{n:'Hout',c:'#c58b4a',p:'plank'},{n:'Stam',c:'#7a4a22',t:'#c99a5b'},
@@ -3161,7 +3173,7 @@ start(stage){
   return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille,torenknaller,parachute];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
