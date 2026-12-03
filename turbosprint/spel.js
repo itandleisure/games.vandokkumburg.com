@@ -2,6 +2,7 @@
    Alles staat lokaal (three.js in deze map, geen plaatjes of geluidsbestanden van buiten),
    zodat het spel ook zonder internet werkt. Vormen, geluid en muziek worden in de code gemaakt. */
 import * as THREE from './three.module.min.js';
+import { maakJoystick } from '../vliegen/joystick.js';
 
 const SPEL_ID = 'turbosprint';
 const LANES = [-2.2, 0, 2.2];
@@ -116,7 +117,7 @@ function maakGeluid(aan) {
     klik() { toon(660, .05, 'triangle', .15); },
     pauze() { if (ctx && ctx.state === 'running') ctx.suspend(); },
     verder() { if (ctx && ctx.state === 'suspended') ctx.resume(); },
-    stop() { clearInterval(timer); timer = null; try { ctx && ctx.close(); } catch (e) { } ctx = null; },
+    stop() { clearInterval(timer); timer = null; try { ctx && ctx.close().catch(() => { }); } catch (e) { } ctx = null; },
   };
 }
 
@@ -271,7 +272,7 @@ export function start(stage, api) {
 .ts-munt{display:inline-block;width:1em;height:1em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6b0,#ffc928 45%,#d99400);box-shadow:inset 0 0 0 2px #b97c00}
 .ts-sp{flex:1}
 .ts-knop{pointer-events:auto;width:46px;height:46px;border-radius:14px;background:rgba(10,14,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:20px;font-weight:700;display:grid;place-items:center;border:1px solid rgba(255,255,255,.15)}
-.ts-pw{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.ts-pw{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:calc(clamp(120px,30vmin,170px) + 28px);display:flex;flex-direction:column;gap:6px;pointer-events:none}
 .ts-pwr{display:flex;align-items:center;gap:8px;background:rgba(10,14,24,.55);border-radius:12px;padding:4px 10px;font-weight:700;font-size:15px}
 .ts-bar{width:90px;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}.ts-bar i{display:block;height:100%;border-radius:4px}
 .ts-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));text-align:center;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y}
@@ -628,6 +629,7 @@ export function start(stage, api) {
     if (m && mode === 'spel') { e.preventDefault(); actie(m); }
   };
   addEventListener('keydown', toetsen);
+  const joy = maakJoystick(wrap, { onDir: d => actie({ l: 'links', r: 'rechts', u: 'op', d: 'neer' }[d]), zichtbaar: () => (mode === 'spel' || mode === 'tel') && !hud.hidden });
   let veeg = null;
   const cv = renderer.domElement;
   const pd = e => { if (mode !== 'spel') return; veeg = { x: e.clientX, y: e.clientY, id: e.pointerId, klaar: false }; };
@@ -939,7 +941,7 @@ export function start(stage, api) {
 
   return () => {
     cancelAnimationFrame(raf); ro.disconnect();
-    removeEventListener('keydown', toetsen); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); removeEventListener('pointercancel', pu);
+    joy.weg(); removeEventListener('keydown', toetsen); removeEventListener('pointermove', pm); removeEventListener('pointerup', pu); removeEventListener('pointercancel', pu);
     document.removeEventListener('visibilitychange', onVis);
     if ((mode === 'spel' || mode === 'pauze') && st && st.munten) { bank += st.munten; store.set(S('munten'), bank); }
     speeltijdBijhouden();

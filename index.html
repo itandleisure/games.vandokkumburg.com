@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 63</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 64</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -395,7 +395,7 @@ start(stage){
     st.t+=dt;st.base=Math.min(700,300+st.t*9);
     const boosting=boostHeld&&st.nitro>0;if(boosting){st.nitro=Math.max(0,st.nitro-dt*.35)}
     const target=st.base*(boosting?1.6:1);st.speed+=(target-st.speed)*Math.min(1,dt*3);
-    st.px+=(st.tx-st.px)*Math.min(1,dt*12);
+    if(rj&&rj.x)st.tx=Math.max(.1,Math.min(.9,st.tx+rj.x*dt*1.5));st.px+=(st.tx-st.px)*Math.min(1,dt*12);
     const mv=st.speed*dt;st.dist+=mv;st.score+=mv/30*(boosting?2:1);
     const lvl=1+Math.floor(st.dist/9000);if(lvl>st.level){st.level=lvl;st.banner={t:'Level '+lvl,a:1.6};tune([523,784,1047])}
     for(const l of st.lamps){l.y+=mv;if(l.y>H+40)l.y-=H+80}
@@ -465,6 +465,7 @@ start(stage){
   function go(){reset();st.run=true;ov.hidden=true;st.banner={t:'GO!',a:1.2};tune([392,392,784])}
   function over(){st.run=false;const s=Math.floor(st.score);let rec='';if(s>best){best=s;store.set('raceBest2',best);setInfo('r-best','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}rec+=sb('race',s,false,'');
     ov.innerHTML=`<h3>Total loss!</h3><p>Score <b>${s}</b> · ${(st.dist/900).toFixed(1)} km · level ${st.level}</p>${rec}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  var rj=makeJoy(stage,{zichtbaar:()=>st.run});
   const steer=e=>{if(!st.run)return;const p=(e.clientX-c.getBoundingClientRect().left-L())/road;st.tx=Math.max(.1,Math.min(.9,p))};
   c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){};steer(e)});
   c.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')steer(e)});
@@ -883,6 +884,7 @@ start(stage){
   c.addEventListener('pointermove',e=>{if(!sw||sw.done)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>28){sw.done=true;act(Math.abs(dx)>Math.abs(dy)?(dx<0?'l':'r'):(dy<0?'u':'d'))}});
   c.addEventListener('pointerup',()=>sw=null);
   const key=e=>{const m={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'u',ArrowDown:'d',' ':'u'}[e.key];if(m){e.preventDefault();act(m)}};addEventListener('keydown',key);
+  makeJoy(stage,{onDir:act,zichtbaar:()=>st.run&&stage.isConnected});
   function hit(){if(st.pw.schild>0){st.pw.schild=0;st.fx.push({t:'Schild kapot!',l:1.2});beep(260,.2,'square',.12);st.inv=1;return}
     st.run=false;st.dead=true;beep(110,.5,'sawtooth',.2);try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}setTimeout(over,700)}
   function update(dt){
@@ -976,7 +978,7 @@ start(stage){
   }
   const stop=loopOn(dt=>{update(dt);draw()});
   const ov=overlay(stage,'');
-  function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Sven Sprint</h3><p class="lang">Ren zo ver mogelijk en scoor zo veel mogelijk munten. Veeg naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Pak power-ups: magneet, veerschoenen, raketbord en schild. Het gaat steeds sneller!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
+  function showStart(){ov.innerHTML=`<div style="width:110px">${SVEN}</div><h3>Sven Sprint</h3><p class="lang">Ren zo ver mogelijk en scoor zo veel mogelijk munten. Duw de joystick (of veeg) naar links of rechts om van baan te wisselen. Omhoog = springen over boomstammen, omlaag = bukken onder takken. Rotsen en karretjes ontwijk je. Pak power-ups: magneet, veerschoenen, raketbord en schild. Het gaat steeds sneller!</p><button class="big">Rennen!</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
   function go(){reset();st.run=true;ov.hidden=true;tune([523,659,784])}
   function over(){const sc=Math.floor(st.dist)+st.coins*10;bank+=st.coins;store.set('svenMunten',bank);let rec='';if(sc>best){best=sc;store.set('vos',best);setInfo('v-b','Record '+best);rec='<p>Nieuw record!</p>';tune([523,659,784,1047])}
     ov.innerHTML=`<h3>Gecrasht!</h3><p>${Math.floor(st.dist)} meter + ${st.coins} munten = <b>${sc}</b> punten</p>${rec}<p style="font-size:16px;opacity:.8">Totaal verzameld: ${bank} munten</p>${sb('vossensprint',sc,false,'')}<button class="big">Nog een keer</button>`;ov.hidden=false;ov.querySelector('button').onclick=go}
@@ -1292,6 +1294,46 @@ function setLoggedIn(ik){const vn=String(ik&&ik.naam||'').trim().split(/\s+/)[0]
   const m=PLAYERS.find(p=>plain(p[0])===plain(vn));player=m?m[0]:vn;store.set('speler',player);if(typeof drawPlayer==='function')drawPlayer()}
 addEventListener('vdk-ingelogd',e=>setLoggedIn(e.detail));if(window.vdkIk)setLoggedIn(window.vdkIk);
 const pcol=n=>(PLAYERS.find(p=>p[0]===n)||['','#888'])[1];
+/* Virtuele joystick (zelfde als vliegen/joystick.js): duim erop en schuiven. onDir geeft l/r/u/d bij een duidelijke beweging. */
+function makeJoy(ouder, opt = {}) {
+  const el = document.createElement('div');
+  el.className = 'joy';
+  el.innerHTML = `<style>
+.joy{pointer-events:auto;position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));width:var(--js);height:var(--js);--js:clamp(120px,30vmin,170px);touch-action:none;-webkit-tap-highlight-color:transparent}
+.joy[hidden]{display:none}.joy-zone{position:absolute;left:-30px;bottom:-30px;width:calc(var(--js) + 90px);height:calc(var(--js) + 90px);touch-action:none}
+.joy-ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(255,255,255,.28));border:3px solid rgba(255,255,255,.7);box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}
+.joy-ring::before,.joy-ring::after{content:'';position:absolute;left:50%;top:50%;background:rgba(255,255,255,.35);transform:translate(-50%,-50%)}
+.joy-ring::before{width:70%;height:3px}.joy-ring::after{width:3px;height:70%}
+.joy-knop{position:absolute;left:50%;top:50%;width:46%;height:46%;margin:-23% 0 0 -23%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#d7e3f5 60%,#9fb3d1);box-shadow:0 5px 0 rgba(0,0,0,.25),0 6px 14px rgba(0,0,0,.3);pointer-events:none;transition:transform .12s}
+.joy.aan .joy-knop{transition:none}
+</style><div class="joy-zone"></div><div class="joy-ring"></div><div class="joy-knop"></div>`;
+  if (opt.inline) el.style.cssText = 'position:relative;left:auto;bottom:auto;pointer-events:auto;flex:none';
+  ouder.appendChild(el);
+  const knop = el.querySelector('.joy-knop'), zone = el.querySelector('.joy-zone');
+  const js = { x: 0, y: 0, el, actief: false };
+  let id = null, richting = null;
+  function zetUit(e) {
+    const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, max = r.width * .38;
+    let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy); if (d > max) { dx *= max / d; dy *= max / d; }
+    knop.style.transform = `translate(${dx}px,${dy}px)`;
+    let x = dx / max, y = -dy / max; const m = Math.hypot(x, y);
+    if (m < .15) { x = 0; y = 0; } else { const k = (m - .15) / .85 / m; x *= k; y *= k; }
+    js.x = x; js.y = y; opt.onMove && opt.onMove(x, y);
+    if (opt.onDir) { const m = Math.hypot(x, y); if (m < .35) richting = null; else if (m > .6) { const d = Math.abs(x) > Math.abs(y) ? (x < 0 ? 'l' : 'r') : (y > 0 ? 'u' : 'd'); if (d !== richting) { richting = d; opt.onDir(d); } } }
+  }
+  function los() { id = null; richting = null; js.x = js.y = 0; opt.onMove && opt.onMove(0, 0); js.actief = false; el.classList.remove('aan'); knop.style.transform = ''; }
+  zone.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; js.actief = true; el.classList.add('aan'); try { zone.setPointerCapture(id); } catch (_) {} zetUit(e); opt.opStart && opt.opStart(); });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === id) zetUit(e); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(t, e => { if (e.pointerId === id) los(); });
+  zone.addEventListener('contextmenu', e => e.preventDefault());
+  js.toon = aan => { el.hidden = !aan; if (!aan) los(); };
+  js.weg = () => { el.remove(); clearInterval(zt); };
+  const zv = () => { try { return !!opt.zichtbaar(); } catch (e) { return false; } };
+  const zt = opt.zichtbaar ? setInterval(() => { if (!el.isConnected) return clearInterval(zt); const z = zv(); if (z === el.hidden) js.toon(z); }, 200) : 0;
+  if (opt.zichtbaar) js.toon(zv());
+  return js;
+}
+
 const Scores={
   add(g,s,low){const all=store.get('scores',{}),l=all[g]||[],e={n:player,s,at:Date.now(),low:!!low};l.push(e);l.sort((a,b)=>low?a.s-b.s:b.s-a.s);all[g]=l.slice(0,60);store.set('scores',all);
     if(isFinite(s)&&PLAYERS.some(p=>p[0]===player))cloud.queue({game:g,player,score:s,low:!!low,device:DEVNAME,created_at:new Date(e.at).toISOString()});return e.at},
@@ -1704,9 +1746,10 @@ start(stage){
   c.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;if(Math.hypot(dx,dy)>28){if(Math.abs(dx)>Math.abs(dy))setDir(Math.sign(dx),0);else setDir(0,Math.sign(dy));sw={x:e.clientX,y:e.clientY}}});
   c.addEventListener('pointerup',()=>sw=null);
   const key=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();setDir(...m)}};addEventListener('keydown',key);
-  const pad=document.createElement('div');pad.className='bpad cpad';pad.innerHTML=`<div class="bside"><button data-d="-1,0" aria-label="Links">◀</button><button data-d="1,0" aria-label="Rechts">▶</button></div><div class="bside vert"><button data-d="0,-1" aria-label="Omhoog">▲</button><button data-d="0,1" aria-label="Omlaag">▼</button></div>`;stage.appendChild(pad);
+  const pad=document.createElement('div');pad.className='bpad cpad';pad.innerHTML=K?`<div class="bside"><button data-d="-1,0" aria-label="Links">◀</button><button data-d="1,0" aria-label="Rechts">▶</button></div><div class="bside vert"><button data-d="0,-1" aria-label="Omhoog">▲</button><button data-d="0,1" aria-label="Omlaag">▼</button></div>`:`<div class="bside joyside" style="display:block"></div><div class="bside"></div>`;stage.appendChild(pad);
   pad.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();const[a,d]=b.dataset.d.split(',').map(Number);setDir(a,d)}));
-  const ov=overlay(stage,`<h3>${K?'Koekjesjacht':'Slijmjacht'}</h3><p>${K?'Stuur Zoë met de pijltjes. Eet alle koekjes! Een bot maakt de slijmpjes bang.':'Stuur Sven met de pijltjes. Eet alle sterren en ontwijk de slijmers. Pak een bliksem: dan kun jij ze vangen!'}</p><button class="big">Start${K?'':' level '+lvl}</button>`);
+  if(!K)makeJoy(pad.querySelector('.joyside'),{inline:1,onDir:d=>setDir(...({l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]})[d])});
+  const ov=overlay(stage,`<h3>${K?'Koekjesjacht':'Slijmjacht'}</h3><p>${K?'Stuur Zoë met de pijltjes. Eet alle koekjes! Een bot maakt de slijmpjes bang.':'Stuur Sven met de joystick: duim erop en schuiven. Eet alle sterren en ontwijk de slijmers. Pak een bliksem: dan kun jij ze vangen!'}</p><button class="big">Start${K?'':' level '+lvl}</button>`);
   ov.querySelector('button').onclick=()=>{ov.hidden=true;run=true;if(!K)tune([392,523,784])};
   build();
   function drawPlayer(px,py,r){if(K){x.fillStyle='#b8784a';x.beginPath();x.ellipse(px-r*.95,py,r*.35,r*.7,.3,0,7);x.ellipse(px+r*.95,py,r*.35,r*.7,-.3,0,7);x.fill();x.fillStyle='#fbe3c4';x.beginPath();x.arc(px,py,r,0,7);x.fill();
@@ -1885,12 +1928,13 @@ start(stage){
   function bump(cx,cy){const ch=M[cy][cx];if(ch==='?'){M[cy][cx]='U';coins+=3;setInfo('p-c','Munten '+coins);tune([988,1319]);bumps.push({x:cx,y:cy,t:.3});for(let i=0;i<3;i++)parts.push({x:cx+.5,y:cy-.3,vx:(i-1)*2,vy:-8,l:.7,coin:1})}else beep(160,.05,'square',.05)}
   // Knoppen
   const pad=document.createElement('div');pad.className='bpad';
-  pad.innerHTML=`<div class="bside"><button data-k="l" aria-label="Links">◀</button><button data-k="r" aria-label="Rechts">▶</button></div><div class="bside"><button data-k="j" aria-label="Springen" style="width:clamp(80px,13vw,120px);height:clamp(80px,13vw,120px);border-radius:50%">⤒</button></div>`;stage.appendChild(pad);
+  pad.innerHTML=`<div class="bside joyside" style="display:block"></div><div class="bside"><button data-k="j" aria-label="Springen" style="width:clamp(80px,13vw,120px);height:clamp(80px,13vw,120px);border-radius:50%">⤒</button></div>`;stage.appendChild(pad);
   pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;const on=e=>{e.preventDefault();K[k]=1;if(k==='j')Kp.j=1;try{b.setPointerCapture(e.pointerId)}catch(_){}};const off=()=>{K[k]=0};
     b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off)});
+  makeJoy(pad.querySelector('.joyside'),{inline:1,onMove:(jx)=>{K.l=jx<-.3?1:0;K.r=jx>.3?1:0},onDir:d=>{if(d==='u'){K.j=1;Kp.j=1;setTimeout(()=>K.j=0,220)}}});
   const kd=e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',a:'l',d:'r',w:'j'}[e.key];if(k){e.preventDefault();if(!K[k]&&k==='j')Kp.j=1;K[k]=1}},ku=e=>{const k={ArrowLeft:'l',ArrowRight:'r',ArrowUp:'j',' ':'j',a:'l',d:'r',w:'j'}[e.key];if(k)K[k]=0};
   addEventListener('keydown',kd);addEventListener('keyup',ku);
-  const ov=overlay(stage,`<h3>Sven Springt</h3><p>Ren met de pijlen, spring met de grote knop. Spring óp de slijmers, pak munten en spring met je hoofd tegen de paarse sterblokken. Zoek de sleutel voor de deur en ren naar de poort!</p>${board('svenspringt',' punten')}<button class="big">Start</button>`);
+  const ov=overlay(stage,`<h3>Sven Springt</h3><p>Ren met de joystick, spring met de grote knop (of duw de joystick omhoog). Spring óp de slijmers, pak munten en spring met je hoofd tegen de paarse sterblokken. Zoek de sleutel voor de deur en ren naar de poort!</p>${board('svenspringt',' punten')}<button class="big">Start</button>`);
   ov.querySelector('button').onclick=()=>{ov.hidden=true;run=true;tune([392,523,784])};
   load();
   let coyote=0,jbuf=0;
@@ -2218,7 +2262,8 @@ const snake={id:'slang',group:'groot',name:'Slang',sub:'Eet appels, word langer 
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><g fill="#3cff8f">${[[30,60],[42,60],[54,60],[66,60],[66,48],[66,36],[78,36],[90,36],[102,36]].map(([a,b])=>`<rect x="${a}" y="${b}" width="11" height="11" rx="3"/>`).join('')}</g><circle cx="110" cy="40" r="1.8" fill="#0b0e14"/><circle cx="128" cy="66" r="6" fill="#ff4b6e"/><path d="M128 60q2-5 6-6" stroke="#3cff8f" stroke-width="2" fill="none"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let cols=20,rows=14,cell,ox,oy,sn,dir,q,food,gold,score,run=false,acc=0,speed,dead=false,port=false;
-  const pad=document.createElement('div');pad.className='bpad cpad';pad.innerHTML=`<div class="bside"><button data-d="-1,0" aria-label="Links">◀</button><button data-d="1,0" aria-label="Rechts">▶</button></div><div class="bside vert"><button data-d="0,-1" aria-label="Omhoog">▲</button><button data-d="0,1" aria-label="Omlaag">▼</button></div>`;stage.appendChild(pad);
+  const pad=document.createElement('div');pad.className='bpad cpad';pad.innerHTML=`<div class="bside joyside" style="display:block"></div><div class="bside"></div>`;stage.appendChild(pad);
+  makeJoy(pad.querySelector('.joyside'),{inline:1,onDir:d=>setDir(...({l:[-1,0],r:[1,0],u:[0,-1],d:[0,1]})[d])});
   function size(){fit();port=c.H>c.W*1.1;pad.classList.toggle('port',port);const gc=port?Math.min(cols,rows):Math.max(cols,rows),gr=port?Math.max(cols,rows):Math.min(cols,rows);
     if(!run){cols=gc;rows=gr}
     if(port){cell=Math.floor(Math.min((c.W-10)/cols,(c.H-160)/rows));ox=(c.W-cell*cols)/2;oy=Math.max(6,(c.H-160-cell*rows)/2)}
@@ -2237,7 +2282,7 @@ start(stage){
     if(!grow)sn.pop();setInfo('sn-s','Score '+score);setInfo('sn-l','Lengte '+sn.length)}
   function die(){dead=true;run=false;tune([392,330,262,196]);setTimeout(()=>{ov.innerHTML=`<h3>Au, gebotst!</h3><p>Score ${score} · lengte ${sn.length}</p>${sb('slang',score)}<button class="big">Opnieuw</button>`;ov.hidden=false;ov.querySelector('button').onclick=go},600)}
   function go(){ov.hidden=true;reset();run=true}
-  const ov=overlay(stage,`<h3>Slang</h3><p>Stuur de slang met de pijltjes. Eet de rode appels en word langer. Gouden appels geven extra punten. Bots niet tegen de rand of je eigen staart!</p>${board('slang')}<button class="big">Start</button>`);ov.querySelector('button').onclick=go;reset();
+  const ov=overlay(stage,`<h3>Slang</h3><p>Stuur de slang met de joystick: duw hem de kant op waar de slang heen moet. Eet de rode appels en word langer. Gouden appels geven extra punten. Bots niet tegen de rand of je eigen staart!</p>${board('slang')}<button class="big">Start</button>`);ov.querySelector('button').onclick=go;reset();
   const stop=loopOn(dt=>{if(run){acc+=dt;if(gold&&(gold.t-=dt)<=0)gold=null;while(acc>1/speed&&run){acc-=1/speed;step()}}
     x.fillStyle='#0b0e14';x.fillRect(0,0,c.W,c.H);x.fillStyle='#101a2c';x.fillRect(ox,oy,cell*cols,cell*rows);x.strokeStyle='rgba(0,190,255,.5)';x.lineWidth=2;x.strokeRect(ox-1,oy-1,cell*cols+2,cell*rows+2);
     const cx=(p)=>ox+p[0]*cell+cell/2,cy=p=>oy+p[1]*cell+cell/2;
@@ -2798,10 +2843,11 @@ async function bwFly(stage,o){const {w,N,HM,night}=o;
   const keys={},hold={};
   const UI=document.createElement('div');UI.style.cssText='position:absolute;inset:0;pointer-events:none';ov.appendChild(UI);
   const bs='pointer-events:auto;width:64px;height:64px;border-radius:16px;background:rgba(20,26,40,.75);border:2px solid rgba(255,255,255,.35);color:#fff;font-size:26px;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none';
-  UI.innerHTML=`<div style="position:absolute;left:12px;bottom:12px;display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,64px);gap:6px"><span></span><button data-h="f" style="${bs}">▲</button><span></span><button data-h="l" style="${bs}">↺</button><button data-h="b" style="${bs}">▼</button><button data-h="r" style="${bs}">↻</button></div>
+  UI.innerHTML=`
     <div style="position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px"><button data-h="u" style="${bs};font-size:15px">Omhoog</button><button data-h="d" style="${bs};font-size:15px">Omlaag</button></div>
     <button data-x="1" style="${bs};position:absolute;right:12px;top:12px;width:auto;padding:0 14px;font-size:17px">✖ Stoppen</button>
-    <div style="position:absolute;left:12px;top:12px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000;font-size:14px;max-width:60%">Vliegen: vasthouden om te bewegen. Veeg over het scherm om rond te kijken.</div>`;
+    <div style="position:absolute;left:12px;top:12px;color:#fff;font-weight:700;text-shadow:0 1px 3px #000;font-size:14px;max-width:60%">Vliegen: joystick links onderin om te bewegen en te draaien. Veeg over het scherm om rond te kijken.</div>`;
+  makeJoy(UI,{onMove:(jx,jy)=>{hold.f=jy>.3?1:0;hold.b=jy<-.3?1:0;hold.l=jx<-.3?1:0;hold.r=jx>.3?1:0}});
   UI.querySelectorAll('[data-h]').forEach(b=>{const k=b.dataset.h;const on=e=>{e.preventDefault();hold[k]=1;b.style.background='#19c37d'},off=()=>{hold[k]=0;b.style.background='rgba(20,26,40,.75)'};
     b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});
   let look=null;R.domElement.addEventListener('pointerdown',e=>{look=[e.clientX,e.clientY,P.yaw,P.pitch];R.domElement.setPointerCapture(e.pointerId)});
