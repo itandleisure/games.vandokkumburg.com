@@ -22,7 +22,7 @@ export function start(stage, api) {
     uitleg: 'Vul elk vakje met een cijfer. In elke rij, elke kolom en elk dik omrand blok staat ieder cijfer precies één keer. Tik op een vakje en dan op een cijfer.',
     css: `.sd{display:grid;width:100%;height:100%;background:#22263a;border:3px solid #22263a;border-radius:12px;overflow:hidden;gap:1px}
 .sd-c{background:#fff;display:grid;place-items:center;font-weight:700;color:#2f6fd8;position:relative;cursor:pointer}
-.sd-c.vast{color:#22263a;font-weight:800;background:#f4f6fa}.sd-c.rb{border-right:2px solid #22263a}.sd-c.ob{border-bottom:2px solid #22263a}
+.sd-c.vast{color:#22263a;font-weight:800;background:#e9edf3}.sd-c.rb{border-right:2px solid #22263a}.sd-c.ob{border-bottom:2px solid #22263a}
 .sd-c.zelfde{background:#e6f0ff}.sd-c.vast.zelfde{background:#dde7f7}.sd-c.kies{background:#ffe08a!important}.sd-c.fout{color:#e03131}.sd-c.fout.vast{color:#e03131}
 .sd-n{position:absolute;inset:2px;display:grid;font-size:.32em;color:#6a7088;font-weight:700;place-items:center}
 .sd-pad{display:grid;gap:6px;width:100%}.sd-pad button{border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.14);font-size:clamp(20px,5vmin,28px);font-weight:800;color:#22263a;min-height:48px}

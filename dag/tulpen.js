@@ -7,7 +7,7 @@ const NIV = [
   { n: '7×7 Moeilijk', N: 7 },
   { n: '8×8 Expert', N: 8 },
 ];
-const KL = ['#ffc9a3', '#a5c8ff', '#b2e5a3', '#d3b6f2', '#fff09e', '#ff9b8a', '#bfeff0', '#d8cfb8', '#f7b6d8', '#c6d0e0'];
+const KL = ['#ffd166', '#8ecae6', '#95d5b2', '#cdb4db', '#ff9e9e', '#f4a261', '#d6d6d6', '#b8b87a', '#4ea8de', '#b5838d'];
 function schud(a, R) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function plaats(N, R) { const p = []; const used = new Set();
   return (function rec(r) { if (r === N) return true; for (const c of schud([...Array(N).keys()], R)) { if (used.has(c) || (r && Math.abs(p[r - 1] - c) < 2)) continue; p[r] = c; used.add(c); if (rec(r + 1)) return true; used.delete(c); } return false; })(0) ? p : null; }

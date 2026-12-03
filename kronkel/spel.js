@@ -42,13 +42,13 @@ export function start(stage, api) {
 .kp-kop .kp-sp{flex:1}
 .kp-chip{background:#fff;border-radius:12px;padding:3px 10px;box-shadow:0 2px 0 rgba(0,0,0,.1)}
 .kp-midden{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;gap:12px;padding:4px 10px}
-.kp-bord{position:relative;touch-action:none;background:#f2c98f;border-radius:18px;padding:6px;box-shadow:0 6px 0 #c98b4a,0 10px 24px rgba(0,0,0,.15)}
+.kp-bord{position:relative;touch-action:none;background:#6b4a2b;border-radius:18px;padding:6px;box-shadow:0 6px 0 #4a3019,0 10px 24px rgba(0,0,0,.2)}
 .kp-raster{display:grid;gap:3px;width:100%;height:100%}
-.kp-vak{background:#fffaf0;border-radius:7px}
-.kp-vak.aan{background:#ffe9b8}
+.kp-vak{background:#ffffff;border-radius:7px}
+.kp-vak.aan{background:#c5e3ff}
 .kp-svg{position:absolute;inset:6px;pointer-events:none;overflow:visible}
-.kp-nr{position:absolute;display:grid;place-items:center;border-radius:50%;background:#2b2b33;color:#fff;font-weight:800;pointer-events:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.kp-nr.gehad{background:#1f8a4c}.kp-nr.volgend{box-shadow:0 0 0 4px #ffd23f}
+.kp-nr{position:absolute;display:grid;place-items:center;border-radius:50%;background:#1a1a24;color:#fff;font-weight:800;pointer-events:none;border:2px solid #fff;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.kp-nr.gehad{background:#0b4f9c}.kp-nr.volgend{box-shadow:0 0 0 4px #ff8a00,0 2px 0 rgba(0,0,0,.3)}
 .kp-knoppen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 10px max(10px,env(safe-area-inset-bottom))}
 .kp-zij{display:none}
 .kp-k{border:0;border-radius:14px;padding:10px 16px;font-weight:800;font-size:clamp(15px,2.6vw,18px);background:#fff;color:#3a2a1a;box-shadow:0 4px 0 rgba(0,0,0,.15);min-height:46px}
@@ -93,8 +93,8 @@ export function start(stage, api) {
     if (!P) return; const { c } = celMaat(); const inPad = new Set(pad);
     $$('.kp-vak').forEach(v => v.classList.toggle('aan', inPad.has(+v.dataset.k)));
     const pts = pad.map(midPunt); const w = c * .5;
-    svg.innerHTML = pts.length > 1 ? `<defs><linearGradient id="kpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8a3d"/><stop offset="1" stop-color="#e8590c"/></linearGradient></defs><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="url(#kpg)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
-      : `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w / 2}" fill="#ff8a3d"/>`;
+    svg.innerHTML = pts.length > 1 ? `<defs><linearGradient id="kpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a8ff0"/><stop offset="1" stop-color="#1060c8"/></linearGradient></defs><polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="url(#kpg)" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`
+      : `<circle cx="${pts[0][0]}" cy="${pts[0][1]}" r="${w / 2}" fill="#1c7ed6"/>`;
     const vn = volgendNr(), d = Math.max(20, c * .62);
     $$('.kp-nr').forEach(e => { const k = +e.dataset.k, [x, y] = midPunt(k); e.style.cssText = `left:${x + 6 - d / 2}px;top:${y + 6 - d / 2}px;width:${d}px;height:${d}px;font-size:${Math.max(12, d * .48)}px`; e.classList.toggle('gehad', inPad.has(k)); e.classList.toggle('volgend', +e.dataset.n === vn); });
     $$('[data-a="terug"]').forEach(b => b.disabled = pad.length < 2);

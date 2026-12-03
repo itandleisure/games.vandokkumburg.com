@@ -33,8 +33,8 @@ export function start(stage, api) {
     kleur: { bg: 'linear-gradient(160deg,#fff6e6,#ffe7c7)', accent: '#e8590c', titel: '#d9480f', titel2: '#5c940d', ov: 'rgba(255,246,230,.97)' },
     uitleg: 'Tik op een vakje voor een 🍎, nog eens voor een 🍐. Nooit meer dan twee dezelfde naast of onder elkaar. In elke rij en kolom evenveel appels als peren. Bij <b>=</b> zijn twee buren gelijk, bij <b>×</b> zijn ze verschillend.',
     css: `.ap{position:absolute;inset:0;display:grid;gap:3px;background:#e9d8bd;border:3px solid #b98a4e;border-radius:14px;padding:3px}
-.ap-c{background:#fffaf0;border-radius:8px;display:grid;place-items:center;cursor:pointer;line-height:1}
-.ap-c.vast{background:#f1e4cc}.ap-c.fout{box-shadow:inset 0 0 0 3px #e03131;background:#ffe3e3}
+.ap-c{background:#ffffff;border-radius:8px;display:grid;place-items:center;cursor:pointer;line-height:1}
+.ap-c.vast{background:#e2cda4}.ap-c.fout{box-shadow:inset 0 0 0 3px #e03131;background:#ffe3e3}
 .ap-t{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:2px solid #b98a4e;display:grid;place-items:center;font-weight:800;color:#7a5a2e;font-size:15px;pointer-events:none;z-index:2}
 .ap-t.fout{background:#e03131;color:#fff;border-color:#e03131}`,
     bord(el, P, k) {
