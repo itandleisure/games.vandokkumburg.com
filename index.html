@@ -254,7 +254,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 65</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 66</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -2712,6 +2712,12 @@ start(stage){let stop=null,weg=false;stage.style.background='#7cc8ff';
   import('./parachute/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,addScore:(g,s)=>Scores.add(g,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Parachutesprong kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const feestspellen={id:'feestspellen',group:'groot',name:'Feestspellen',sub:'Minispelletjes met 2 tot 4 spelers op één scherm',tag:'4+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="fsl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b2a7a"/><stop offset="1" stop-color="#7a2a6a"/></linearGradient></defs><rect width="160" height="100" fill="url(#fsl)"/><rect x="8" y="72" width="32" height="20" rx="6" fill="#ff7a1a"/><rect x="44" y="72" width="32" height="20" rx="6" fill="#9b4dea"/><rect x="80" y="72" width="32" height="20" rx="6" fill="#2f7cf6"/><rect x="116" y="72" width="32" height="20" rx="6" fill="#ff5fa2"/><path d="M58 40l8-14 14 10 14-10 8 14v12H58z" fill="#ffd23f"/><circle cx="66" cy="26" r="3" fill="#ffd23f"/><circle cx="80" cy="34" r="3" fill="#ffd23f"/><circle cx="94" cy="26" r="3" fill="#ffd23f"/><circle cx="30" cy="30" r="9" fill="#d81b1b"/><circle cx="130" cy="30" r="9" fill="#1fae46"/><ellipse cx="80" cy="60" rx="30" ry="4" fill="#fff" opacity=".25"/></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#3b2a7a';
+  import('./feest/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,spelers:PLAYERS,feest:(t,s)=>party(stage,t,s)})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Feestspellen konden niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
 /* ================= Blokkenland (bouwwereld) ================= */
 const BW_TYPES=[null,
  {n:'Gras',c:'#5cbf4a',s:'#8b5a2b'},{n:'Aarde',c:'#8b5a2b'},{n:'Steen',c:'#9aa0a6'},{n:'Hout',c:'#c58b4a',p:'plank'},{n:'Stam',c:'#7a4a22',t:'#c99a5b'},
@@ -3173,7 +3179,7 @@ start(stage){
   return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille,torenknaller,parachute];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille,torenknaller,parachute,feestspellen];
 
 let tab=store.get('tab','klein');
 const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
