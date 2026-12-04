@@ -73,7 +73,7 @@ export function start(stage, api) {
         if (lijst.length > 1 && !lijst.some((p, i) => lijst.some((q, j) => i !== j && magSamen(p, q)))) k.meld('Vast! Tik op ↶ Terug'); k.klaar(); }
       el.addEventListener('pointerdown', e => { const d = e.target.closest('.sm-b'); if (!d) { kies = null; teken(); return; } e.preventDefault(); const b = lijst.find(q => q.id === +d.dataset.id);
         if (kies === null) { kies = b.id; k.tik(500, .04, .04); teken(); return; } if (kies === b.id) { kies = null; teken(); return; }
-        const a = lijst.find(q => q.id === kies); if (magSamen(a, b)) smelt(a, b); else { d.classList.add('schud'); k.tik(160, .15, .06); k.meld(a.plus && b.plus ? 'Twee ruitjes kunnen niet samen' : 'Alleen gelijke bollen smelten samen'); kies = b.id; setTimeout(() => teken(), 300); } });
+        const a = lijst.find(q => q.id === kies); if (magSamen(a, b)) smelt(a, b); else { d.classList.add('schud'); k.tik(160, .15, .06); k.meld(a.plus && b.plus ? 'Twee ruitjes kunnen niet samen' : `${a.v} en ${b.v} zijn niet gelijk, die smelten niet samen`); kies = null; setTimeout(() => teken(), 300); } });
       teken();
       return {
         opgelost: () => lijst.length === 1,
