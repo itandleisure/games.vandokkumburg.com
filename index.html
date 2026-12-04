@@ -256,7 +256,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 77</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 78</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1461,7 +1461,7 @@ function photoDiff(stage,o){/* o:{src,n,r,bg,penalty,onFound(k,n),onWrong(),onWi
     const MODS={
       kleur:(cx,cy)=>patch(cx,cy,(x)=>{x.drawImage(A,cx-R,cy-R,2*R,2*R,0,0,2*R,2*R);const d=x.getImageData(0,0,2*R,2*R),p=d.data,h=(140+Math.random()*80)*Math.PI/180,c=Math.cos(h),s=Math.sin(h);
         const m=[.213+c*.787-s*.213,.715-c*.715-s*.715,.072-c*.072+s*.928,.213-c*.213+s*.143,.715+c*.285+s*.140,.072-c*.072-s*.283,.213-c*.213-s*.787,.715-c*.715+s*.715,.072+c*.928+s*.072];
-        for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];p[i]=m[0]*r+m[1]*g+m[2]*b;p[i+1]=m[3]*r+m[4]*g+m[5]*b;p[i+2]=m[6]*r+m[7]*g+m[8]*b}x.putImageData(d,0,0)}),
+        const sat=o.sterk||1;for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];let R2=m[0]*r+m[1]*g+m[2]*b,G2=m[3]*r+m[4]*g+m[5]*b,B2=m[6]*r+m[7]*g+m[8]*b;if(sat!==1){const l=(R2+G2+B2)/3;R2=l+(R2-l)*sat;G2=l+(G2-l)*sat;B2=l+(B2-l)*sat}p[i]=R2;p[i+1]=G2;p[i+2]=B2}x.putImageData(d,0,0)}),
       weg:(cx,cy)=>{const ring=(x0,y0)=>{const d=ax.getImageData(Math.max(0,x0-R)|0,Math.max(0,y0-R)|0,2*R,2*R).data;let r=0,g=0,b=0,n=0;for(let i=0;i<d.length;i+=4*37){r+=d[i];g+=d[i+1];b+=d[i+2];n++}return[r/n,g/n,b/n]};
         let best=null,bd=1e9;for(let a=0;a<16;a++){const an=a/16*Math.PI*2,dist=R*(2+(a%2)*.6),sx=cx+Math.cos(an)*dist,sy=cy+Math.sin(an)*dist*.6;if(sx<R||sy<R||sx>IW-R||sy>IH-R)continue;
           const dd=det(sx,sy,R);if(dd>14)continue;const c1=ring(sx,sy),c0=ring(cx,cy+R*1.6>IH-R?cy-R*1.6:cy+R*1.6),col=Math.abs(c1[0]-c0[0])+Math.abs(c1[1]-c0[1])+Math.abs(c1[2]-c0[2]);const cost=dd*2+col*.5;if(cost<bd){bd=cost;best={x:sx,y:sy}}}
@@ -1469,9 +1469,9 @@ function photoDiff(stage,o){/* o:{src,n,r,bg,penalty,onFound(k,n),onWrong(),onWi
       spiegel:(cx,cy)=>patch(cx,cy,(x)=>{x.translate(2*R,0);x.scale(-1,1);x.drawImage(A,cx-R,cy-R,2*R,2*R,0,0,2*R,2*R)})
     };
     const kinds=Object.keys(MODS);let tries=0;
-    for(const c of pool){if(diffs.length>=N||tries++>300)break;if(diffs.some(d=>Math.hypot(d.x-c.x,d.y-c.y)<R*2.7))continue;
+    for(const c of pool){if(diffs.length>=N||tries++>300)break;if(diffs.some(d=>Math.hypot(d.x-c.x,d.y-c.y)<R*2.3))continue;
       const order=kinds.slice().sort(()=>Math.random()-.5);let pick=null;
-      for(const k of order){const p=MODS[k](c.x,c.y);if(!p)continue;soft(p);const a=diffAmt(p,c.x,c.y);if(a>(o.min||18)){pick=p;break}}
+      let bestA=0;const GEW={kleur:1.5,weg:1.2,spiegel:.7};for(const k of order){const p=MODS[k](c.x,c.y);if(!p)continue;soft(p);const a=diffAmt(p,c.x,c.y);if(a>(o.min||18)&&a*GEW[k]>bestA){pick=p;bestA=a*GEW[k]}}
       if(!pick)continue;bx.drawImage(pick,c.x-R,c.y-R);diffs.push({x:c.x,y:c.y,r:R})}
   }
   function render(){if(!A||dead)return;const port=stage.clientHeight>stage.clientWidth*1.05;wrap.style.flexDirection=port?'column':'row';
@@ -1484,7 +1484,12 @@ function photoDiff(stage,o){/* o:{src,n,r,bg,penalty,onFound(k,n),onWrong(),onWi
     if(hit<0){if(diffs.some((d,i)=>found.has(i)&&Math.hypot(px-d.x,py-d.y)<d.r*1.25))return;o.onWrong&&o.onWrong();const m=document.createElement('div');const r=c.getBoundingClientRect(),sr=stage.getBoundingClientRect();
       m.textContent='✖';m.style.cssText=`position:absolute;left:${r.left-sr.left+lx-14}px;top:${r.top-sr.top+ly-18}px;font-size:28px;color:#ff4b6e;font-weight:900;pointer-events:none;transition:opacity .8s;text-shadow:0 1px 3px #000`;stage.appendChild(m);setTimeout(()=>m.style.opacity=0,50);setTimeout(()=>m.remove(),900);return}
     found.add(hit);tune([660,880]);render();o.onFound&&o.onFound(found.size,diffs.length);if(found.size===diffs.length)setTimeout(()=>{if(!dead)o.onWin&&o.onWin()},500)}
-  const api={get total(){return diffs.length},get diffs(){return diffs},IW:()=>IW,get ready(){return !!A},destroy(){dead=true;ro&&ro.disconnect();wrap.remove()}};stage._pd=api;return api;
+  // Hint: een knipperende ring rond een verschil dat nog niet gevonden is, in beide foto's
+  function hint(){if(dead||!A)return false;const vrij=diffs.map((d,i)=>i).filter(i=>!found.has(i));if(!vrij.length)return false;const d=diffs[vrij[Math.floor(Math.random()*vrij.length)]],sr=stage.getBoundingClientRect();
+    for(const c of wrap.querySelectorAll('canvas')){const rc=c.getBoundingClientRect(),k=rc.width/IW,m=document.createElement('div'),rr=d.r*k*1.4;
+      m.style.cssText=`position:absolute;left:${rc.left-sr.left+d.x*k-rr}px;top:${rc.top-sr.top+d.y*k-rr}px;width:${rr*2}px;height:${rr*2}px;border-radius:50%;border:4px dashed #ffd23f;box-shadow:0 0 18px #ffd23f;pointer-events:none;animation:pdHint .5s 4 alternate`;stage.appendChild(m);setTimeout(()=>m.remove(),2100)}
+    if(!document.getElementById('pdHintCss')){const st=document.createElement('style');st.id='pdHintCss';st.textContent='@keyframes pdHint{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}';document.head.appendChild(st)}return true}
+  const api={hint,get total(){return diffs.length},get diffs(){return diffs},IW:()=>IW,get ready(){return !!A},destroy(){dead=true;ro&&ro.disconnect();wrap.remove()}};stage._pd=api;return api;
 }
 function diffPhotos(){const l=PZ_FOTOS.filter(f=>!/foto1\.jpg$/.test(f.src)).map(f=>({src:f.src,n:f.n}));for(const s of pzOwn())l.push({src:s,n:'Eigen foto'});return l}
 
@@ -2513,15 +2518,17 @@ PICS.push(
 );
 
 /* ================= Zoek de verschillen PRO (8+): 10 verschillen, getekend uit losse voorwerpen ================= */
-const diffsPro={id:'verschillen-pro',group:'groot',name:'Zoek de 10 verschillen',sub:'Twee foto’s, tien kleine verschillen, op tijd',tag:'8+',
+const diffsPro={id:'verschillen-pro',group:'groot',name:'Zoek de 10 verschillen',sub:'Twee foto’s, tien verschillen, op tijd',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="6" y="16" width="70" height="66" rx="4" fill="#101a3c" stroke="#00beff" stroke-opacity=".5"/><rect x="84" y="16" width="70" height="66" rx="4" fill="#101a3c" stroke="#00beff" stroke-opacity=".5"/><circle cx="28" cy="40" r="10" fill="#c77dff"/><ellipse cx="28" cy="40" rx="16" ry="4" fill="none" stroke="#ffe27a" stroke-width="2" transform="rotate(-20 28 40)"/><circle cx="106" cy="40" r="10" fill="#3cff8f"/><ellipse cx="106" cy="40" rx="16" ry="4" fill="none" stroke="#ffe27a" stroke-width="2" transform="rotate(-20 106 40)"/><circle cx="106" cy="40" r="17" fill="none" stroke="#3cff8f" stroke-width="2.5"/><text x="80" y="96" text-anchor="middle" font-family="Chakra Petch" font-weight="700" font-size="11" fill="#ff7a1a">3 / 10</text></svg>`,
 start(stage){let plaat=store.get('q_vpro',0),pd=null,t0=0,pen=0,tick,ov,total=10;const L=diffPhotos();
-  function build(){if(pd)pd.destroy();const f=L[plaat%L.length];pen=0;clearInterval(tick);info([['vp-n','0 / 10'],['vp-t','⏱ 0']]);
-    pd=photoDiff(stage,{src:f.src,n:10,r:50,min:14,bg:'#0b0e14',onReady:n=>{total=n;setInfo('vp-n','0 / '+n);t0=performance.now();tick=setInterval(()=>setInfo('vp-t','⏱ '+Math.round((performance.now()-t0)/1000+pen)),500)},
+  function build(){if(pd)pd.destroy();const f=L[plaat%L.length];pen=0;clearInterval(tick);info([['vp-n','0 / 10'],['vp-t','⏱ 0']]);hintKnop();
+    pd=photoDiff(stage,{src:f.src,n:10,r:75,min:38,sterk:2,bg:'#0b0e14',onReady:n=>{total=n;setInfo('vp-n','0 / '+n);t0=performance.now();tick=setInterval(()=>setInfo('vp-t','⏱ '+Math.round((performance.now()-t0)/1000+pen)),500)},
       onWrong:()=>{pen+=5;beep(160,.2,'sawtooth',.06)},onFound:(k,n)=>setInfo('vp-n',k+' / '+n),onWin:win,onError:()=>{plaat++;build()}})}
+  function hintKnop(){let b=stage.querySelector('.vp-hint');if(!b){b=document.createElement('button');b.className='vp-hint';b.textContent='💡 Hint (+10 sec)';b.style.cssText='position:absolute;right:10px;bottom:10px;z-index:5;padding:8px 14px;border-radius:12px;border:2px solid #ffd23f;background:rgba(20,26,40,.9);color:#fff;font:700 16px system-ui;cursor:pointer';stage.appendChild(b)}
+    b.onclick=()=>{if(pd&&pd.hint()){pen+=10;beep(700,.06,'triangle',.05)}}}
   function win(){clearInterval(tick);const sec=Math.round((performance.now()-t0)/1000+pen);plaat++;store.set('q_vpro',plaat);tune([523,659,784,1047,1319]);
     setTimeout(()=>{ov=overlay(stage,`<h3>Alle ${total} gevonden!</h3><p>${sec} seconden${pen?` (incl. ${pen} strafseconden)`:''}</p>${sb('verschillen-pro',sec,true,' sec')}<button class="big">Volgende foto</button>`);ov.querySelector('button').onclick=()=>{ov.remove();build()}},700)}
-  ov=overlay(stage,`<h3>Zoek de 10 verschillen</h3><p>Twee dezelfde foto's, maar in de rechter zijn 10 kleine dingen anders: een andere kleur, iets weg, lichter of donkerder, of gespiegeld. Tik ze aan in een van de twee foto's. Een verkeerde tik kost 5 strafseconden!</p>${board('verschillen-pro',' sec')}<button class="big">Start</button>`);
+  ov=overlay(stage,`<h3>Zoek de 10 verschillen</h3><p>Twee dezelfde foto's, maar in de rechter zijn 10 dingen anders: een andere kleur, iets weg, lichter of donkerder, of gespiegeld. Tik ze aan in een van de twee foto's. Een verkeerde tik kost 5 strafseconden. Kom je er niet uit? Gebruik 💡 Hint, dat kost 10 seconden.</p>${board('verschillen-pro',' sec')}<button class="big">Start</button>`);
   ov.querySelector('button').onclick=()=>{ov.remove();build()};
   return()=>{clearInterval(tick);pd&&pd.destroy()};
 }};
