@@ -256,7 +256,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 71</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 72</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1600,7 +1600,7 @@ start(stage){
 
 /* ================= Voetbal (tegen elkaar) ================= */
 const soccer={duo:1,id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#1f7a3a"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*20}" width="10" height="100" fill="#238a42"/>`).join('')}<rect x="6" y="6" width="148" height="88" fill="none" stroke="#fff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="94" stroke="#fff" stroke-width="2"/><circle cx="80" cy="50" r="14" fill="none" stroke="#fff" stroke-width="2"/><rect x="0" y="36" width="6" height="28" fill="#fff"/><rect x="154" y="36" width="6" height="28" fill="#fff"/><circle cx="40" cy="50" r="10" fill="#ff7a1a" stroke="#fff" stroke-width="2"/><circle cx="120" cy="40" r="10" fill="#00beff" stroke="#fff" stroke-width="2"/><circle cx="92" cy="56" r="5" fill="#fff"/></svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/voetbal.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,names=null,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null,net=null,lobby=null,rnd=0,M=false,sendT=0;
   const onNames=()=>net?(net.me===0?[player,net.peerName||'Blauw']:[net.peerName||'Oranje',player]):null;
@@ -1610,9 +1610,9 @@ start(stage){
   const ps=[{x:.2,y:.5,vx:0,vy:0,col:'#ff7a1a',tx:.2,ty:.5,id:null},{x:.8,y:.5,vx:0,vy:0,col:'#00beff',tx:.8,ty:.5,id:null}];
   const ball={x:.5,y:.5,vx:0,vy:0};
   function kick(side){ball.x=.5;ball.y=.5;ball.vx=(side?-1:1)*.15;ball.vy=(Math.random()-.5)*.1;ps[0].x=ps[0].tx=.2;ps[1].x=ps[1].tx=.8;ps[0].y=ps[0].ty=ps[1].y=ps[1].ty=.5}
-  const toF=e=>{const r=c.getBoundingClientRect();let sx=e.clientX-r.left,sy=e.clientY-r.top;if(port){const t=sx;sx=sy;sy=c.W-t}const fx=(sx-F.x)/F.w;return{x:M?1-fx:fx,y:(sy-F.y)/F.h}};
-  c.addEventListener('pointerdown',e=>{if(!run)return;const p=toF(e),i=net?net.me:p.x<.5?0:1;if(i===1&&vsCpu)return;ps[i].id=e.pointerId;ps[i].tx=Math.min(.5,Math.max(0,p.x))*(i?0:1)+(i?Math.max(.5,Math.min(1,p.x)):0);ps[i].ty=p.y;try{c.setPointerCapture(e.pointerId)}catch(_){}});
-  c.addEventListener('pointermove',e=>{const p=toF(e);for(const[i,pl]of ps.entries())if(pl.id===e.pointerId){pl.tx=i?Math.max(.52,Math.min(1,p.x)):Math.max(0,Math.min(.48,p.x));pl.ty=Math.max(0,Math.min(1,p.y))}});
+  const toF=e=>{const r=c.getBoundingClientRect();let sx=e.clientX-r.left,sy=e.clientY-r.top;if(port){const t=sx;sx=sy;sy=c.W-t}const fx=(sx-F.x)/F.w;return{x:(M!==port)?1-fx:fx,y:(sy-F.y)/F.h}};
+  c.addEventListener('pointerdown',e=>{if(!run)return;const p=toF(e),i=net?net.me:p.x<.5?0:1;if(i===1&&vsCpu)return;ps[i].id=e.pointerId;const pl=ps[i],near=Math.hypot((p.x-pl.x)*1.6,p.y-pl.y)<.35;pl.ox=near?pl.x-p.x:0;pl.oy=near?pl.y-p.y:0;if(!near){pl.tx=i?Math.max(.52,Math.min(1,p.x)):Math.max(0,Math.min(.48,p.x));pl.ty=Math.max(0,Math.min(1,p.y))}try{c.setPointerCapture(e.pointerId)}catch(_){}});
+  c.addEventListener('pointermove',e=>{const p=toF(e);for(const[i,pl]of ps.entries())if(pl.id===e.pointerId){const qx=p.x+(pl.ox||0),qy=p.y+(pl.oy||0);pl.tx=i?Math.max(.52,Math.min(1,qx)):Math.max(0,Math.min(.48,qx));pl.ty=Math.max(0,Math.min(1,qy))}});
   const up=e=>{for(const pl of ps)if(pl.id===e.pointerId)pl.id=null};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
   function update(dt){
     if(net&&net.me===1){if(goalT>0)goalT-=dt;const me=ps[1];for(const[i,p]of ps.entries()){const k=i===1?14:12;p.x+=(p.tx-p.x)*Math.min(1,dt*k);p.y+=(p.ty-p.y)*Math.min(1,dt*k)}
@@ -1628,17 +1628,24 @@ start(stage){
         else{gx=.88;gy=.5+(by-.5)*.6}
         cpuG={x:gx+(Math.random()-.5)*P.err,y:gy+(Math.random()-.5)*P.err}}
       if(cpuG){p.tx+=(Math.max(.53,Math.min(.98,cpuG.x))-p.tx)*Math.min(1,dt*P.f);p.ty+=(Math.max(0,Math.min(1,cpuG.y))-p.ty)*Math.min(1,dt*P.f)}}
-    const ar=F.w/F.h;
-    for(const p of ps){const nx=p.x+(p.tx-p.x)*Math.min(1,dt*14),ny=p.y+(p.ty-p.y)*Math.min(1,dt*14);p.vx=(nx-p.x)/dt;p.vy=(ny-p.y)/dt;p.x=nx;p.y=ny;
-      const dx=(ball.x-p.x)*ar,dy=ball.y-p.y,d=Math.hypot(dx,dy),min=(R()+BR())/F.h;
-      if(d<min&&d>0){const nx2=dx/d,ny2=dy/d;ball.x=p.x+nx2*min/ar;ball.y=p.y+ny2*min;const rel=(ball.vx-p.vx)*nx2*ar+(ball.vy-p.vy)*ny2;if(rel<0){ball.vx-=1.8*rel*nx2/ar;ball.vy-=1.8*rel*ny2}beep(300,.04,'square',.06)}}
-    const sp=Math.hypot(ball.vx*ar,ball.vy);if(sp>2.2){ball.vx*=2.2/sp;ball.vy*=2.2/sp}
-    ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.vx*=Math.pow(.72,dt);ball.vy*=Math.pow(.72,dt);
-    const br=BR()/F.h,gh=GH()/F.h/2;
-    if(ball.y<br){ball.y=br;ball.vy=Math.abs(ball.vy)*.9}if(ball.y>1-br){ball.y=1-br;ball.vy=-Math.abs(ball.vy)*.9}
-    const inGoal=Math.abs(ball.y-.5)<gh;
-    if(ball.x<0&&inGoal)return goal(1);if(ball.x>1&&inGoal)return goal(0);
-    if(!inGoal){if(ball.x<br/ar){ball.x=br/ar;ball.vx=Math.abs(ball.vx)*.9}if(ball.x>1-br/ar){ball.x=1-br/ar;ball.vx=-Math.abs(ball.vx)*.9}}}
+    const ar=F.w/F.h;dt=Math.min(dt,.05);
+    // In kleine stapjes rekenen, zodat een snelle vinger of harde bal nooit door een speler heen schiet.
+    const k14=Math.min(1,dt*14),min=(R()+BR())/F.h,br=BR()/F.h,gh=GH()/F.h/2;
+    const goals=ps.map(p=>({x:p.x+(p.tx-p.x)*k14,y:p.y+(p.ty-p.y)*k14})),sx=ps.map(p=>p.x),sy=ps.map(p=>p.y);
+    let far=Math.hypot(ball.vx*ar,ball.vy)*dt;for(const[i,p]of ps.entries())far=Math.max(far,Math.hypot((goals[i].x-p.x)*ar,goals[i].y-p.y));
+    const N=Math.max(1,Math.min(24,Math.ceil(far/(min*.3)))),h=dt/N;let hit=false;
+    for(let s=1;s<=N;s++){
+      for(const[i,p]of ps.entries()){const nx=sx[i]+(goals[i].x-sx[i])*s/N,ny=sy[i]+(goals[i].y-sy[i])*s/N;p.vx=(goals[i].x-sx[i])/dt;p.vy=(goals[i].y-sy[i])/dt;p.x=nx;p.y=ny;
+        const dx=(ball.x-p.x)*ar,dy=ball.y-p.y,d=Math.hypot(dx,dy);
+        if(d<min){const nx2=d>0?dx/d:(i?-1:1),ny2=d>0?dy/d:0;ball.x=p.x+nx2*min/ar;ball.y=p.y+ny2*min;const rel=(ball.vx-p.vx)*nx2*ar+(ball.vy-p.vy)*ny2;if(rel<0){ball.vx-=1.8*rel*nx2/ar;ball.vy-=1.8*rel*ny2}hit=true}}
+      const sp=Math.hypot(ball.vx*ar,ball.vy);if(sp>2.2){ball.vx*=2.2/sp;ball.vy*=2.2/sp}
+      ball.x+=ball.vx*h;ball.y+=ball.vy*h;
+      if(ball.y<br){ball.y=br;ball.vy=Math.abs(ball.vy)*.9}if(ball.y>1-br){ball.y=1-br;ball.vy=-Math.abs(ball.vy)*.9}
+      const inGoal=Math.abs(ball.y-.5)<gh;
+      if(ball.x<0&&inGoal)return goal(1);if(ball.x>1&&inGoal)return goal(0);
+      if(!inGoal){if(ball.x<br/ar){ball.x=br/ar;ball.vx=Math.abs(ball.vx)*.9}if(ball.x>1-br/ar){ball.x=1-br/ar;ball.vx=-Math.abs(ball.vx)*.9}}}
+    if(hit)beep(300,.04,'square',.06);
+    ball.vx*=Math.pow(.72,dt);ball.vy*=Math.pow(.72,dt)}
   let lastScorer=0;
   function goal(i){sc[i]++;lastScorer=i;if(net&&net.me===0){net.send({t:'goal',i,sc});if(sc[i]>=GOALS)net.send({t:'end',i,sc})}tune([523,659,784,1047]);say('Goal!');const NN=net?onNames():vsCpu?['Oranje','Computer']:(names||['Oranje','Blauw']);setInfo('s0',NN[0]+' '+sc[0]);setInfo('s1',NN[1]+' '+sc[1]);
     if(sc[i]>=GOALS){run=false;const msg=vsCpu?(i===0?'Jij wint!':'De computer wint!'):NN[i]+' wint!';if(net){if(net.me===0&&net.peerName)Duel.rec('voetbal',NN[0],NN[1],NN[i],true)}else if(!vsCpu&&names)Duel.rec('voetbal',names[0],names[1],names[i]);
@@ -1742,18 +1749,18 @@ start(stage){
     x.save();if(port){x.translate(c.W,0);x.rotate(Math.PI/2)}
     if(VK.schud>0){VK.schud-=dt;const s=VK.schud*14;x.translate((Math.random()-.5)*s,(Math.random()-.5)*s)}
     x.drawImage(VK.pitch,0,0,LW,LH);
-    const MX=v=>M?1-v:v,ar=F.w/F.h;
+    const MX=v=>(M!==port)?1-v:v,ar=F.w/F.h;
     // trap-detectie voor effecten (werkt ook bij de online meespeler)
     const dv=Math.hypot((ball.vx-VK.vb.vx)*ar,ball.vy-VK.vb.vy);VK.vb={vx:ball.vx,vy:ball.vy};const bx=F.x+MX(ball.x)*F.w,by=F.y+ball.y*F.h,br=BR();
     if(dv>.35&&run){for(let k=0;k<10+dv*10;k++){const a=Math.random()*7,v=40+Math.random()*120*dv;VK.deel.push({x:bx,y:by,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.35+Math.random()*.35,k:Math.random()<.7?'#9be38a':'#e8f7d8',r:1.2+Math.random()*2})}
       VK.deel.push({ring:1,x:bx,y:by,l:.35,r:br})}
-    const sp=Math.hypot(ball.vx*F.w,ball.vy*F.h);VK.spin+=sp*dt/br*(ball.vx>=0?1:-1)*(M?-1:1);
+    const sp=Math.hypot(ball.vx*F.w,ball.vy*F.h);VK.spin+=sp*dt/br*(ball.vx>=0?1:-1)*((M!==port)?-1:1);
     // spelers: draai naar looprichting of naar de bal
     for(const[i,p]of ps.entries()){const S=VK.pl[i],px=F.x+MX(p.x)*F.w,py=F.y+p.y*F.h;const vx=(px-(S.hx||px))/Math.max(dt,.001),vy=(py-(S.hy||py))/Math.max(dt,.001);S.hx=px;S.hy=py;
       const v=Math.hypot(vx,vy);S.loop=Math.min(1,v/(F.h*.6));S.f+=v*dt/(R()*1.1);let doel=v>F.h*.08?Math.atan2(vy,vx):Math.atan2(by-py,bx-px);let d=doel-S.a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)d+=Math.PI*2;S.a+=d*Math.min(1,dt*10);const svx=port?-vy:vx,sbx=port?-(by-py):(bx-px),sby=port?(bx-px):(by-py);if(Math.abs(svx)>F.h*.5)S.doelK=Math.sign(svx);else if(v<F.h*.12&&Math.abs(sbx)>R()*.5)S.doelK=Math.sign(sbx);const kx=S.doelK||1;S.kant=S.kant||kx;S.kant+=(kx-S.kant)*Math.min(1,dt*22);if(Math.abs(S.kant)<.15)S.kant=.15*Math.sign(kx);const kd=Math.hypot(bx-px,by-py)||1;S.kijkX=Math.abs(sbx)/kd;S.kijkY=sby/kd;
       if(v>F.h*1.2&&Math.random()<.5)VK.deel.push({x:px-Math.cos(S.a)*R()*.6,y:py-Math.sin(S.a)*R()*.6,vx:(Math.random()-.5)*30,vy:(Math.random()-.5)*30,l:.3,k:'rgba(220,255,210,.7)',r:1.5})}
     // spoor van de bal bij hoge snelheid
-    if(sp>F.h*1.1){x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=br*1.4;x.lineCap='round';x.beginPath();x.moveTo(bx,by);x.lineTo(bx-(M?-ball.vx:ball.vx)*F.w*.06,by-ball.vy*F.h*.06);x.stroke()}
+    if(sp>F.h*1.1){x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=br*1.4;x.lineCap='round';x.beginPath();x.moveTo(bx,by);x.lineTo(bx-((M!==port)?-ball.vx:ball.vx)*F.w*.06,by-ball.vy*F.h*.06);x.stroke()}
     // tekenvolgorde: wat lager op het scherm staat komt bovenop
     const dingen=ps.map((p,i)=>({y:port?F.x+MX(p.x)*F.w:F.y+p.y*F.h+R()*.55,f:()=>speler(i,F.x+MX(p.x)*F.w,F.y+p.y*F.h,R(),t)})).concat([{y:port?bx:by,f:()=>bal(bx,by,br,t)}]).sort((a,b)=>a.y-b.y);for(const d of dingen)d.f();
     // deeltjes
@@ -1765,7 +1772,7 @@ start(stage){
     if(VK.flits>0){x.fillStyle=`rgba(255,255,255,${VK.flits*.5})`;x.fillRect(0,0,LW,LH);VK.flits-=dt*2.5}
     x.restore();
     // scorebord
-    const cx=c.W/2,a=M?sc[1]:sc[0],b2=M?sc[0]:sc[1],links=M?1:0,rechts=M?0:1,hb=Math.max(26,Math.min(40,c.H*.07)),wb=hb*4.2,yb=port?8:Math.max(4,F.y-hb-4)+(F.y>hb+12?0:6);
+    const cx=c.W/2,a=(M!==port)?sc[1]:sc[0],b2=(M!==port)?sc[0]:sc[1],links=(M!==port)?1:0,rechts=(M!==port)?0:1,hb=Math.max(26,Math.min(40,c.H*.07)),wb=hb*4.2,yb=port?8:Math.max(4,F.y-hb-4)+(F.y>hb+12?0:6);
     const kl=port?[rechts,links]:[links,rechts],sa=port?[b2,a]:[a,b2];
     x.save();x.globalAlpha=.92;x.fillStyle='rgba(8,12,22,.78)';x.beginPath();x.roundRect(cx-wb/2,yb,wb,hb,hb/2);x.fill();x.globalAlpha=1;
     for(const s of[0,1]){const T=TEAM[kl[s]],xx=s?cx+wb/2-hb*.75:cx-wb/2+hb*.75;const gg=x.createRadialGradient(xx-3,yb+hb*.4,1,xx,yb+hb/2,hb*.38);gg.addColorStop(0,T.shirt[0]);gg.addColorStop(1,T.shirt[2]);x.fillStyle=gg;x.beginPath();x.arc(xx,yb+hb/2,hb*.32,0,7);x.fill()}
