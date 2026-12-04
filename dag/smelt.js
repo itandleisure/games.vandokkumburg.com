@@ -10,15 +10,35 @@ const NIV = [
 const KL = ['#a5b4fc', '#7dd3fc', '#5eead4', '#86efac', '#fde68a', '#fdba74', '#fca5a5', '#f9a8d4', '#c4b5fd'];
 const kleur = v => KL[Math.min(KL.length - 1, Math.floor(Math.log2(Math.max(1, v))))];
 export function maakSmelt(L, R) {
-  for (let poging = 0; poging < 200; poging++) {
-    let lijst = [{ v: [8, 12, 16, 20, 24, 18, 32, 36, 40][Math.floor(R() * 9)], plus: false }];
-    while (lijst.length < L.K) { const kand = lijst.map((b, i) => i).filter(i => !lijst[i].plus && lijst[i].v >= 2); if (!kand.length) break; const i = kand[Math.floor(R() * kand.length)], b = lijst[i];
-      if (b.v % 2 === 0 && (R() < .62 || b.v < 3)) lijst.splice(i, 1, { v: b.v / 2, plus: false }, { v: b.v / 2, plus: false });
-      else { const n = 1 + Math.floor(R() * Math.min(3, b.v - 1)); lijst.splice(i, 1, { v: b.v - n, plus: false }, { v: n, plus: true }); } }
-    if (lijst.length !== L.K || lijst.filter(b => b.plus).length > Math.ceil(L.K / 3)) continue;
-    for (let i = lijst.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [lijst[i], lijst[j]] = [lijst[j], lijst[i]]; }
-    return { bollen: lijst };
-  } }
+  // Een goede puzzel: verschillende getallen (niet bijna alleen enen), een paar ruitjes,
+  // en vanaf Gewoon ook valkuilen: wie zomaar wat samensmelt, loopt vaak vast.
+  const starts = L.K <= 5 ? [10, 12, 14, 16, 18, 20, 24] : L.K <= 7 ? [24, 28, 32, 36, 40] : L.K <= 9 ? [36, 40, 48, 56, 64] : [48, 64, 72, 80, 96];
+  let beste = null, besteScore = -1;
+  for (let poging = 0; poging < 400; poging++) {
+    let lijst = [{ v: starts[Math.floor(R() * starts.length)], plus: false }];
+    while (lijst.length < L.K) {
+      const kand = lijst.map((b, i) => i).filter(i => !lijst[i].plus && lijst[i].v >= 2).sort((i, j) => lijst[j].v - lijst[i].v);
+      if (!kand.length) break;
+      const i = kand[Math.floor(R() * Math.min(2, kand.length))], b = lijst[i];
+      if (b.v % 2 === 0 && R() < .6) lijst.splice(i, 1, { v: b.v / 2, plus: false }, { v: b.v / 2, plus: false });
+      else { const n = 1 + Math.floor(R() * Math.min(4, b.v - 1)); lijst.splice(i, 1, { v: b.v - n, plus: false }, { v: n, plus: true }); }
+    }
+    if (lijst.length !== L.K) continue;
+    const plus = lijst.filter(b => b.plus).length; if (plus < 1 || plus > Math.ceil(L.K / 3)) continue;
+    const tel = {}; for (const b of lijst) if (!b.plus) tel[b.v] = (tel[b.v] || 0) + 1;
+    if (Math.max(...Object.values(tel)) > Math.ceil(L.K / 3)) continue;
+    // hoe vaak loopt iemand vast die zomaar iets kiest?
+    let vast = 0; const N = 24;
+    for (let t = 0; t < N; t++) { let l = lijst.map(b => ({ ...b }));
+      while (l.length > 1) { const par = []; for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) if (magSamen(l[i], l[j])) par.push([i, j]);
+        if (!par.length) { vast++; break; } const [i, j] = par[Math.floor(R() * par.length)]; l = l.filter((_, q) => q !== i && q !== j).concat([{ v: l[i].v + l[j].v, plus: false }]); } }
+    const score = (L.kind ? 1 - Math.abs(vast / N - .1) : vast / N) + Object.keys(tel).length / L.K * .3 + R() * .15;
+    if (score > besteScore) { beste = lijst; besteScore = score; }
+    if (poging > 30 && (L.kind ? vast / N <= .25 : vast / N >= .45)) break;
+  }
+  for (let i = beste.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [beste[i], beste[j]] = [beste[j], beste[i]]; }
+  return { bollen: beste };
+}
 const magSamen = (a, b) => (a.plus !== b.plus) || (!a.plus && !b.plus && a.v === b.v);
 const sleutel = l => l.map(b => (b.plus ? '+' : '') + b.v).sort().join(',');
 function zoekStap(lijst, dood = new Set()) { // geeft [i,j] die naar een oplossing leidt, of null
