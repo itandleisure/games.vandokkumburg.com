@@ -1,5 +1,5 @@
 // Offline-cache: verhoog VERSIE na elke update zodat de tablet de nieuwe versie ophaalt.
-const VERSIE='spellen-v76';
+const VERSIE='spellen-v77';
 const BESTANDEN=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','turbosprint/spel.js','turbosprint/three.module.min.js','vliegen/spel.js','vliegen/joystick.js','vliegen/bovenaf.js','werpen/spel.js','werpen/planck.mjs','parachute/spel.js','feest/spel.js','kronkel/spel.js','dag/streak.js','dag/kader.js','dag/sudoku.js','dag/vlakken.js','dag/binair.js','dag/tulpen.js','dag/smelt.js','puzzels/foto1.jpg','puzzels/foto2.jpg','puzzels/foto3.jpg','puzzels/foto4.jpg','puzzels/foto5.jpg','puzzels/foto6.jpg','puzzels/samen-bouwen.jpg','img/voetbal.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSIE).then(c=>c.addAll(BESTANDEN)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('spellen-')&&n!==VERSIE).map(n=>caches.delete(n)))));self.clients.claim()});
