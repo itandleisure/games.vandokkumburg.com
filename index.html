@@ -256,7 +256,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 78</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 79</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1491,14 +1491,15 @@ function photoDiff(stage,o){/* o:{src,n,r,bg,penalty,onFound(k,n),onWrong(),onWi
     if(!document.getElementById('pdHintCss')){const st=document.createElement('style');st.id='pdHintCss';st.textContent='@keyframes pdHint{from{transform:scale(1.25);opacity:.4}to{transform:scale(1);opacity:1}}';document.head.appendChild(st)}return true}
   const api={hint,get total(){return diffs.length},get diffs(){return diffs},IW:()=>IW,get ready(){return !!A},destroy(){dead=true;ro&&ro.disconnect();wrap.remove()}};stage._pd=api;return api;
 }
-function diffPhotos(){const l=PZ_FOTOS.filter(f=>!/foto1\.jpg$/.test(f.src)).map(f=>({src:f.src,n:f.n}));for(const s of pzOwn())l.push({src:s,n:'Eigen foto'});return l}
+// Voor de kleintjes geen dino's (te eng): alleen de vrolijke foto's en eigen foto's.
+function diffPhotos(klein){const l=PZ_FOTOS.filter(f=>!/foto1\.jpg$/.test(f.src)&&!(klein&&/foto[126]\.jpg$/.test(f.src))).map(f=>({src:f.src,n:f.n}));for(const s of pzOwn())l.push({src:s,n:'Eigen foto'});return l}
 
 const diffs={id:'verschillen',group:'klein',name:'Zoek de verschillen',sub:'Tik wat anders is in het rechter plaatje',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff1d6"/><rect x="8" y="18" width="68" height="56" fill="#8fd3ff" stroke="#222" stroke-width="2"/><rect x="84" y="18" width="68" height="56" fill="#8fd3ff" stroke="#222" stroke-width="2"/><circle cx="24" cy="32" r="7" fill="#ffc400"/><circle cx="100" cy="32" r="7" fill="#ff4b3e"/><circle cx="100" cy="32" r="11" fill="none" stroke="#ff2d55" stroke-width="2.5"/><rect x="30" y="44" width="28" height="24" fill="#ff8c1a"/><rect x="106" y="44" width="28" height="24" fill="#ff8c1a"/></svg>`,
 start(stage){
   stage.style.background='#fff1d6';let lvl=store.get('q_verschillen',1),pi=Math.random()*PICS.length|0,found,need,tS=performance.now(),ov,rk=0,pd=null,fi=store.get('q_vfoto',0);
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;gap:2vw;align-items:center;justify-content:center;padding:14px 14px 14px 100px';box.className='vbox';stage.appendChild(box);
-  function photoRound(){const L=diffPhotos(),f=L[fi%L.length];fi++;store.set('q_vfoto',fi);box.style.display='none';need=Math.min(5,2+lvl);info([['v-n','Gevonden: 0 / '+need],['v-l','Niveau '+lvl]]);
+  function photoRound(){const L=diffPhotos(true),f=L[fi%L.length];fi++;store.set('q_vfoto',fi);box.style.display='none';need=Math.min(5,2+lvl);info([['v-n','Gevonden: 0 / '+need],['v-l','Niveau '+lvl]]);
     pd=photoDiff(stage,{src:f.src,n:need,r:Math.max(80,115-lvl*7),min:26,bg:'#fff1d6',onReady:n=>{need=n;setInfo('v-n','Gevonden: 0 / '+n)},onFound:(k,n)=>setInfo('v-n','Gevonden: '+k+' / '+n),onWrong:()=>beep(220,.12,'triangle',.08),onWin:win,onError:()=>{pd.destroy();pd=null;box.style.display='';round()}})}
   function round(){if(true){photoRound();return}box.style.display='';const pic=PICS[pi];need=Math.min(7,2+lvl);found=new Set();tS=tS||performance.now();
     const tmp=document.createElement('div');tmp.style.cssText='position:absolute;left:-9999px;top:0;width:400px;visibility:hidden';tmp.innerHTML=picSVG(pic,true);stage.appendChild(tmp);
