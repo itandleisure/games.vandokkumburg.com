@@ -256,7 +256,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 79</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 80</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -640,7 +640,7 @@ start(stage){
   ro=new ResizeObserver(layout);ro.observe(stage);menu();
   return()=>{ro.disconnect()};
 }});
-const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4+',[{n:3,lab:'3 paar'},{n:4,lab:'4 paar'},{n:6,lab:'6 paar'},{n:8,lab:'8 paar'},{n:10,lab:'10 paar'}]);
+const memK=makeMem('memory','klein','Memory','Zoek de twee dezelfde kaartjes','4+',[{n:3,lab:'3 paar'},{n:4,lab:'4 paar'},{n:6,lab:'6 paar'},{n:8,lab:'8 paar'}]);
 const memG=makeMem('memory-groot','groot','Memory XL','Veel kaartjes, train je geheugen','8+',[{n:8,lab:'8 paar'},{n:12,lab:'12 paar'},{n:15,lab:'15 paar'}]);
 memG.art=`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><path d="M0 0h160v100H0z" fill="url(#mg)" opacity=".5"/><defs><radialGradient id="mg" cx=".5" cy="0" r=".8"><stop offset="0" stop-color="#00beff" stop-opacity=".5"/><stop offset="1" stop-color="#00beff" stop-opacity="0"/></radialGradient></defs>${[0,1,2,3,4].map(i=>{const px=12+i*29,open=i===1||i===3;return open?`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#1b2130" stroke="#00beff" stroke-width="1.5"/><path d="M${px+12} 31l8 15h-16z" fill="#9b4dea"/>`:`<rect x="${px}" y="22" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2"/><path d="M${px} 26a4 4 0 014-4h10l-14 14z" fill="#ff7a1a"/>`}).join('')}${[0,1,2,3,4].map(i=>`<rect x="${12+i*29}" y="62" width="24" height="34" rx="4" fill="#151a24" stroke="#ff7a1a" stroke-width="1.2" opacity=".6"/>`).join('')}</svg>`;
 
@@ -760,7 +760,7 @@ start(stage,K=false){
   const KEY=K?'mazeK':'maze';const {c,x,fit}=makeCanvas(stage);let lvl=store.get(KEY,1),g,cols,rows,cell,ox,oy,pos,trail,t0,won=false,stars=[];
   const ro=new ResizeObserver(()=>{fit();size()});ro.observe(stage);
   function size(){if(!g)return;cell=Math.min((c.W-30)/cols,(c.H-30)/rows);ox=(c.W-cell*cols)/2;oy=(c.H-cell*rows)/2}
-  function build(){cols=K?Math.min(10,3+lvl):6+lvl*2;rows=K?Math.max(3,Math.round(cols*.6)):Math.max(4,Math.round(cols*.55));
+  function build(){cols=K?Math.min(8,3+lvl):6+lvl*2;rows=K?Math.max(3,Math.round(cols*.6)):Math.max(4,Math.round(cols*.55));
     g=Array.from({length:rows},()=>Array.from({length:cols},()=>({n:1,e:1,s:1,w:1,v:0})));
     const st=[[0,rows-1]];g[rows-1][0].v=1;const D={n:[0,-1,'s'],s:[0,1,'n'],e:[1,0,'w'],w:[-1,0,'e']};
     while(st.length){const[cx,cy]=st[st.length-1];const nb=Object.entries(D).filter(([k,[dx,dy]])=>g[cy+dy]&&g[cy+dy][cx+dx]&&!g[cy+dy][cx+dx].v);
@@ -815,7 +815,7 @@ start(stage,K=false){
 }};
 
 /* ================= Mollen meppen (8+) ================= */
-const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'6+',
+const moles={id:'mollen',group:'groot',name:'Mollen meppen',sub:'Snel tikken, maar niet op de egel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f5d3a"/><stop offset="1" stop-color="#14301f"/></linearGradient></defs><rect width="160" height="100" fill="url(#ml)"/>${[[35,42],[80,42],[125,42],[35,82],[80,82],[125,82]].map(([a,b],i)=>`<ellipse cx="${a}" cy="${b}" rx="18" ry="6" fill="#0c1a10"/>${i===1?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#f5c400"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:i===5?`<path d="M${a-11} ${b}v-14a11 11 0 0122 0v14z" fill="#8a5a33"/><circle cx="${a-4}" cy="${b-15}" r="2" fill="#111"/><circle cx="${a+4}" cy="${b-15}" r="2" fill="#111"/>`:''}`).join('')}<text x="80" y="20" text-anchor="middle" font-family="Chakra Petch,sans-serif" font-weight="700" font-size="14" fill="#ff7a1a">+5</text><rect x="110" y="8" width="36" height="12" rx="2" fill="#c0392b" transform="rotate(20 128 14)"/><rect x="125" y="14" width="5" height="26" fill="#a87b4f" transform="rotate(20 128 14)"/></svg>`,
 start(stage,K=false){
   const {c,x,fit}=makeCanvas(stage);const GOAL=40;let holes=[],score,tleft,run=false,tK=0,spawnT,fx=[],best=store.get('mol',0),hammer=null;
@@ -1090,13 +1090,13 @@ function confettiOn(stage){const cv=document.createElement('canvas');cv.style.cs
 const PZ_GRID={4:[2,2],6:[3,2],8:[4,2],12:[4,3],16:[4,4],20:[5,4],24:[6,4],36:[6,6],40:[8,5],48:[8,6],64:[8,8],128:[16,8]};
 const PZ_FOTOS=[{src:'puzzels/foto1.jpg',n:'Dinosaurussen bij zonsondergang'},{src:'puzzels/foto2.jpg',n:'Dino’s bij het water'},{src:'puzzels/foto3.jpg',n:'Ontdekkingsreiziger'},{src:'puzzels/foto4.jpg',n:'Op avontuur'},{src:'puzzels/foto5.jpg',n:'Bouwplaats'},{src:'puzzels/foto6.jpg',n:'Dino-eieren'},{src:'puzzels/samen-bouwen.jpg',n:'Samen bouwen'}];/* echte foto's: bestanden in map puzzels/ (zie puzzels/bronnen.md) */
 function pzOwn(){return store.get('pz_eigen',[])}
-function makePuzzle(big){return{id:big?'fotopuzzel':'puzzel',group:big?'groot':'klein',name:big?'Fotopuzzel':'Puzzel',sub:big?'Kies zelf hoeveel stukjes, tot 128':'Sleep de stukjes op de goede plek',tag:big?'7+':'4+',
+function makePuzzle(big){return{id:big?'fotopuzzel':'puzzel',group:big?'groot':'klein',name:big?'Fotopuzzel':'Puzzel',sub:big?'Kies zelf hoeveel stukjes, tot 128':'Sleep de stukjes op de goede plek',tag:big?'8+':'4+',
 art:big?`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><rect x="16" y="14" width="80" height="60" fill="#2a3346" stroke="#00beff" stroke-dasharray="4 3"/>${[0,1,2,3].map(i=>`<rect x="${16+(i%2)*40}" y="${14+(i>>1)*30}" width="40" height="30" fill="${['#ff7a1a','#2f6fe0','#19c37d','#ffd23f'][i]}" opacity="${i===3?0:1}"/>`).join('')}<g transform="rotate(12 125 60)"><rect x="108" y="46" width="40" height="30" fill="#ffd23f" stroke="#fff" stroke-width="2"/></g><text x="104" y="96" font-family="sans-serif" font-weight="800" font-size="13" fill="#fff">128 stukjes</text></svg>`
 :`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/><rect x="20" y="15" width="70" height="70" fill="#fff" stroke="#ff6fb1" stroke-width="2" stroke-dasharray="4 3"/><rect x="20" y="15" width="35" height="35" fill="#8fd3ff"/><rect x="55" y="50" width="35" height="35" fill="#6bd34a"/><rect x="20" y="50" width="35" height="35" fill="#ff8c1a"/><g transform="rotate(10 125 45)"><rect x="105" y="25" width="35" height="35" fill="#ffc400" stroke="#fff" stroke-width="3"/></g></svg>`,
 start(stage){
   const bg=big?'#151a28':'#ffe0ec',ink=big?'#fff':'#22223a';
   const box=document.createElement('div');box.style.cssText=`position:absolute;inset:0;z-index:0;background:${bg};touch-action:none;overflow:hidden`;stage.appendChild(box);
-  const COUNTS=big?[12,16,24,36,48,64,128]:[4,6,8,12,16,20,24,40,64];const key=big?'pz_n_groot':'pz_n_klein';
+  const COUNTS=big?[12,16,24,36,48,64,128]:[4,6,8,12,16,20,24];const key=big?'pz_n_groot':'pz_n_klein';
   let n=store.get(key,big?16:6),pi=0,pieces=null,tP=0,ov=null,pg=null;if(!COUNTS.includes(n))n=COUNTS[1];
   const pics=()=>{const l=[];if(big){for(const f of PZ_FOTOS)l.push({img:f.src,n:f.n});for(const s of pzOwn())l.push({img:s,n:'Eigen foto'})}const sv=PICS.map(p=>({svg:p,n:p.n}));if(big)l.push(...sv);else{const ph=PZ_FOTOS.map(f=>({img:f.src,n:f.n}));for(let i=0;i<Math.max(sv.length,ph.length);i++){if(sv[i])l.push(sv[i]);if(ph[i])l.push(ph[i])}}return l};
   const fill=pic=>pic.img?`<img src="${pic.img}" draggable="false" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none">`:picSVG(pic.svg,true).replace('<svg ','<svg style="width:100%;height:100%" ');
@@ -1605,7 +1605,7 @@ start(stage){
 }};
 
 /* ================= Voetbal (tegen elkaar) ================= */
-const soccer={duo:1,id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'6+',
+const soccer={duo:1,id:'voetbal',group:'groot',name:'Voetbal',sub:'Tegen de computer in 4 niveaus, of met z\'n tweeën',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><image href="img/voetbal.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let W,H,F,run=false,vsCpu=false,names=null,sc=[0,0],ov,GOALS=5,goalT=0,cpuL=store.get('voetbal_lvl',1),cpuT=0,cpuG=null,net=null,lobby=null,rnd=0,M=false,sendT=0;
@@ -2353,7 +2353,7 @@ start(stage){
 }};
 
 /* ================= Vier op een rij (7+) ================= */
-const four={id:'vieropeenrij',group:'groot',name:'Vier op een rij',sub:'Laat munten vallen: wie heeft er vier op een rij?',tag:'7+',duo:1,
+const four={id:'vieropeenrij',group:'groot',name:'Vier op een rij',sub:'Laat munten vallen: wie heeft er vier op een rij?',tag:'8+',duo:1,
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><rect x="30" y="14" width="100" height="82" rx="8" fill="#1d3a8a"/>${Array.from({length:30},(_,i)=>{const c=i%6,r=i/6|0,v='..........O....XO...XXO..OXXXO'[i];return`<circle cx="${41+c*15.6}" cy="${26+r*15}" r="6" fill="${v==='X'?'#e8262c':v==='O'?'#ffe27a':'#0b0e14'}"/>`}).join('')}</svg>`,
 start(stage){
   const C=7,R=6;let b,turn,first=1,mode,lvl,score=[0,0,0],done,busy,names=null,net=null,lobby=null,rnd=0;
@@ -2413,7 +2413,7 @@ start(stage){
 }};
 
 /* ================= Slang (7+) ================= */
-const snake={id:'slang',group:'groot',name:'Slang',sub:'Eet appels, word langer en bots nergens tegenaan',tag:'7+',
+const snake={id:'slang',group:'groot',name:'Slang',sub:'Eet appels, word langer en bots nergens tegenaan',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/><g fill="#3cff8f">${[[30,60],[42,60],[54,60],[66,60],[66,48],[66,36],[78,36],[90,36],[102,36]].map(([a,b])=>`<rect x="${a}" y="${b}" width="11" height="11" rx="3"/>`).join('')}</g><circle cx="110" cy="40" r="1.8" fill="#0b0e14"/><circle cx="128" cy="66" r="6" fill="#ff4b6e"/><path d="M128 60q2-5 6-6" stroke="#3cff8f" stroke-width="2" fill="none"/></svg>`,
 start(stage){
   const {c,x,fit}=makeCanvas(stage);let cols=20,rows=14,cell,ox,oy,sn,dir,q,food,gold,score,run=false,acc=0,speed,dead=false,port=false;
@@ -2714,7 +2714,7 @@ start(stage){
 }};
 
 /* ================= Zeeslag (7+): tegen de computer of online ================= */
-const zeeslag={id:'zeeslag',group:'groot',name:'Zeeslag',sub:'Zoek en raak de vloot van de ander',tag:'7+',duo:1,
+const zeeslag={id:'zeeslag',group:'groot',name:'Zeeslag',sub:'Zoek en raak de vloot van de ander',tag:'8+',duo:1,
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b1a30"/>${Array.from({length:42},(_,i)=>`<rect x="${20+(i%7)*17}" y="${8+(i/7|0)*14.5}" width="16" height="13.5" rx="2" fill="#0f3358"/>`).join('')}<rect x="37" y="23" width="50" height="13" rx="6" fill="#8a8f99"/><rect x="105" y="52" width="16" height="42" rx="6" fill="#8a8f99"/><circle cx="62" cy="29.5" r="5" fill="#ff7a1a"/><circle cx="113" cy="73" r="5" fill="#ff7a1a"/><circle cx="45" cy="73" r="2.5" fill="#fff"/><circle cx="130" cy="15" r="2.5" fill="#fff"/></svg>`,
 start(stage){
   const N=8,SH=[4,3,3,2,2];let me,foe,eview,phase,turn,shots,mode,lvl,net=null,lobby=null,rnd=0,meReady=false,peerReady=false,stopped=false,cpuQ=[];
@@ -2857,13 +2857,13 @@ start(stage){let stop=null,weg=false;stage.style.background='#2a86d6';
   import('./vliegen/bovenaf.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,top4:g=>Scores.top4(g),addScore:(g,s)=>Scores.add(g,s),record:b=>info([['lp-r','Record '+b]])})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Luchtpatrouille kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
-const torenknaller={id:'torenknaller',group:'groot',name:'Torenknaller',sub:'Schiet met de katapult de torens van de slijmers omver',tag:'6+',
+const torenknaller={id:'torenknaller',group:'groot',name:'Torenknaller',sub:'Schiet met de katapult de torens van de slijmers omver',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#8fd0ff"/><path d="M0 84h160v16H0z" fill="#5cb84a"/><path d="M22 84V62M22 66l-7-10M22 66l7-10" stroke="#7a4a22" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M40 44q30-30 60 0" stroke="#fff" stroke-width="3" stroke-dasharray="3 6" fill="none"/><circle cx="34" cy="52" r="6" fill="#8d8f99"/><rect x="104" y="58" width="5" height="26" fill="#c98b4a"/><rect x="132" y="58" width="5" height="26" fill="#c98b4a"/><rect x="100" y="52" width="41" height="6" fill="#c98b4a"/><rect x="112" y="64" width="16" height="20" fill="rgba(170,225,255,.8)" stroke="#5fb6e8"/><ellipse cx="120" cy="44" rx="9" ry="8" fill="#45c24a"/><circle cx="117" cy="43" r="2.4" fill="#fff"/><circle cx="123" cy="43" r="2.4" fill="#fff"/><circle cx="117" cy="43" r="1" fill="#1a1a24"/><circle cx="123" cy="43" r="1" fill="#1a1a24"/></svg>`,
 start(stage){let stop=null,weg=false;stage.style.background='#9bd6ff';
   import('./werpen/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,addScore:(g,s)=>Scores.add(g,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Torenknaller kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
-const parachute={id:'parachute',group:'groot',name:'Parachutesprong',sub:'Spring, stuur en land zacht op het vlot',tag:'6+',
+const parachute={id:'parachute',group:'groot',name:'Parachutesprong',sub:'Spring, stuur en land zacht op het vlot',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="pcl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4aa8f0"/><stop offset="1" stop-color="#cdeeff"/></linearGradient></defs><rect width="160" height="100" fill="url(#pcl)"/><path d="M0 90h160v10H0z" fill="#7cc25a"/><ellipse cx="80" cy="92" rx="40" ry="5" fill="#2f8fd8"/><rect x="66" y="80" width="28" height="4" fill="#c98b4a"/><ellipse cx="80" cy="80" rx="13" ry="2.5" fill="#ff4b3e"/><ellipse cx="80" cy="80" rx="6" ry="1.4" fill="#fff"/><path d="M58 30a22 14 0 0 1 44 0z" fill="#ffd23f"/><path d="M58 30a22 14 0 0 1 15-13L80 30zM87 17a22 14 0 0 1 15 13H80z" fill="#ff4b3e"/><path d="M58 30l22 22M102 30L80 52M73 30l7 22M87 30l-7 22" stroke="#444" stroke-width=".8"/><ellipse cx="80" cy="56" rx="4" ry="6" fill="#ff4b3e"/><circle cx="80" cy="48" r="3.5" fill="#2f7cf6"/><path d="M128 20l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6-4.5-4 6-1z" fill="#ffd23f"/><ellipse cx="30" cy="44" rx="7" ry="8" fill="#ff4b6e"/></svg>`,
 start(stage){let stop=null,weg=false;stage.style.background='#7cc8ff';
   import('./parachute/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,addScore:(g,s)=>Scores.add(g,s)})})
@@ -2875,7 +2875,7 @@ start(stage){let stop=null,weg=false;stage.style.background='#3b2a7a';
   import('./feest/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,spelers:PLAYERS,feest:(t,s)=>party(stage,t,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Feestspellen konden niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
-const kronkelpad={id:'kronkelpad',group:'groot',name:'Kronkelpad',sub:'Eén lijn langs 1, 2, 3... door elk vakje. Met dagpuzzel!',tag:'5+',
+const kronkelpad={id:'kronkelpad',group:'groot',name:'Kronkelpad',sub:'Eén lijn langs 1, 2, 3... door elk vakje. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0c2"/><rect x="40" y="8" width="84" height="84" rx="10" fill="#f2c98f"/><g fill="#fffaf0"><rect x="45" y="13" width="23" height="23" rx="4"/><rect x="71" y="13" width="23" height="23" rx="4"/><rect x="97" y="13" width="23" height="23" rx="4"/><rect x="45" y="39" width="23" height="23" rx="4"/><rect x="71" y="39" width="23" height="23" rx="4"/><rect x="97" y="39" width="23" height="23" rx="4"/><rect x="45" y="65" width="23" height="23" rx="4"/><rect x="71" y="65" width="23" height="23" rx="4"/><rect x="97" y="65" width="23" height="23" rx="4"/></g><path d="M56 24h52v26H56v26h52" fill="none" stroke="#ff8a3d" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><g font-family="system-ui" font-weight="800" font-size="11" fill="#fff" text-anchor="middle"><circle cx="56" cy="24" r="8" fill="#2b2b33"/><text x="56" y="28">1</text><circle cx="108" cy="50" r="8" fill="#2b2b33"/><text x="108" y="54">2</text><circle cx="108" cy="76" r="8" fill="#2b2b33"/><text x="108" y="80">3</text></g><text x="140" y="24" font-size="18">🔥</text></svg>`,
 start(stage){let stop=null,weg=false;stage.style.background='#fff4dc';
   import('./kronkel/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,speler:()=>player,addScore:(g,s)=>Scores.add(g,s,true),feest:(t,s)=>party(stage,t,s)})})
@@ -2885,19 +2885,19 @@ function dagPuzzelStart(stage,mod,naam,bg){let stop=null,weg=false;stage.style.b
   import(mod).then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,speler:()=>player,addScore:(g,s)=>Scores.add(g,s,true),feest:(t,s)=>party(stage,t,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>'+naam+' kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}
-const zessudoku={id:'zessudoku',group:'groot',name:'Zessudoku',sub:'Kleine sudoku van 4×4 of 6×6. Met dagpuzzel!',tag:'6+',
+const zessudoku={id:'zessudoku',group:'groot',name:'Zessudoku',sub:'Kleine sudoku van 4×4 of 6×6. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#d6f0e2"/><rect x="44" y="8" width="84" height="84" rx="8" fill="#fff" stroke="#22263a" stroke-width="3"/><path d="M86 8v84M44 36h84M44 64h84" stroke="#22263a" stroke-width="2.5"/><path d="M58 8v84M72 8v84M100 8v84M114 8v84M44 22h84M44 50h84M44 78h84" stroke="#9aa" stroke-width=".8"/><g font-family="system-ui" font-weight="800" font-size="11" text-anchor="middle" fill="#22263a"><text x="65" y="19">2</text><text x="79" y="19">1</text><text x="51" y="33">3</text><text x="93" y="33">6</text><text x="51" y="47">4</text><text x="93" y="47">1</text><text x="79" y="61" fill="#2f6fd8">6</text><text x="107" y="75">5</text><text x="121" y="89">3</text></g><text x="138" y="24" font-size="18">🔥</text></svg>`,
 start(stage){return dagPuzzelStart(stage,'./dag/sudoku.js','Zessudoku','#eefaf3')}};
-const vlakverdeler={id:'vlakverdeler',group:'groot',name:'Vlakverdeler',sub:'Verdeel het raster in rechthoeken. Met dagpuzzel!',tag:'6+',
+const vlakverdeler={id:'vlakverdeler',group:'groot',name:'Vlakverdeler',sub:'Verdeel het raster in rechthoeken. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e6dcff"/><rect x="44" y="8" width="84" height="84" rx="8" fill="#fff" stroke="#3b3355" stroke-width="3"/><rect x="47" y="11" width="52" height="24" rx="5" fill="#ff8a3dcc"/><rect x="102" y="11" width="23" height="52" rx="5" fill="#4dabf7cc"/><rect x="47" y="38" width="24" height="51" rx="5" fill="#51cf66cc"/><rect x="74" y="38" width="25" height="24" rx="5" fill="#cc5de8cc"/><g font-family="system-ui" font-weight="800" font-size="12" text-anchor="middle" fill="#3b3355"><text x="73" y="27">6</text><text x="113" y="40">4</text><text x="59" y="66">4</text><text x="86" y="54">1</text><text x="100" y="80">?</text></g><text x="138" y="24" font-size="18">🔥</text></svg>`,
 start(stage){return dagPuzzelStart(stage,'./dag/vlakken.js','Vlakverdeler','#f6f0ff')}};
-const appelsperen={id:'appelsperen',group:'groot',name:'Appels & Peren',sub:'Evenveel appels als peren, nooit drie op een rij. Met dagpuzzel!',tag:'6+',
+const appelsperen={id:'appelsperen',group:'groot',name:'Appels & Peren',sub:'Evenveel appels als peren, nooit drie op een rij. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe7c7"/><rect x="44" y="8" width="84" height="84" rx="8" fill="#e9d8bd" stroke="#b98a4e" stroke-width="3"/><g font-size="17" text-anchor="middle"><text x="58" y="31">🍎</text><text x="86" y="31">🍐</text><text x="114" y="31">🍎</text><text x="58" y="59">🍐</text><text x="86" y="59">🍎</text><text x="58" y="87">🍎</text><text x="114" y="87">🍐</text></g><circle cx="100" cy="53" r="6" fill="#fff" stroke="#b98a4e"/><text x="100" y="57" font-size="10" font-weight="800" text-anchor="middle" fill="#7a5a2e">×</text><text x="138" y="24" font-size="18">🔥</text></svg>`,
 start(stage){return dagPuzzelStart(stage,'./dag/binair.js','Appels & Peren','#fff6e6')}};
-const tulpenveld={id:'tulpenveld',group:'groot',name:'Tulpenveld',sub:'Eén tulp per rij, kolom en kleur. Met dagpuzzel!',tag:'7+',
+const tulpenveld={id:'tulpenveld',group:'groot',name:'Tulpenveld',sub:'Eén tulp per rij, kolom en kleur. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffdeeb"/><rect x="44" y="8" width="84" height="84" rx="6" fill="#ffc9a3" stroke="#22263a" stroke-width="3"/><path d="M45 37h28v27h27v27H45z" fill="#a5c8ff"/><path d="M100 9h27v55h-27z" fill="#b2e5a3"/><path d="M73 37h27v27H73z" fill="#fff09e"/><path d="M100 64h27v27h-27z" fill="#d3b6f2"/><g font-size="16" text-anchor="middle"><text x="86" y="28">🌷</text><text x="59" y="83">🌷</text><text x="114" y="56">🌷</text></g><g font-size="11" fill="#4a4f66" text-anchor="middle"><text x="59" y="28">×</text><text x="114" y="28">×</text><text x="86" y="83">×</text></g><text x="138" y="24" font-size="18">🔥</text></svg>`,
 start(stage){return dagPuzzelStart(stage,'./dag/tulpen.js','Tulpenveld','#fff0f6')}};
-const smeltbollen={id:'smeltbollen',group:'groot',name:'Smeltbollen',sub:'Smelt alle bollen samen tot één. Met dagpuzzel!',tag:'5+',
+const smeltbollen={id:'smeltbollen',group:'groot',name:'Smeltbollen',sub:'Smelt alle bollen samen tot één. Met dagpuzzel!',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e0e7ff"/><circle cx="50" cy="28" r="12" fill="#a5b4fc"/><circle cx="82" cy="28" r="12" fill="#a5b4fc"/><rect x="104" y="18" width="18" height="18" rx="4" fill="#e599f7" transform="rotate(45 113 27)"/><circle cx="66" cy="68" r="20" fill="#5eead4"/><g font-family="system-ui" font-weight="800" font-size="12" text-anchor="middle" fill="#22263a"><text x="50" y="32">2</text><text x="82" y="32">2</text><text x="113" y="31">+2</text><text x="66" y="73" font-size="16">6</text></g><path d="M56 42l6 10M76 42l-6 10" stroke="#22263a" stroke-width="2"/><text x="138" y="24" font-size="18">🔥</text></svg>`,
 start(stage){return dagPuzzelStart(stage,'./dag/smelt.js','Smeltbollen','#f0f4ff')}};
 /* ================= Blokkenland (bouwwereld) ================= */
@@ -3230,7 +3230,7 @@ start(stage){
   upd();next();let sz=stage.clientWidth+'x'+stage.clientHeight;const ro=new ResizeObserver(()=>{const z=stage.clientWidth+'x'+stage.clientHeight;if(z!==sz&&!busy){sz=z;next()}});ro.observe(stage);
   return()=>{ro.disconnect();stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
 }};
-const rhymeBig={id:'rijmen',group:'groot',name:'Rijmen',sub:'Maak het rijmpje af en spel het woord',tag:'7+',
+const rhymeBig={id:'rijmen',group:'groot',name:'Rijmen',sub:'Maak het rijmpje af en spel het woord',tag:'8+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><text x="14" y="40" font-family="sans-serif" font-weight="800" font-size="15" fill="#fff">De koe zegt …</text>${'BOE'.split('').map((c,i)=>`<rect x="${40+i*28}" y="54" width="24" height="30" rx="5" fill="${i<2?'#19c37d':'#1b2130'}" stroke="#00beff"/><text x="${46+i*28}" y="76" font-family="sans-serif" font-weight="800" font-size="20" fill="#fff">${i<2?c:''}</text>`).join('')}</svg>`,
 start(stage){
   let n=0,pts=0,cur,typed='',tries=0,busy=false,order=[];const MAXR=10;
