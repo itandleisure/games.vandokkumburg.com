@@ -266,7 +266,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 84</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 85</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1590,9 +1590,10 @@ function choosePlayer(){const ov=overlay($('#home'),`<h3>Wie speelt er?</h3><div
 const shapeSVG=(sh,col,stroke)=>`<svg viewBox="0 0 100 100" style="width:100%;height:100%" fill="${col}"${stroke?` stroke="${stroke}" stroke-width="4"`:''}>${SHAPES[sh]}</svg>`;
 const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
 function sterBurst(stage,el,n=12){const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();for(let k=0;k<n;k++){const sp=document.createElement('div');const an=k/n*6.28+Math.random()*.4,d=70+Math.random()*50,sz=12+Math.random()*10;sp.style.cssText=`position:absolute;left:${r.left-sr.left+r.width/2}px;top:${r.top-sr.top+r.height/2}px;width:${sz}px;height:${sz}px;pointer-events:none;z-index:6;background:${NLC[k%7][1]};clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)`;stage.appendChild(sp);sp.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(an)*d}px),calc(-50% + ${Math.sin(an)*d}px)) scale(.3) rotate(200deg)`,opacity:0}],{duration:700,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>sp.remove()}}
+function qzStyle(){if(!document.getElementById('qz-css')){const st=document.createElement('style');st.id='qz-css';st.textContent=`@keyframes qzIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}@keyframes qzFl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(12deg)}}@keyframes qzBob{0%,100%{translate:0 0}50%{translate:0 -6px}}.qz-k{background:linear-gradient(#fff,#f4f1ff)!important;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 14px 22px rgba(0,0,0,.12)!important;animation:qzIn .45s cubic-bezier(.3,1.4,.5,1) both}.qz-k>svg,.qz-k>*{filter:drop-shadow(0 4px 2px rgba(0,0,0,.18))}.qz-k:hover{translate:0 -4px}.qz-top>*{animation:qzBob 2.6s ease-in-out infinite}.qz-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}.qz-deco>div{position:absolute;opacity:.2;animation:qzFl 6s ease-in-out infinite}.qz-goed{background:linear-gradient(#e6ffe0,#b9f2ac)!important;box-shadow:0 0 0 5px #4fd25e,0 8px 0 rgba(0,0,0,.12),0 0 30px #8ff08a!important}`;document.head.appendChild(st)}}
 function quizGame(stage,make,o){
   stage.style.background=`radial-gradient(circle at 18% 12%,rgba(255,255,255,.75),rgba(255,255,255,0) 32%),radial-gradient(circle at 85% 85%,rgba(255,255,255,.55),rgba(255,255,255,0) 38%),${o.bg}`;
-  if(!document.getElementById('qz-css')){const st=document.createElement('style');st.id='qz-css';st.textContent=`@keyframes qzIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}@keyframes qzFl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(12deg)}}@keyframes qzBob{0%,100%{translate:0 0}50%{translate:0 -6px}}.qz-k{background:linear-gradient(#fff,#f4f1ff)!important;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 14px 22px rgba(0,0,0,.12)!important;animation:qzIn .45s cubic-bezier(.3,1.4,.5,1) both}.qz-k>svg,.qz-k>*{filter:drop-shadow(0 4px 2px rgba(0,0,0,.18))}.qz-k:hover{translate:0 -4px}.qz-top>*{animation:qzBob 2.6s ease-in-out infinite}.qz-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}.qz-deco>div{position:absolute;opacity:.2;animation:qzFl 6s ease-in-out infinite}.qz-goed{background:linear-gradient(#e6ffe0,#b9f2ac)!important;box-shadow:0 0 0 5px #4fd25e,0 8px 0 rgba(0,0,0,.12),0 0 30px #8ff08a!important}`;document.head.appendChild(st)}
+  qzStyle();
   const deco=document.createElement('div');deco.className='qz-deco';deco.innerHTML=Array.from({length:9},(_,k)=>`<div style="left:${(k*37+7)%92}%;top:${(k*53+11)%86}%;width:${36+(k%3)*18}px;animation-delay:${-k*.7}s;animation-duration:${5+k%4}s">${shapeSVG(['ster','hartje','rondje'][k%3],NLC[k%7][1])}</div>`).join('');stage.appendChild(deco);let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false,tQ=performance.now();
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:16px 16px 16px 110px';stage.appendChild(box);
   const upd=()=>info([['q-l','Niveau '+lvl],['q-g','★ '+good+' / 10']]);
@@ -3517,9 +3518,9 @@ const RIJM_G=[['De koe zegt','BOE','🐄'],['De muis woont in een','HUIS','🐭'
   ['De reus heeft een grote','NEUS','👃'],['Het paard rent met de bal in de','STAL','⚽'],['Het lam springt over de','DAM','🐑'],['De rat zit in bad, hij wordt helemaal','NAT','🐀'],['De uil zit in een','KUIL','🦉'],['De vlieg slaapt in de','WIEG','🪰'],['De mier wandelt over het','PAPIER','🐜'],
   ['Een kikker in de sloot springt in een','BOOT','🐸']];
 const rhymeKid={id:'rijmen-klein',group:'klein',name:'Rijmpjes',sub:'Welk plaatje past erbij?',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><text x="30" y="58" font-size="40">🐭</text><text x="70" y="56" font-size="26" font-weight="800" fill="#ff7a1a">+</text><text x="96" y="58" font-size="40">🏠</text><text x="22" y="90" font-family="sans-serif" font-weight="800" font-size="15" fill="#22223a">muis · huis</text></svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/rijmen-klein.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){
-  stage.style.background='#fff4d6';let good=0,round=0,busy=false;const MAXR=8;
+  qzStyle();stage.style.background='radial-gradient(circle at 18% 12%,rgba(255,255,255,.8),rgba(255,255,255,0) 32%),radial-gradient(circle at 85% 85%,rgba(255,255,255,.55),rgba(255,255,255,0) 38%),linear-gradient(#fff1c9,#ffe0a6)';let good=0,round=0,busy=false;const MAXR=8;
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;color:#22223a';stage.appendChild(box);
   const upd=()=>info([['rk-g','★ '+good+' / '+MAXR]]);
   const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
@@ -3532,11 +3533,11 @@ start(stage){
       opts=shuf([ans,...others]).map(w=>[w,RIJM_PIC[w]]);line=`${t[0]} <b style="color:#ff7a1a">…</b>`;speak=t[0]+'...';q=`<div style="font-size:${u*.6}px">${RIJM_PIC[t[2]]}</div>`}
     box.innerHTML=`<div style="display:flex;align-items:center;gap:14px">${q}<button id="rk-say" style="width:64px;height:64px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:30px;flex:none">🔊</button></div>
       <div style="font-size:clamp(24px,5vw,38px);font-weight:800;text-align:center">${line}</div>
-      <div style="display:flex;gap:clamp(10px,3vw,24px);justify-content:center">${opts.map(([w,e])=>`<button data-w="${w}" style="width:${u}px;height:${u}px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);font-size:${u*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')}</div>`;
+      <div style="display:flex;gap:clamp(10px,3vw,24px);justify-content:center">${opts.map(([w,e])=>`<button data-w="${w}" class="qz-k" style="animation-delay:${opts.findIndex(o=>o[0]===w)*.08}s;width:${u}px;height:${u}px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);font-size:${u*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')}</div>`;
     const s=()=>say(speak);box.querySelector('#rk-say').onclick=s;setTimeout(s,300);
     box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(busy)return;const w=b.dataset.w;
       if(w!==ans){b.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300});beep(220,.2,'triangle',.12);say(w);return}
-      busy=true;good++;round++;upd();b.style.background='#19c37d';b.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});tune([523,659,784]);
+      busy=true;good++;round++;upd();b.classList.add('qz-goed');sterBurst(stage,b);b.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});tune([523,659,784]);
       const l=box.children[1];l.innerHTML=round%3===0&&speak.startsWith('Wie')?`De ${w} zegt ${speak.slice(9,-1)}!`:speak.replace('...','')+' <b style="color:#19c37d">'+w+'</b>!';say(l.textContent);
       setTimeout(()=>good>=MAXR?fin():next(),2200)})}
   function fin(){const ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Knap gerijmd!</h3><button class="big">Nog een keer</button>`);party(stage,'Hoera!','Alle rijmpjes goed');
@@ -3613,7 +3614,7 @@ const TR_WORDS=[['ZOË','👧'],['MAMA','👩'],['PAPA','👨'],['SVEN','👦'],
 const traceKid={id:'letters',group:'klein',name:'Letters schrijven',sub:'Trek de letters na met je vinger',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><path d="M60 85L80 15L100 85M68 60H92" stroke="#e3dccb" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 85L80 15L90 50" stroke="#ff7a1a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="15" r="7" fill="#2fb34a"/><text x="112" y="40" font-size="26">✏️</text></svg>`,
 start(stage){
-  stage.style.background='#fff4d6';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
+  stage.style.background='radial-gradient(circle at 15% 10%,rgba(255,255,255,.9),rgba(255,255,255,0) 35%),radial-gradient(circle at 90% 95%,rgba(255,200,120,.35),rgba(255,200,120,0) 40%),linear-gradient(#fffaf0,#ffefcc)';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
   let mode=null,item=null,strokes=[],si=0,prog=0,done=false,ov=null,trail=[],t=0,raf=0,layoutBox=null;const COLS=['#ff4b3e','#2f7cf6','#2fb34a','#ff8a1e','#9b4dea','#ff5fa2'];
   let lang=store.get('letters_taal','nl');const ES=()=>lang==='es';
   const doneKey=()=>ES()?'letters_done_es':'letters_done';let doneL=new Set(store.get(doneKey(),[]));
