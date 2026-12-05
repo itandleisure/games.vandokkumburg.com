@@ -62,7 +62,7 @@ export function start(stage, api) {
     kleur: { bg: 'linear-gradient(160deg,#f0f4ff,#e0e7ff)', accent: '#4c6ef5', titel: '#4c6ef5', titel2: '#12b886', ov: 'rgba(240,244,255,.97)' },
     uitleg: 'Tik op twee bollen die <b>naast elkaar</b> liggen (links, rechts, boven of onder) om ze samen te smelten. De nieuwe bol komt op de plek van de tweede. Twee <b>gelijke</b> bollen worden één bol: 3 en 3 wordt 6. Een ruitje <b>+2</b> mag bij elke bol: 4 en +2 wordt 6. Smelt alles samen tot er nog maar één bol over is!',
     css: `.sm{position:absolute;inset:0;display:grid;place-items:center}
-.sm-b{position:absolute;display:grid;place-items:center;border-radius:50%;font-weight:800;color:#22263a;cursor:pointer;transition:left .25s,top .25s,width .25s,height .25s,transform .15s;box-shadow:0 4px 0 rgba(0,0,0,.12)}
+.sm-b{position:absolute;display:grid;place-items:center;border-radius:50%;font-weight:800;color:#22263a;cursor:pointer;transition:left .25s,top .25s,width .25s,height .25s,transform .15s;box-shadow:0 4px 0 rgba(0,0,0,.14),0 8px 14px rgba(30,40,80,.14),inset 0 -6px 10px rgba(0,0,0,.1);background-image:radial-gradient(circle at 32% 28%,rgba(255,255,255,.85),rgba(255,255,255,0) 38%)}
 .sm-b.plus{border-radius:22%;transform:rotate(45deg)}.sm-b.plus span{transform:rotate(-45deg)}
 .sm-b.kies{box-shadow:0 0 0 5px #22263a,0 4px 0 rgba(0,0,0,.12)}.sm-b.plus.kies{transform:rotate(45deg) scale(1.08)}
 .sm-b.schud{animation:smS .3s}@keyframes smS{25%{translate:-6px}75%{translate:6px}}
@@ -77,7 +77,7 @@ export function start(stage, api) {
       function teken(nieuwId) { veld.innerHTML = ''; const cw = z / kol, chh = z / rij;
         for (const b of lijst) { const d = document.createElement('div'); const f = .42 + .5 * Math.min(1, Math.log2(b.v + 1) / Math.log2(maxV + 1)); const s = Math.min(cw, chh) * (b.plus ? .5 : f);
           d.className = 'sm-b' + (b.plus ? ' plus' : '') + (kies === b.id ? ' kies' : '') + (nieuwId === b.id ? ' nieuw' : ''); d.dataset.id = b.id;
-          d.style.cssText = `left:${(b.slot % kol + .5) * cw - s / 2}px;top:${(Math.floor(b.slot / kol) + .5) * chh - s / 2}px;width:${s}px;height:${s}px;background:${b.plus ? '#e599f7' : kleur(b.v)};font-size:${Math.max(14, s * .36)}px`;
+          d.style.cssText = `left:${(b.slot % kol + .5) * cw - s / 2}px;top:${(Math.floor(b.slot / kol) + .5) * chh - s / 2}px;width:${s}px;height:${s}px;background-color:${b.plus ? '#e599f7' : kleur(b.v)};font-size:${Math.max(14, s * .36)}px`;
           d.innerHTML = `<span>${b.plus ? '+' : ''}${b.v}</span>`; veld.appendChild(d); } }
       function smelt(a, b) { hist.push(lijst.map(q => ({ ...q }))); const nieuw = { v: a.v + b.v, plus: false, slot: b.slot, id: id++ }; lijst = lijst.filter(q => q !== a && q !== b).concat([nieuw]); kies = null;
         k.tik(400 + Math.min(800, nieuw.v * 20), .12, .08); teken(nieuw.id); k.knoppen();

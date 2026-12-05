@@ -7,23 +7,23 @@ export function puzzelKader(stage, api, spel) {
   const store = api.store, ID = spel.id, K = spel.kleur || {};
   const wrap = document.createElement('div'); wrap.className = 'pz';
   wrap.innerHTML = `<style>
-.pz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:${K.bg || 'linear-gradient(160deg,#eef6ff,#dcebff)'};color:#22263a;font-family:"Chakra Petch","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+.pz{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;overflow:hidden;background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.75),rgba(255,255,255,0) 30%),radial-gradient(circle at 88% 85%,rgba(255,255,255,.55),rgba(255,255,255,0) 35%),radial-gradient(rgba(0,0,0,.06) 1.2px,transparent 1.7px) 0 0/22px 22px,${K.bg || 'linear-gradient(160deg,#eef6ff,#dcebff)'};color:#22263a;font-family:"Chakra Petch","Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 .pz [hidden]{display:none!important}
 .pz-kop{display:flex;align-items:center;gap:8px;width:100%;max-width:640px;padding:8px 12px 2px;font-weight:800;font-size:clamp(15px,2.8vw,20px);flex:none}
 .pz-kop .pz-sp{flex:1}
-.pz-chip{background:#fff;border-radius:12px;padding:3px 10px;box-shadow:0 2px 0 rgba(0,0,0,.1);white-space:nowrap}
+.pz-chip{background:linear-gradient(#fff,#f1f3fa);border-radius:12px;padding:3px 10px;box-shadow:0 2px 0 rgba(0,0,0,.1);white-space:nowrap}
 .pz-midden{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 10px}
-.pz-bord{position:relative;touch-action:none;flex:none}
+.pz-bord{position:relative;touch-action:none;flex:none;filter:drop-shadow(0 10px 14px rgba(30,40,80,.2))}
 .pz-onder{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;max-width:520px;flex:none}
 .pz-pad{width:100%}
 .pz-knoppen{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-.pz-k{border:0;border-radius:14px;padding:9px 14px;font-weight:800;font-size:clamp(14px,2.5vw,17px);background:#fff;color:#22263a;box-shadow:0 4px 0 rgba(0,0,0,.14);min-height:44px}
-.pz-k:disabled{opacity:.4}.pz-k.aan{background:${K.accent || '#2f7cf6'};color:#fff}
+.pz-k{border:0;border-radius:14px;padding:9px 14px;font-weight:800;font-size:clamp(14px,2.5vw,17px);background:linear-gradient(#fff,#eef1f8);color:#22263a;box-shadow:0 4px 0 rgba(0,0,0,.14),0 6px 10px rgba(30,40,80,.1);min-height:44px;transition:transform .08s}.pz-k:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.14)}
+.pz-k:disabled{opacity:.4}.pz-k.aan{background:${K.accent || '#2f7cf6'};color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 14px ${K.accent || '#2f7cf6'}66}
 .pz-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px;text-align:center;background:${K.ov || 'rgba(238,246,255,.97)'};overflow:auto;z-index:4}
 .pz-titel{font-size:clamp(30px,8vw,54px);font-weight:800;line-height:1;color:${K.titel || '#2f5fd0'};text-shadow:0 4px 0 rgba(0,0,0,.08)}.pz-titel b{color:${K.titel2 || '#e8590c'}}
 .pz-tekst{max-width:540px;font-size:clamp(15px,2.4vw,18px);line-height:1.35;background:#fff;border-radius:14px;padding:8px 14px}
 .pz-lv{display:flex;flex-direction:column;gap:8px;width:min(420px,100%)}
-.pz-lv button{border:0;border-radius:16px;padding:10px 14px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#22263a;text-align:left}
+.pz-lv button{border:0;border-radius:16px;padding:10px 14px;background:linear-gradient(#fff,#f3f5fb);box-shadow:0 4px 0 rgba(0,0,0,.12);display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#22263a;text-align:left}
 .pz-lv button span{flex:1}.pz-lv button small{font-weight:600;color:#6a7088;font-size:14px}
 .pz-lv .pz-kind{background:#e6f7ea}.pz-lv .pz-dag{background:linear-gradient(#ffe8a8,#ffd166)}
 .pz-go{background:linear-gradient(#3fd36a,#22a94a);color:#fff;font-weight:800;font-size:clamp(20px,4vw,26px);border-radius:18px;padding:10px 30px;box-shadow:0 6px 0 #157a33;border:0}
