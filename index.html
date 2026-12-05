@@ -266,7 +266,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 84</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 87</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -1183,14 +1183,14 @@ const picSVG=(pic,fill)=>`<svg viewBox="${pic.v}" preserveAspectRatio="xMidYMid 
 const colorbook={id:'kleurplaat',group:'klein',name:'Kleurplaat',sub:'Tik een vlak en het krijgt jouw kleur',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff"/><rect x="20" y="10" width="120" height="70" fill="#8fd3ff" stroke="#222" stroke-width="2"/><rect x="20" y="60" width="120" height="20" fill="#fff" stroke="#222" stroke-width="2"/><rect x="60" y="40" width="40" height="30" fill="#ff8c1a" stroke="#222" stroke-width="2"/><path d="M55 42l25-18 25 18z" fill="#fff" stroke="#222" stroke-width="2"/><circle cx="35" cy="25" r="8" fill="#ffc400" stroke="#222" stroke-width="2"/>${['#ff4b3e','#ffc400','#2fb34a','#2f7cf6','#9b4dea'].map((c,i)=>`<circle cx="${40+i*20}" cy="91" r="6" fill="${c}"/>`).join('')}</svg>`,
 start(stage){
-  stage.style.background='#fff8e6';
+  stage.style.background='radial-gradient(circle at 20% 10%,rgba(255,255,255,.6),rgba(255,255,255,0) 40%),repeating-linear-gradient(90deg,rgba(120,60,0,.05) 0 3px,transparent 3px 90px),linear-gradient(#ffe6c2,#f2c48a)';
   const wrap=document.createElement('div');wrap.className='kp-wrap';wrap.style.cssText='position:absolute;inset:0;display:flex;gap:10px;padding:10px';stage.appendChild(wrap);
   const PAL=[...NLC.map(k=>k[1]),'#8b5a2b','#2a2a2a','#ffffff','#35c6e8','#6bd34a'];let col=PAL[0],pi=0;
-  wrap.innerHTML=`<div id="kp-pal" style="flex:none;display:grid;grid-template-columns:repeat(2,58px);grid-auto-rows:58px;gap:8px;align-content:center">${PAL.map((c,i)=>`<button data-c="${c}" aria-label="kleur" style="border-radius:50%;background:${c};border:4px solid ${i?'rgba(0,0,0,.15)':'#222'};box-shadow:0 4px 0 rgba(0,0,0,.2)"></button>`).join('')}</div>
+  wrap.innerHTML=`<div id="kp-pal" style="flex:none;display:grid;grid-template-columns:repeat(2,58px);grid-auto-rows:58px;gap:8px;align-content:center">${PAL.map((c,i)=>`<button data-c="${c}" aria-label="kleur" style="border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 45%),${c};border:4px solid ${i?'rgba(255,255,255,.9)':'#222'};box-shadow:0 4px 0 rgba(0,0,0,.2),0 6px 10px rgba(80,40,0,.2)"></button>`).join('')}</div>
     <div id="kp-pic" style="flex:1;display:flex;align-items:center;justify-content:center;min-width:0"></div>
     <div style="flex:none;display:flex;flex-direction:column;justify-content:center;gap:12px"><button class="round" id="kp-next" style="background:#2f7cf6;width:70px;height:70px;border-radius:22px" aria-label="Volgende plaat"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></button><button class="round" id="kp-save" style="background:#fff;width:70px;height:70px;border-radius:22px;box-shadow:0 4px 0 rgba(0,0,0,.15)" aria-label="Opslaan"><svg viewBox="0 0 24 24" width="40" height="40">${saveIcon}</svg></button><button class="round" id="kp-wis" style="background:#ff5a4e;width:70px;height:70px;border-radius:22px" aria-label="Opnieuw"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 12a8 8 0 108-8H7M7 1v3h3"/></svg></button></div>`;
   const picEl=wrap.querySelector('#kp-pic');
-  function show(){picEl.innerHTML=picSVG(PICS[pi],false);const svg=picEl.firstChild;svg.style.cssText='width:100%;height:100%;max-height:100%';
+  function show(){picEl.innerHTML=picSVG(PICS[pi],false);const svg=picEl.firstChild;svg.style.cssText='width:100%;height:100%;max-height:100%;filter:drop-shadow(0 10px 12px rgba(90,50,0,.3))';
     svg.querySelectorAll('[data-i]').forEach(el=>el.addEventListener('pointerdown',()=>{el.setAttribute('fill',col);el.dataset.done=1;beep(500+Math.random()*400,.08,'triangle',.1);
       if([...svg.querySelectorAll('[data-i]')].every(e=>e.dataset.done)){tune([523,659,784,1047]);say('Wat mooi!')}}))}
   wrap.querySelectorAll('#kp-pal button').forEach(b=>b.onclick=()=>{col=b.dataset.c;wrap.querySelectorAll('#kp-pal button').forEach(x=>x.style.borderColor='rgba(0,0,0,.15)');b.style.borderColor='#222';beep(700,.05,'triangle')});
@@ -1589,30 +1589,34 @@ function choosePlayer(){const ov=overlay($('#home'),`<h3>Wie speelt er?</h3><div
 /* ================= Denkspelletjes voor 4+ (met oplopende niveaus) ================= */
 const shapeSVG=(sh,col,stroke)=>`<svg viewBox="0 0 100 100" style="width:100%;height:100%" fill="${col}"${stroke?` stroke="${stroke}" stroke-width="4"`:''}>${SHAPES[sh]}</svg>`;
 const pick=(a,n)=>[...a].sort(()=>Math.random()-.5).slice(0,n);
+function sterBurst(stage,el,n=12){const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();for(let k=0;k<n;k++){const sp=document.createElement('div');const an=k/n*6.28+Math.random()*.4,d=70+Math.random()*50,sz=12+Math.random()*10;sp.style.cssText=`position:absolute;left:${r.left-sr.left+r.width/2}px;top:${r.top-sr.top+r.height/2}px;width:${sz}px;height:${sz}px;pointer-events:none;z-index:6;background:${NLC[k%7][1]};clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)`;stage.appendChild(sp);sp.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(an)*d}px),calc(-50% + ${Math.sin(an)*d}px)) scale(.3) rotate(200deg)`,opacity:0}],{duration:700,easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish=()=>sp.remove()}}
+function qzStyle(){if(!document.getElementById('qz-css')){const st=document.createElement('style');st.id='qz-css';st.textContent=`@keyframes qzIn{0%{transform:scale(.3) rotate(-8deg);opacity:0}70%{transform:scale(1.08) rotate(2deg);opacity:1}100%{transform:none}}@keyframes qzFl{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-18px) rotate(12deg)}}@keyframes qzBob{0%,100%{translate:0 0}50%{translate:0 -6px}}.qz-k{background:linear-gradient(#fff,#f4f1ff)!important;border:4px solid #fff;box-shadow:0 8px 0 rgba(0,0,0,.12),0 14px 22px rgba(0,0,0,.12)!important;animation:qzIn .45s cubic-bezier(.3,1.4,.5,1) both}.qz-k>svg,.qz-k>*{filter:drop-shadow(0 4px 2px rgba(0,0,0,.18))}.qz-k:hover{translate:0 -4px}.qz-top>*{animation:qzBob 2.6s ease-in-out infinite}.qz-deco{position:absolute;inset:0;pointer-events:none;overflow:hidden}.qz-deco>div{position:absolute;opacity:.2;animation:qzFl 6s ease-in-out infinite}.qz-goed{background:linear-gradient(#e6ffe0,#b9f2ac)!important;box-shadow:0 0 0 5px #4fd25e,0 8px 0 rgba(0,0,0,.12),0 0 30px #8ff08a!important}`;document.head.appendChild(st)}}
 function quizGame(stage,make,o){
-  stage.style.background=o.bg;let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false,tQ=performance.now();
+  stage.style.background=`radial-gradient(circle at 18% 12%,rgba(255,255,255,.75),rgba(255,255,255,0) 32%),radial-gradient(circle at 85% 85%,rgba(255,255,255,.55),rgba(255,255,255,0) 38%),${o.bg}`;
+  qzStyle();
+  const deco=document.createElement('div');deco.className='qz-deco';deco.innerHTML=Array.from({length:9},(_,k)=>`<div style="left:${(k*37+7)%92}%;top:${(k*53+11)%86}%;width:${36+(k%3)*18}px;animation-delay:${-k*.7}s;animation-duration:${5+k%4}s">${shapeSVG(['ster','hartje','rondje'][k%3],NLC[k%7][1])}</div>`).join('');stage.appendChild(deco);let lvl=store.get('q_'+o.key,1),good=0,streak=0,busy=false,tQ=performance.now();
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,3vh,30px);padding:16px 16px 16px 110px';stage.appendChild(box);
   const upd=()=>info([['q-l','Niveau '+lvl],['q-g','★ '+good+' / 10']]);
   function next(){const q=make(lvl);busy=false;
-    box.innerHTML=`${q.top?`<div style="display:flex;gap:clamp(6px,1.5vw,16px);align-items:center;justify-content:center;flex-wrap:wrap">${q.top}</div>`:''}
-      <div style="display:flex;gap:clamp(10px,2.5vw,26px);justify-content:center;flex-wrap:wrap">${q.opts.map((h,i)=>`<button data-i="${i}" style="width:${q.size||'clamp(96px,15vw,150px)'};aspect-ratio:1;background:#fff;border-radius:24px;padding:12px;box-shadow:0 7px 0 rgba(0,0,0,.15);transition:transform .15s">${h}</button>`).join('')}</div>`;
+    box.innerHTML=`${q.top?`<div class="qz-top" style="display:flex;gap:clamp(6px,1.5vw,16px);align-items:center;justify-content:center;flex-wrap:wrap">${q.top}</div>`:''}
+      <div style="display:flex;gap:clamp(10px,2.5vw,26px);justify-content:center;flex-wrap:wrap">${q.opts.map((h,i)=>`<button data-i="${i}" class="qz-k" style="width:${q.size||'clamp(96px,15vw,150px)'};aspect-ratio:1;background:#fff;border-radius:24px;padding:12px;box-shadow:0 7px 0 rgba(0,0,0,.15);transition:transform .15s,translate .15s;animation-delay:${i*.08}s">${h}</button>`).join('')}</div>`;
     // opdracht niet meer voorlezen
     box.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(busy)return;const i=+b.dataset.i;
-      if(i===q.ans){busy=true;good++;streak++;b.style.transform='scale(1.12)';b.style.background='#c9f7c0';tune([660,880]);
+      if(i===q.ans){busy=true;good++;streak++;b.style.transform='scale(1.12)';b.classList.add('qz-goed');tune([660,880]);sterBurst(stage,b);
         if(streak>=4&&lvl<o.max){lvl++;streak=0;store.set('q_'+o.key,lvl);setTimeout(()=>say('Knap! Nu wordt het iets moeilijker'),500)}
         upd();setTimeout(()=>good>=10?fin():next(),1100)}
-      else{streak=0;b.style.opacity=.35;beep(220,.2,'triangle',.12);say('Probeer nog eens')}})}
+      else{streak=0;b.style.opacity=.35;b.animate([{translate:'0 0'},{translate:'-10px 0'},{translate:'10px 0'},{translate:'-6px 0'},{translate:'0 0'}],{duration:350});beep(220,.2,'triangle',.12);say('Probeer nog eens')}})}
   function fin(){confettiOn(stage);say('Hoera! Tien goed!');const ov=overlay(stage,`<div style="width:120px">${ZOE}</div><h3>Tien goed!</h3><p>Niveau ${lvl}</p>${sb(o.key,Math.round((performance.now()-tQ)/1000),true,' sec')}<button class="big">Nog een keer</button>`);
     ov.querySelector('button').onclick=()=>{ov.remove();good=0;tQ=performance.now();upd();next()}}
   upd();next();return()=>{stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
 }
 const SH_ALL=Object.keys(SHAPES);
 const shadow={id:'schaduw',group:'klein',name:'Schaduw zoeken',sub:'Welke schaduw hoort bij het plaatje?',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe9b8"/><g transform="translate(60 6) scale(.4)" fill="#ff4b3e">${SHAPES.vis}</g><g transform="translate(14 56) scale(.34)" fill="#222">${SHAPES.ster}</g><g transform="translate(62 56) scale(.34)" fill="#222">${SHAPES.vis}</g><g transform="translate(110 56) scale(.34)" fill="#222">${SHAPES.huis}</g></svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/schaduw.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){return quizGame(stage,l=>{const n=l<2?3:l<4?4:5,shs=pick(SH_ALL,n),t=shs[0],col=NLC[Math.random()*7|0][1],opts=pick(shs,n);
   return{top:`<div style="width:clamp(110px,18vw,170px);aspect-ratio:1;background:#fff;border-radius:28px;padding:14px;box-shadow:0 7px 0 rgba(0,0,0,.15)">${shapeSVG(t,col)}</div>`,opts:opts.map(s=>shapeSVG(s,'#2a2a2a')),ans:opts.indexOf(t),say:'Welke schaduw hoort erbij?',size:'clamp(80px,13vw,130px)'}},{key:'schaduw',bg:'#ffe9b8',max:5})}};
 const pattern={id:'patroon',group:'klein',name:'Patroon',sub:'Wat komt er hierna?',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#e3f1ff"/>${['#ff4b3e','#2f7cf6','#ff4b3e','#2f7cf6','#ff4b3e'].map((c,i)=>`<circle cx="${18+i*26}" cy="40" r="10" fill="${c}"/>`).join('')}<rect x="134" y="28" width="22" height="24" rx="5" fill="#fff" stroke="#888" stroke-dasharray="3 3"/><text x="145" y="46" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="16" fill="#888">?</text><circle cx="60" cy="80" r="10" fill="#ffc400"/><circle cx="100" cy="80" r="10" fill="#2f7cf6"/></svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/patroon.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){return quizGame(stage,l=>{
   const pats=l<2?['AB']:l<3?['AB','AAB','ABB']:l<4?['AAB','ABB','ABC']:['ABC','AABB','ABAC'],p=pats[Math.random()*pats.length|0];
   const useShape=l>=3,cols=pick(NLC,3).map(k=>k[1]),shs=pick(['rondje','ster','hartje','driehoek','vierkant','maan'],3);
@@ -1622,7 +1626,7 @@ start(stage){return quizGame(stage,l=>{
   return{top:show.map(k=>cell(draw(k))).join('')+`<div style="width:clamp(48px,8vw,84px);aspect-ratio:1;border:4px dashed #888;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:800;color:#888">?</div>`,
     opts:cand.map(draw),ans:cand.indexOf(ansK),say:'Wat komt er hierna?',size:'clamp(84px,13vw,130px)'}},{key:'patroon',bg:'#e3f1ff',max:5})}};
 const oddOne={id:'nietbij',group:'klein',name:'Wat hoort er niet bij?',sub:'Eén plaatje is anders, welke?',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#ffe0ec"/>${[0,1,2,3].map(i=>`<g transform="translate(${10+i*37} 30) scale(.34)" fill="${i===2?'#2f7cf6':'#ff4b3e'}">${SHAPES.hartje}</g>`).join('')}</svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/nietbij.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){return quizGame(stage,l=>{const n=l<3?4:5,oi=Math.random()*n|0;let items;
   if(l<2){const s=pick(SH_ALL,1)[0],PR=[['#ff4b3e','#2f7cf6'],['#ffc400','#9b4dea'],['#2fb34a','#ff6fb1'],['#2f7cf6','#ff8c1a'],['#ff4b3e','#2fb34a'],['#ffc400','#2f7cf6']],[c1,c2]=pick(PR,1)[0].sort(()=>Math.random()-.5);items=Array.from({length:n},(_,i)=>shapeSVG(s,i===oi?c2:c1))}
   else if(l<4){const[s1,s2]=pick(SH_ALL,2),c=NLC[Math.random()*7|0][1];items=Array.from({length:n},(_,i)=>shapeSVG(i===oi?s2:s1,c))}
@@ -2468,13 +2472,13 @@ start(stage){
   function studs(X,Y,n,s,colr){for(let i=0;i<n;i++){const cx=X+i*s+s/2;x.fillStyle=colr;x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.18);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(cx-s*.22,Y-s*.16,s*.44,s*.05);x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(cx-s*.22+.5,Y-s*.16+.5,s*.44-1,s*.18)}}
   function drawSet(ox,oy,s,getC,segs){for(const sg of segs){const X=ox+sg.x*s,Y=oy+sg.y*s;const top=sg.cells.filter(([xx,y])=>y===0||!getC(xx,y-1));for(const[xx,y]of top)studs(ox+xx*s,Y,1,s,BM_COL[sg.c]);brick(X,Y,sg.l*s,s,BM_COL[sg.c])}}
   function modelSegs(){const out=[];for(let y=0;y<GH;y++){let xx=0;while(xx<GW){const ch=model[y][xx];if(ch==='.'){xx++;continue}let l=1;while(xx+l<GW&&model[y][xx+l]===ch&&l<4)l++;const cells=[];for(let i=0;i<l;i++)cells.push([xx+i,y]);out.push({x:xx,y,l,c:ch,cells});xx+=l}}return out}
-  const stop=loopOn(dt=>{x.fillStyle='#0b0e14';x.fillRect(0,0,c.W,c.H);if(!model)return;
+  const stop=loopOn(dt=>{{const wg=x.createLinearGradient(0,0,0,c.H);wg.addColorStop(0,'#3a4a6a');wg.addColorStop(.62,'#283450');wg.addColorStop(.62,'#b07a48');wg.addColorStop(1,'#7a4e28');x.fillStyle=wg;x.fillRect(0,0,c.W,c.H);x.fillStyle='rgba(255,255,255,.04)';for(let k=0;k<c.W;k+=70)x.fillRect(k,0,2,c.H*.62);x.strokeStyle='rgba(60,30,10,.25)';x.lineWidth=2;for(let yy=c.H*.62+28;yy<c.H;yy+=28){x.beginPath();x.moveTo(0,yy);x.lineTo(c.W,yy);x.stroke()}const lg=x.createRadialGradient(c.W/2,0,10,c.W/2,0,c.H*.9);lg.addColorStop(0,'rgba(255,240,200,.22)');lg.addColorStop(1,'rgba(255,240,200,0)');x.fillStyle=lg;x.fillRect(0,0,c.W,c.H)}if(!model)return;
     // voorbeeld
-    const ms=L.mc,mw=ms*GW,mh=ms*GH,mx=L.mx,my=L.my!=null?L.my:(c.H-mh)/2;x.fillStyle='#151c2a';x.fillRect(mx-6,my-24,mw+12,mh+30);x.fillStyle='#c9d1e0';x.font=`700 ${Math.max(12,ms*.8)}px "Chakra Petch",sans-serif`;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Voorbeeld',mx,my-8);
+    const ms=L.mc,mw=ms*GW,mh=ms*GH,mx=L.mx,my=L.my!=null?L.my:(c.H-mh)/2;x.fillStyle='rgba(0,0,0,.3)';x.beginPath();x.roundRect(mx-2,my-18,mw+12,mh+30,12);x.fill();x.fillStyle='#fffaf0';x.beginPath();x.roundRect(mx-6,my-24,mw+12,mh+30,12);x.fill();x.fillStyle='#e8dcc0';x.fillRect(mx-6,my-4,mw+12,1);x.fillStyle='#6a5236';x.font=`700 ${Math.max(12,ms*.8)}px "Chakra Petch",sans-serif`;x.textAlign='left';x.textBaseline='alphabetic';x.fillText('Voorbeeld',mx,my-8);
     drawSet(mx,my,ms,(a,b)=>model[b]&&model[b][a]!=='.',modelSegs());
     // bouwveld
-    const s=L.cell,gx=L.gx,gy=L.gy;x.fillStyle='#121826';x.fillRect(gx,gy,s*GW,s*GH);x.strokeStyle='rgba(0,190,255,.08)';x.beginPath();for(let i=0;i<=GW;i++){x.moveTo(gx+i*s,gy);x.lineTo(gx+i*s,gy+s*GH)}for(let j=0;j<=GH;j++){x.moveTo(gx,gy+j*s);x.lineTo(gx+s*GW,gy+j*s)}x.stroke();
-    x.fillStyle='#2a3344';x.fillRect(gx-8,gy+s*GH,s*GW+16,8);
+    const s=L.cell,gx=L.gx,gy=L.gy;x.fillStyle='rgba(0,0,0,.25)';x.fillRect(gx+6,gy+8,s*GW,s*GH);{const bg=x.createLinearGradient(0,gy,0,gy+s*GH);bg.addColorStop(0,'#1d2a44');bg.addColorStop(1,'#16203a');x.fillStyle=bg;x.fillRect(gx,gy,s*GW,s*GH)}x.strokeStyle='rgba(0,190,255,.08)';x.beginPath();for(let i=0;i<=GW;i++){x.moveTo(gx+i*s,gy);x.lineTo(gx+i*s,gy+s*GH)}for(let j=0;j<=GH;j++){x.moveTo(gx,gy+j*s);x.lineTo(gx+s*GW,gy+j*s)}x.stroke();
+    {const pg=x.createLinearGradient(0,gy+s*GH,0,gy+s*GH+12);pg.addColorStop(0,'#3fbf5a');pg.addColorStop(1,'#238a3a');x.fillStyle=pg;x.fillRect(gx-8,gy+s*GH,s*GW+16,12);for(let i=0;i<GW+1;i++){const cx=gx-8+(i+.5)*(s*GW+16)/(GW+1);x.fillStyle='#4fd26a';x.fillRect(cx-s*.2,gy+s*GH-s*.12,s*.4,s*.14)}}
     if(help)for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const m=model[y][xx];if(m!=='.'&&!(grid[y][xx]&&grid[y][xx].c===m)){x.strokeStyle=BM_COL[m];x.globalAlpha=.45;x.setLineDash([3,3]);x.strokeRect(gx+xx*s+3,gy+y*s+3,s-6,s-6);x.setLineDash([]);x.globalAlpha=1}}
     drawSet(gx,gy,s,(a,b)=>grid[b]&&grid[b][a],bricks.map(b=>({x:b.cells[0][0],y:b.cells[0][1],l:b.cells.length,c:b.c,cells:b.cells})));
     if(help)for(let y=0;y<GH;y++)for(let xx=0;xx<GW;xx++){const g=grid[y][xx];if(g&&g.c!==model[y][xx]){x.strokeStyle='#ff4b3e';x.lineWidth=3;x.beginPath();x.moveTo(gx+xx*s+s*.3,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.7,gy+y*s+s*.7);x.moveTo(gx+xx*s+s*.7,gy+y*s+s*.3);x.lineTo(gx+xx*s+s*.3,gy+y*s+s*.7);x.stroke()}}
@@ -2491,7 +2495,7 @@ cloud.flush();cloud.pull();addEventListener('online',()=>{cloud.flush();cloud.pu
 const dotsKid={id:'stippen',group:'klein',name:'Verbind de stippen',sub:'Van 1 naar 2 naar 3… wat wordt het?',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff3d6"/><path d="M80 12l9 22 24 2-18 15 6 24-21-13-21 13 6-24-18-15 24-2z" fill="#ffcf33" opacity=".35"/><path d="M80 12l9 22 24 2-18 15 6 24" fill="none" stroke="#2f7cf6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${[[80,12],[89,34],[113,36],[95,51],[101,75],[80,62],[59,75],[65,51],[47,36],[71,34]].map(([a,b],i)=>`<circle cx="${a}" cy="${b}" r="4" fill="${i<5?'#2f7cf6':'#ff4b3e'}"/>`).join('')}</svg>`,
 start(stage){
-  stage.style.background='#fff3d6';
+  stage.style.background='repeating-linear-gradient(90deg,rgba(120,60,0,.05) 0 3px,transparent 3px 90px),linear-gradient(#ffe6c2,#f2c48a)';
   const PICS=[
     {n:'ruit',c:'#ff6fb1',p:[[50,8],[86,50],[50,92],[14,50]]},
     {n:'huis',c:'#ff8c1a',p:[[20,90],[20,45],[50,14],[80,45],[80,90]],x:'<rect x="42" y="62" width="16" height="28" fill="#8b5a2b"/><rect x="26" y="52" width="12" height="12" fill="#bfe6ff"/><rect x="62" y="52" width="12" height="12" fill="#bfe6ff"/>'},
@@ -2508,14 +2512,17 @@ start(stage){
   const upd=()=>info([['st-g','★ '+done+' / 5']]);
   function next(){const pool=PICS.slice(0,Math.min(PICS.length,4+lvl));pic=pool[Math.max(0,pool.length-1-(Math.random()*4|0))];k=1;busy=false;draw()}
   function draw(fin){const P=pic.p,n=P.length;
-    box.innerHTML=`<svg viewBox="-8 -8 116 116" style="width:min(92%,calc(100% - 20px));height:min(92%,calc(100% - 20px));touch-action:none">
-      ${fin?`<path d="M${P.map(q=>q.join(' ')).join('L')}Z" fill="${pic.c}" style="animation:tpop .4s"/>${pic.x||''}`:''}
-      <path d="M${P.slice(0,k).map(q=>q.join(' ')).join('L')}${fin?'Z':''}" fill="none" stroke="${fin?'#fff':'#2f7cf6'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-      ${fin?'':P.map(([a,b],i)=>{const nx=i===k||(k===n&&i===0),dn=i<k;return`<g><circle cx="${a}" cy="${b}" r="${nx?4.2:2.8}" fill="${dn?'#2f7cf6':nx?'#ff4b3e':'#888'}">${nx?'<animate attributeName="r" values="3.4;5.2;3.4" dur="1s" repeatCount="indefinite"/>':''}</circle><text x="${a+(a<50?-5:5)}" y="${b-4}" font-size="6" font-weight="800" font-family="Baloo 2,sans-serif" text-anchor="middle" fill="${nx?'#ff4b3e':'#555'}">${i+1}</text></g>`}).join('')}</svg>`;
+    const lp=P[(k-1)%n],np=P[k%n];
+    box.innerHTML=`<svg viewBox="-8 -8 116 116" style="width:min(92%,calc(100% - 20px));height:min(92%,calc(100% - 20px));touch-action:none;filter:drop-shadow(0 8px 10px rgba(90,50,0,.25))"><defs><linearGradient id="stF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <rect x="-7" y="-7" width="114" height="114" rx="5" fill="#fffdf6"/>${[14,30,46,62,78,94].map(y=>`<path d="M-4 ${y}H104" stroke="#cfe3ff" stroke-width=".5"/>`).join('')}<path d="M4 -7V107" stroke="#ffb3b3" stroke-width=".6"/>
+      ${fin||k>=n+1?'':`<path d="M${lp[0]} ${lp[1]}L${np[0]} ${np[1]}" stroke="#bbb" stroke-width="1.2" stroke-dasharray="2 2.5" stroke-linecap="round"/>`}
+      ${fin?`<path d="M${P.map(q=>q.join(' ')).join('L')}Z" fill="${pic.c}" style="animation:tpop .4s"/><path d="M${P.map(q=>q.join(' ')).join('L')}Z" fill="url(#stF)"/>${pic.x||''}`:''}
+      <path d="M${P.slice(0,k).map(q=>q.join(' ')).join('L')}${fin?'Z':''}" fill="none" stroke="${fin?'#fff':pic.c}" stroke-width="${fin?2.4:3.2}" stroke-linecap="round" stroke-linejoin="round"/>
+      ${fin?'':P.map(([a,b],i)=>{const nx=i===k||(k===n&&i===0),dn=i<k;return`<g>${nx?`<circle cx="${a}" cy="${b}" r="8" fill="#ff4b3e" opacity=".18"><animate attributeName="r" values="6;10;6" dur="1s" repeatCount="indefinite"/></circle>`:''}<circle cx="${a}" cy="${b}" r="${nx?4.2:2.8}" fill="${dn?pic.c:nx?'#ff4b3e':'#9a9aa8'}" stroke="#fff" stroke-width=".8">${nx?'<animate attributeName="r" values="3.4;5.2;3.4" dur="1s" repeatCount="indefinite"/>':''}</circle><text x="${a+(a<50?-5:5)}" y="${b-4}" font-size="6" font-weight="800" font-family="Baloo 2,sans-serif" text-anchor="middle" fill="${nx?'#ff4b3e':'#555'}">${i+1}</text></g>`}).join('')}</svg>`;
     const sv=box.querySelector('svg');let down=false;
     const hit=e=>{if(busy)return;const r=sv.getBoundingClientRect(),s=116/Math.min(r.width,r.height),ox=r.left+(r.width-Math.min(r.width,r.height))/2,oy=r.top+(r.height-Math.min(r.width,r.height))/2;
       const X=(e.clientX-ox)*s-8,Y=(e.clientY-oy)*s-8,tgt=P[k%n];if(Math.hypot(X-tgt[0],Y-tgt[1])<9){beep(400+k*45,.12,'triangle');
-        if(k===n){busy=true;draw(true);tune([523,659,784,1047]);done++;upd();setTimeout(()=>{if(done>=5)fin();else next()},1500);return}k++;draw();down=true}};
+        if(k===n){busy=true;draw(true);tune([523,659,784,1047]);sterBurst(stage,box.querySelector('svg'),16);done++;upd();setTimeout(()=>{if(done>=5)fin();else next()},1500);return}k++;draw();down=true}};
     sv.addEventListener('pointerdown',e=>{down=true;hit(e)});sv.addEventListener('pointermove',e=>{if(down)hit(e)});addEventListener('pointerup',()=>down=false,{once:true})}
   function fin(){lvl=Math.min(PICS.length-4,lvl+1);store.set('q_stippen',lvl);const s=Math.round((performance.now()-t0)/1000);
     const ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Vijf plaatjes!</h3>${sb('stippen',s,true,' sec')}<button class="big">Nog een keer</button>`);party(stage,'Hoera!','Alle stippen verbonden!');
@@ -3110,24 +3117,26 @@ art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#0b0e14"/>$
 start(stage){
   const norm=w=>w.normalize('NFD').replace(/[̀-̂̄-ͯ]/g,'').normalize('NFC').toUpperCase();
   let lang,list,word,show,rows,cur,round,total,ROUNDS=5,TRIES=5,busy,used;
-  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:#0b0e14;color:#fff';stage.appendChild(wrap);
+  const wrap=document.createElement('div');wrap.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;background:radial-gradient(ellipse at 50% -10%,#24366e,#0b0e14 70%);color:#fff';stage.appendChild(wrap);
+  if(!document.getElementById('vl-css')){const st=document.createElement('style');st.id='vl-css';st.textContent=`@keyframes vlFlip{0%{transform:rotateX(0)}45%{transform:rotateX(90deg);filter:brightness(.6)}100%{transform:rotateX(0)}}@keyframes vlPop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes vlWin{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px)}}.vl-flip{animation:vlFlip .5s ease-in-out both}.vl-pop{animation:vlPop .15s ease-out}.vl-win{animation:vlFlip .5s ease-in-out both,vlWin .45s ease-out both}.vl-key{transition:transform .08s}.vl-key:active{transform:translateY(3px)}`;document.head.appendChild(st)}
+  let flipR=-1,winR=-1;
   function score(g,t){const r=Array(5).fill('x'),tl=[...t],gl=[...g];for(let i=0;i<5;i++)if(gl[i]===tl[i]){r[i]='g';tl[i]=null}for(let i=0;i<5;i++)if(r[i]!=='g'){const j=tl.indexOf(gl[i]);if(j>=0){r[i]='o';tl[j]=null}}return r}
   function newWord(){let w;do{w=list[Math.random()*list.length|0]}while(used.has(w[0])&&used.size<list.length);used.add(w[0]);word=w;show=norm(w[0]);rows=[];cur=show[0];busy=false;render()}
-  function tile(l,k,u,first){const bg=k==='g'?'#2fb34a':'#24324f';return`<div style="width:${u}px;height:${u}px;border-radius:8px;background:${bg};position:relative;display:flex;align-items:center;justify-content:center;font:700 ${u*.55}px 'Chakra Petch',sans-serif;${k?'':'border:2px solid #3a4a6a;'}">${k==='o'?`<span style="position:absolute;inset:6%;border-radius:50%;background:#ff7a1a"></span>`:''}<span style="position:relative;${first?'opacity:.55':''}">${l||''}</span></div>`}
+  function tile(l,k,u,first,cls='',dl=0){const bg=k==='g'?'linear-gradient(#4fdc74,#1f9a3c)':k?'linear-gradient(#2c3c60,#1a2542)':l?'linear-gradient(#34466e,#22304f)':'linear-gradient(#1e2a46,#141c32)';return`<div class="${cls}" style="animation-delay:${dl}ms;width:${u}px;height:${u}px;border-radius:9px;background:${bg};position:relative;display:flex;align-items:center;justify-content:center;font:700 ${u*.55}px 'Chakra Petch',sans-serif;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 4px 0 rgba(0,0,0,.35)${k==='g'?',0 0 14px rgba(80,220,120,.35)':''};text-shadow:0 2px 0 rgba(0,0,0,.35);${k?'':`border:2px solid ${l&&!first?'#6a86c0':'#34446a'};`}">${k==='o'?`<span style="position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb066,#ff7a1a 60%,#d85a00);box-shadow:0 0 10px rgba(255,140,40,.5)"></span>`:''}<span style="position:relative;${first?'opacity:.55':''}">${l||''}</span></div>`}
   function kb(){const st={};for(const r of rows)r.g.split('').forEach((l,i)=>{const k=r.s[i];if(k==='g'||(k==='o'&&st[l]!=='g')||(!st[l]))st[l]=k});
-    const KR=lang==='ES'?['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM']:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],u=Math.min(46,(stage.clientWidth-30)/10.6);
+    const KR=lang==='ES'?['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM']:['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'],side=stage.clientWidth>stage.clientHeight*1.5,u=side?Math.min(46,(stage.clientWidth*.56-30)/10.6,(stage.clientHeight-70)/3.6):Math.min(46,(stage.clientWidth-30)/10.6);
     return KR.map((r,ri)=>`<div style="display:flex;gap:4px;justify-content:center">${ri===2?`<button data-k="ENTER" style="height:${u*1.15}px;padding:0 10px;border-radius:8px;background:#2fb34a;color:#fff;font-weight:800;font-size:${u*.32}px">OK</button>`:''}${[...r].map(l=>`<button data-k="${l}" style="width:${u}px;height:${u*1.15}px;border-radius:8px;font-weight:800;font-size:${u*.42}px;color:#fff;background:${st[l]==='g'?'#2fb34a':st[l]==='o'?'#ff7a1a':st[l]==='x'?'#1a2030':'#3a4a6a'};${st[l]==='x'?'opacity:.45':''}">${l}</button>`).join('')}${ri===2?`<button data-k="DEL" style="height:${u*1.15}px;padding:0 10px;border-radius:8px;background:#4a5468;color:#fff;font-weight:800;font-size:${u*.4}px">⌫</button>`:''}</div>`).join('')}
-  function render(){const u=Math.floor(Math.min((stage.clientWidth-40)/5.6,(stage.clientHeight-200)/(TRIES+.6),64));
-    let html='';for(let r=0;r<TRIES;r++){const row=rows[r];html+=`<div style="display:flex;gap:6px">`;for(let i=0;i<5;i++){if(row)html+=tile(row.g[i],row.s[i],u);else if(r===rows.length)html+=tile(cur[i]||(i===0?show[0]:''),'',u,i===0&&cur.length<=1);else html+=tile('','',u)}html+=`</div>`}
-    wrap.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${html}</div><div id="vl-msg" style="min-height:1.3em;font-weight:700;color:#ffcf33;text-align:center"></div><div style="display:flex;flex-direction:column;gap:5px">${kb()}</div>`;
-    wrap.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k))}
+  function render(){const side=stage.clientWidth>stage.clientHeight*1.5;wrap.style.flexDirection=side?'row':'column';wrap.style.gap=side?'26px':'10px';const u=Math.floor(side?Math.min(stage.clientWidth*.36/5.6,(stage.clientHeight-30)/(TRIES+.9),64):Math.min((stage.clientWidth-40)/5.6,(stage.clientHeight-200)/(TRIES+.6),64));
+    let html='';for(let r=0;r<TRIES;r++){const row=rows[r];html+=`<div style="display:flex;gap:6px">`;for(let i=0;i<5;i++){if(row)html+=tile(row.g[i],row.s[i],u,false,r===winR?'vl-win':r===flipR?'vl-flip':'',i*110);else if(r===rows.length)html+=tile(cur[i]||(i===0?show[0]:''),'',u,i===0&&cur.length<=1,i===cur.length-1&&i>0?'vl-pop':'');else html+=tile('','',u)}html+=`</div>`}
+    wrap.innerHTML=`<div style="display:flex;flex-direction:column;gap:6px">${html}</div><div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div id="vl-msg" style="min-height:1.3em;font-weight:700;color:#ffcf33;text-align:center"></div><div style="display:flex;flex-direction:column;gap:5px">${kb()}</div></div>`;
+    wrap.querySelectorAll('[data-k]').forEach(b=>{b.classList.add('vl-key');b.style.boxShadow='inset 0 2px 0 rgba(255,255,255,.2),0 3px 0 rgba(0,0,0,.4)';b.onclick=()=>key(b.dataset.k)});flipR=-1;winR=-1}
   const msg=t=>{const m=wrap.querySelector('#vl-msg');if(m)m.textContent=t};
   function key(k){if(busy)return;if(k==='DEL'){if(cur.length>1)cur=cur.slice(0,-1);beep(400,.03,'square',.03);render();return}
     if(k==='ENTER'){if(cur.length!==5){msg('Vul vijf letters in');beep(200,.1,'triangle',.06);return}submit();return}
     if(cur.length<5){cur+=k;beep(600,.02,'square',.03);render()}}
-  function submit(){const s=score(cur,show);rows.push({g:cur,s:s.join('')});const ok=cur===show;busy=true;render();
+  function submit(){const s=score(cur,show);rows.push({g:cur,s:s.join('')});const ok=cur===show;busy=true;flipR=rows.length-1;if(ok)winR=flipR;render();
     s.forEach((k,i)=>setTimeout(()=>beep(k==='g'?880:k==='o'?660:300,.08,'triangle',.07),i*90));
-    setTimeout(()=>{if(ok){const pts=[50,40,30,20,10][rows.length-1];total+=pts;setInfo('vl-p','Punten '+total);tune([523,659,784,1047]);msg(`Goed! +${pts}`+(lang==='ES'?`  ·  ${word[0]} = ${word[1]}`:''));setTimeout(next,1800)}
+    setTimeout(()=>{if(ok){{const rw=wrap.querySelectorAll('.vl-win');if(rw[2])sterBurst(stage,rw[2],14)}const pts=[50,40,30,20,10][rows.length-1];total+=pts;setInfo('vl-p','Punten '+total);tune([523,659,784,1047]);msg(`Goed! +${pts}`+(lang==='ES'?`  ·  ${word[0]} = ${word[1]}`:''));setTimeout(next,1800)}
       else if(rows.length>=TRIES){beep(200,.3,'sawtooth',.06);msg(`Het woord was ${show}`+(lang==='ES'?` (${word[1]})`:''));setTimeout(next,2400)}
       else{cur=show[0];busy=false;render()}},550)}
   function next(){round++;setInfo('vl-r','Woord '+Math.min(round,ROUNDS)+' / '+ROUNDS);if(round>ROUNDS)return end();newWord()}
@@ -3509,9 +3518,9 @@ const RIJM_G=[['De koe zegt','BOE','🐄'],['De muis woont in een','HUIS','🐭'
   ['De reus heeft een grote','NEUS','👃'],['Het paard rent met de bal in de','STAL','⚽'],['Het lam springt over de','DAM','🐑'],['De rat zit in bad, hij wordt helemaal','NAT','🐀'],['De uil zit in een','KUIL','🦉'],['De vlieg slaapt in de','WIEG','🪰'],['De mier wandelt over het','PAPIER','🐜'],
   ['Een kikker in de sloot springt in een','BOOT','🐸']];
 const rhymeKid={id:'rijmen-klein',group:'klein',name:'Rijmpjes',sub:'Welk plaatje past erbij?',tag:'4+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><text x="30" y="58" font-size="40">🐭</text><text x="70" y="56" font-size="26" font-weight="800" fill="#ff7a1a">+</text><text x="96" y="58" font-size="40">🏠</text><text x="22" y="90" font-family="sans-serif" font-weight="800" font-size="15" fill="#22223a">muis · huis</text></svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/rijmen-klein.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){
-  stage.style.background='#fff4d6';let good=0,round=0,busy=false;const MAXR=8;
+  qzStyle();stage.style.background='radial-gradient(circle at 18% 12%,rgba(255,255,255,.8),rgba(255,255,255,0) 32%),radial-gradient(circle at 85% 85%,rgba(255,255,255,.55),rgba(255,255,255,0) 38%),linear-gradient(#fff1c9,#ffe0a6)';let good=0,round=0,busy=false;const MAXR=8;
   const box=document.createElement('div');box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;color:#22223a';stage.appendChild(box);
   const upd=()=>info([['rk-g','★ '+good+' / '+MAXR]]);
   const shuf=a=>a.map(v=>[Math.random(),v]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
@@ -3524,11 +3533,11 @@ start(stage){
       opts=shuf([ans,...others]).map(w=>[w,RIJM_PIC[w]]);line=`${t[0]} <b style="color:#ff7a1a">…</b>`;speak=t[0]+'...';q=`<div style="font-size:${u*.6}px">${RIJM_PIC[t[2]]}</div>`}
     box.innerHTML=`<div style="display:flex;align-items:center;gap:14px">${q}<button id="rk-say" style="width:64px;height:64px;border-radius:50%;background:#2f7cf6;color:#fff;font-size:30px;flex:none">🔊</button></div>
       <div style="font-size:clamp(24px,5vw,38px);font-weight:800;text-align:center">${line}</div>
-      <div style="display:flex;gap:clamp(10px,3vw,24px);justify-content:center">${opts.map(([w,e])=>`<button data-w="${w}" style="width:${u}px;height:${u}px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);font-size:${u*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')}</div>`;
+      <div style="display:flex;gap:clamp(10px,3vw,24px);justify-content:center">${opts.map(([w,e])=>`<button data-w="${w}" class="qz-k" style="animation-delay:${opts.findIndex(o=>o[0]===w)*.08}s;width:${u}px;height:${u}px;border-radius:28px;background:#fff;box-shadow:0 6px 0 rgba(0,0,0,.12);font-size:${u*.55}px;display:flex;align-items:center;justify-content:center">${e}</button>`).join('')}</div>`;
     const s=()=>say(speak);box.querySelector('#rk-say').onclick=s;setTimeout(s,300);
     box.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{if(busy)return;const w=b.dataset.w;
       if(w!==ans){b.animate([{transform:'translateX(0)'},{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'translateX(0)'}],{duration:300});beep(220,.2,'triangle',.12);say(w);return}
-      busy=true;good++;round++;upd();b.style.background='#19c37d';b.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});tune([523,659,784]);
+      busy=true;good++;round++;upd();b.classList.add('qz-goed');sterBurst(stage,b);b.animate([{transform:'scale(1)'},{transform:'scale(1.15)'},{transform:'scale(1)'}],{duration:500});tune([523,659,784]);
       const l=box.children[1];l.innerHTML=round%3===0&&speak.startsWith('Wie')?`De ${w} zegt ${speak.slice(9,-1)}!`:speak.replace('...','')+' <b style="color:#19c37d">'+w+'</b>!';say(l.textContent);
       setTimeout(()=>good>=MAXR?fin():next(),2200)})}
   function fin(){const ov=overlay(stage,`<div style="width:110px">${ZOE}</div><h3>Knap gerijmd!</h3><button class="big">Nog een keer</button>`);party(stage,'Hoera!','Alle rijmpjes goed');
@@ -3537,24 +3546,24 @@ start(stage){
   return()=>{ro.disconnect();stage.style.background='';try{speechSynthesis.cancel()}catch(e){}};
 }};
 const rhymeBig={id:'rijmen',group:'groot',name:'Rijmen',sub:'Maak het rijmpje af en spel het woord',tag:'8+',
-art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#151a28"/><text x="14" y="40" font-family="sans-serif" font-weight="800" font-size="15" fill="#fff">De koe zegt …</text>${'BOE'.split('').map((c,i)=>`<rect x="${40+i*28}" y="54" width="24" height="30" rx="5" fill="${i<2?'#19c37d':'#1b2130'}" stroke="#00beff"/><text x="${46+i*28}" y="76" font-family="sans-serif" font-weight="800" font-size="20" fill="#fff">${i<2?c:''}</text>`).join('')}</svg>`,
+art:`<svg viewBox="0 0 160 100"><image href="img/rijmen.webp" width="160" height="100" preserveAspectRatio="xMidYMid slice"/></svg>`,
 start(stage){
   let n=0,pts=0,cur,typed='',tries=0,busy=false,order=[];const MAXR=10;
-  const box=document.createElement('div');box.className='rk';box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px';stage.appendChild(box);
+  const box=document.createElement('div');box.className='rk';box.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:12px;background:radial-gradient(ellipse at 50% 10%,rgba(255,190,90,.22),transparent 45%),radial-gradient(ellipse at 50% 0%,#2a2350,#0d0f1c 75%)';stage.appendChild(box);
   const upd=()=>info([['rg-n','Rijmpje '+Math.min(n+1,MAXR)+' / '+MAXR],['rg-p','Punten: '+pts]]);
   function next(){if(!order.length)order=RIJM_G.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(p=>p[1]);cur=order.pop();typed='';tries=0;busy=false;upd();draw()}
   function draw(hint){const A=cur[1];
     box.innerHTML=`<div style="font-size:clamp(40px,9vh,72px)">${cur[2]}</div><div style="font-size:clamp(22px,4.4vw,36px);font-weight:800;text-align:center;color:#fff">${esc(cur[0])} …</div>
-      <div style="display:flex;gap:8px">${[...A].map((c,i)=>{const ch=typed[i]||'',ok=hint&&hint[i];return`<div style="width:clamp(34px,7vw,52px);height:clamp(44px,9vw,62px);border-radius:10px;border:3px solid ${i===typed.length&&!busy?'#ffd23f':'#00beff'};background:${ok===1?'#19c37d':ok===2?'#ff5a4e':'#1b2130'};display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vw,34px);font-weight:800;color:#fff">${ch}</div>`}).join('')}</div>
+      <div style="display:flex;gap:8px">${[...A].map((c,i)=>{const ch=typed[i]||'',ok=hint&&hint[i];return`<div style="width:clamp(34px,7vw,52px);height:clamp(36px,min(9vw,11vh),62px);border-radius:10px;border:3px solid ${i===typed.length&&!busy?'#ffd23f':'#00beff'};background:${ok===1?'linear-gradient(#3fe39a,#12a065)':ok===2?'linear-gradient(#ff7a6e,#d8362a)':'linear-gradient(#262e46,#161b2b)'};box-shadow:inset 0 2px 0 rgba(255,255,255,.15),0 4px 0 rgba(0,0,0,.35)${i===typed.length&&!busy?',0 0 14px rgba(255,210,63,.55)':''};display:flex;align-items:center;justify-content:center;font-size:clamp(22px,5vw,34px);font-weight:800;color:#fff">${ch}</div>`}).join('')}</div>
       <div style="color:#9aa4b8;min-height:22px">${tries===1?'Nog niet goed. Groene letters staan al goed, probeer het nog eens.':tries===2?'Tip: het begint met een '+A[0]:''}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:760px">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}" style="width:clamp(38px,6.6vw,56px);height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;font-size:22px;color:#fff;background:#1b2130;border:1px solid rgba(255,255,255,.15)">${k}</button>`).join('')}<button data-k="del" style="padding:0 14px;height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;color:#fff;background:#3a2a2a">Wis</button><button data-k="ok" style="padding:0 18px;height:clamp(44px,7vw,58px);border-radius:10px;font-weight:800;color:#fff;background:#19c37d">Klaar</button></div>`;
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:760px">${'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(k=>`<button data-k="${k}" style="width:clamp(32px,min(6.6vw,10vh),56px);height:clamp(32px,min(7vw,8.5vh),58px);border-radius:10px;font-weight:800;font-size:22px;color:#fff;background:linear-gradient(#2c3550,#1b2130);border:1px solid rgba(255,255,255,.15);box-shadow:inset 0 2px 0 rgba(255,255,255,.12),0 3px 0 rgba(0,0,0,.4)" class="vl-key">${k}</button>`).join('')}<button data-k="del" style="padding:0 14px;height:clamp(32px,min(7vw,8.5vh),58px);border-radius:10px;font-weight:800;color:#fff;background:#3a2a2a">Wis</button><button data-k="ok" style="padding:0 18px;height:clamp(32px,min(7vw,8.5vh),58px);border-radius:10px;font-weight:800;color:#fff;background:#19c37d">Klaar</button></div>`;
     box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k))}
   function key(k){if(busy)return;const A=cur[1];
     if(k==='del'){typed=typed.slice(0,-1);beep(300,.03,'square',.04);return draw()}
     if(k==='ok'){if(typed.length<A.length){beep(220,.15,'triangle',.1);return}check();return}
     if(typed.length<A.length){typed+=k;beep(600,.03,'square',.04);draw();if(typed.length===A.length)setTimeout(check,250)}}
   function check(){const A=cur[1];if(busy)return;
-    if(typed===A){busy=true;const p=tries===0?3:tries===1?2:1;pts+=p;tune([523,659,784,1047]);draw([...A].map(()=>1));box.children[2].insertAdjacentHTML('afterend',`<div style="color:#19c37d;font-weight:800;font-size:22px">Goed zo! +${p}</div>`);n++;upd();setTimeout(()=>n>=MAXR?fin():next(),1500);return}
+    if(typed===A){busy=true;const p=tries===0?3:tries===1?2:1;pts+=p;tune([523,659,784,1047]);draw([...A].map(()=>1));box.children[2].insertAdjacentHTML('afterend',`<div style="color:#3fe39a;font-weight:800;font-size:22px;text-shadow:0 0 12px rgba(63,227,154,.6)">Goed zo! +${p}</div>`);sterBurst(stage,box.children[2],14);n++;upd();setTimeout(()=>n>=MAXR?fin():next(),1500);return}
     tries++;beep(200,.2,'sawtooth',.08);const h=[...A].map((c,i)=>typed[i]===c?1:2);
     if(tries>=3){busy=true;typed=A;draw([...A].map(()=>2));box.children[3].textContent='Het woord was '+A;n++;setTimeout(()=>n>=MAXR?fin():next(),2200);return}
     const keep=[...typed].map((c,i)=>c===A[i]?c:'');draw(h);setTimeout(()=>{if(busy)return;typed=keep.join('');let i=keep.findIndex(c=>!c);if(i>=0)typed=keep.slice(0,i).join('');draw()},1100)}
@@ -3605,7 +3614,7 @@ const TR_WORDS=[['ZOË','👧'],['MAMA','👩'],['PAPA','👨'],['SVEN','👦'],
 const traceKid={id:'letters',group:'klein',name:'Letters schrijven',sub:'Trek de letters na met je vinger',tag:'4+',
 art:`<svg viewBox="0 0 160 100"><rect width="160" height="100" fill="#fff4d6"/><path d="M60 85L80 15L100 85M68 60H92" stroke="#e3dccb" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 85L80 15L90 50" stroke="#ff7a1a" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="80" cy="15" r="7" fill="#2fb34a"/><text x="112" y="40" font-size="26">✏️</text></svg>`,
 start(stage){
-  stage.style.background='#fff4d6';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
+  stage.style.background='radial-gradient(circle at 15% 10%,rgba(255,255,255,.9),rgba(255,255,255,0) 35%),radial-gradient(circle at 90% 95%,rgba(255,200,120,.35),rgba(255,200,120,0) 40%),linear-gradient(#fffaf0,#ffefcc)';const {c,x,fit}=makeCanvas(stage);c.style.touchAction='none';
   let mode=null,item=null,strokes=[],si=0,prog=0,done=false,ov=null,trail=[],t=0,raf=0,layoutBox=null;const COLS=['#ff4b3e','#2f7cf6','#2fb34a','#ff8a1e','#9b4dea','#ff5fa2'];
   let lang=store.get('letters_taal','nl');const ES=()=>lang==='es';
   const doneKey=()=>ES()?'letters_done_es':'letters_done';let doneL=new Set(store.get(doneKey(),[]));
