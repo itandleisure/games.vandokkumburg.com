@@ -1,8 +1,8 @@
 /* Luchtpatrouille: vliegspel van bovenaf. Je vliegt over zee en eilanden, beweegt met de joystick
    en schiet vijandelijke vliegtuigen, drones en helikopters neer. Alles getekend in de code. */
-import { maakJoystick } from './joystick.js';
 
 const SPEL_ID = 'luchtpatrouille';
+const MAXW = 5; // wapenniveaus: elke ⚡ één omhoog, geraakt één omlaag
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
@@ -57,13 +57,11 @@ export function start(stage, api) {
   wrap.innerHTML = `<style>
 .lp{position:absolute;inset:0;overflow:hidden;background:#1f78c8;font-family:"Chakra Petch","Baloo 2",system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none}
 .lp [hidden]{display:none!important}
-.lp canvas.lp-c{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lp canvas.lp-c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none}
 .lp-hud{position:absolute;top:8px;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));display:flex;align-items:center;gap:8px;pointer-events:none}
 .lp-chip{background:rgba(10,14,24,.55);border-radius:12px;padding:3px 10px;font-weight:700;font-size:clamp(15px,2.8vw,20px);font-variant-numeric:tabular-nums}
 .lp-sp{flex:1}
 .lp-knop{pointer-events:auto;width:44px;height:44px;border-radius:14px;background:rgba(10,14,24,.55);color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center;border:1px solid rgba(255,255,255,.15)}
-.lp-vuur{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));--k:clamp(52px,9vmin,78px);width:calc(var(--k)*1.75);height:calc(var(--k)*1.75);border-radius:50%;background:rgba(255,80,60,.55);border:2px solid #ffd0c8;color:#fff;font-weight:900;font-size:calc(var(--k)*.38);line-height:1.05;touch-action:none;box-shadow:0 4px 0 rgba(0,0,0,.18)}
-.lp-vuur.aan{background:rgba(255,120,100,.8);transform:translateY(2px)}
 .lp-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:radial-gradient(ellipse at center,rgba(8,20,50,.35),rgba(8,20,50,.75));overflow:auto}
 .lp-titel{font-size:clamp(30px,8vw,58px);font-weight:700;line-height:1;text-shadow:0 4px 0 #0d4f8c,0 8px 24px rgba(0,0,0,.35)}.lp-titel b{color:#ffcf33}
 .lp-tekst{max-width:560px;font-size:clamp(15px,2.4vw,19px);line-height:1.35;background:rgba(10,14,24,.5);border-radius:14px;padding:8px 14px}
@@ -72,15 +70,24 @@ export function start(stage, api) {
 .lp-melding{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:clamp(26px,6vw,44px);font-weight:700;text-shadow:0 3px 0 rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .4s}
 @media (max-height:460px){.lp-tekst{font-size:14px;padding:6px 10px}.lp-titel{font-size:32px}.lp-ov{gap:8px;padding:8px}.lp-top{font-size:14px;padding:4px 12px}}
 </style><canvas class="lp-c"></canvas>
-<div class="lp-hud" hidden><span class="lp-chip lp-hart"></span><span class="lp-chip lp-pt">0</span><span class="lp-chip lp-golf"></span><span class="lp-sp"></span><button class="lp-knop lp-pz" aria-label="Pauze">❚❚</button></div>
-<button class="lp-vuur" hidden aria-label="Schieten">💥<br>VUUR</button><div class="lp-melding"></div><div class="lp-ov"></div>`;
+<div class="lp-hud" hidden><span class="lp-chip lp-hart"></span><span class="lp-chip lp-pt">0</span><span class="lp-chip lp-golf"></span><span class="lp-chip lp-wp"></span><span class="lp-sp"></span><button class="lp-knop lp-pz" aria-label="Pauze">❚❚</button></div>
+<div class="lp-melding"></div><div class="lp-ov"></div>`;
   stage.appendChild(wrap);
   const $ = s => wrap.querySelector(s);
-  const cv = $('.lp-c'), x = cv.getContext('2d'), hud = $('.lp-hud'), vuur = $('.lp-vuur'), ov = $('.lp-ov'), melding = $('.lp-melding');
-  const joy = maakJoystick(wrap, { opStart: () => geluid.init() }); joy.toon(false);
+  const cv = $('.lp-c'), x = cv.getContext('2d'), hud = $('.lp-hud'), ov = $('.lp-ov'), melding = $('.lp-melding');
+  // Zwevende joystick: zet je duim ergens op het scherm neer, daar verschijnt de stick. Schieten gaat vanzelf.
+  const joy = { x: 0, y: 0, id: null, ox: 0, oy: 0, kx: 0, ky: 0 };
   const knop = { links: 0, rechts: 0, op: 0, neer: 0, vuur: 0 };
-  { const aan = e => { e.preventDefault(); geluid.init(); knop.vuur = 1; vuur.classList.add('aan'); try { vuur.setPointerCapture(e.pointerId); } catch (_) {} }, uit = () => { knop.vuur = 0; vuur.classList.remove('aan'); };
-    vuur.addEventListener('pointerdown', aan); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) vuur.addEventListener(t, uit); vuur.addEventListener('contextmenu', e => e.preventDefault()); }
+  const stickR = () => clamp(Math.min(W, H) * .12, 46, 70);
+  const zetStick = e => { const R = stickR(); let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const d = Math.hypot(dx, dy);
+    if (d > R) { joy.ox += dx * (1 - R / d); joy.oy += dy * (1 - R / d); dx *= R / d; dy *= R / d; } // de stick schuift mee met je duim
+    joy.kx = dx; joy.ky = dy; let jx = dx / R, jy = -dy / R; const m = Math.hypot(jx, jy); if (m < .12) { jx = jy = 0; } else { const k = Math.min(1, (m - .12) / .7) / m; jx *= k; jy *= k; } joy.x = jx; joy.y = jy; };
+  const lp = e => { const r = cv.getBoundingClientRect(); return { clientX: e.clientX - r.left, clientY: e.clientY - r.top }; };
+  cv.addEventListener('pointerdown', e => { if (staat !== 'spel' || joy.id != null) return; e.preventDefault(); geluid.init(); joy.id = e.pointerId; const p = lp(e); joy.ox = p.clientX; joy.oy = p.clientY; zetStick(p); try { cv.setPointerCapture(e.pointerId); } catch (_) {} });
+  cv.addEventListener('pointermove', e => { if (e.pointerId === joy.id) { e.preventDefault(); zetStick(lp(e)); } });
+  const losStick = e => { if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = joy.kx = joy.ky = 0; } };
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(t, losStick);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
   const TOETS = { ArrowLeft: 'links', KeyA: 'links', ArrowRight: 'rechts', KeyD: 'rechts', ArrowUp: 'op', KeyW: 'op', ArrowDown: 'neer', KeyS: 'neer', Space: 'vuur', Enter: 'vuur' };
   const kd = e => { const k = TOETS[e.code]; if (k && staat === 'spel') { knop[k] = 1; e.preventDefault(); } if (e.code === 'Escape' || e.code === 'KeyP') { if (staat === 'spel') pauze(); else if (staat === 'pauze') verder(); } };
   const ku = e => { const k = TOETS[e.code]; if (k) knop[k] = 0; };
@@ -106,11 +113,11 @@ export function start(stage, api) {
     x.restore(); }
 
   /* ---------- spel ---------- */
-  let staat = 'menu', speler = null, kogels = [], vijanden = [], vkogels = [], spullen = [], deeltjes = [], punten = 0, levens = 3, golf = 0, golfT = 0, spawnT = 0, herlaad = 0, onkw = 0, dubbel = 0, schild = 0, tijd = 0, teSpawnen = 0, scroll = 0;
-  function nieuw() { speler = { x: W / 2, y: H - 90 * U, vx: 0 }; kogels = []; vijanden = []; vkogels = []; spullen = []; deeltjes = []; punten = 0; levens = 3; golf = 0; herlaad = 0; onkw = 0; dubbel = 0; schild = 0; volgendeGolf(); tekenHud(); }
+  let staat = 'menu', speler = null, kogels = [], vijanden = [], vkogels = [], spullen = [], deeltjes = [], punten = 0, levens = 3, golf = 0, golfT = 0, spawnT = 0, herlaad = 0, onkw = 0, dubbel = 0, schild = 0, wapen = 1, tijd = 0, teSpawnen = 0, scroll = 0;
+  function nieuw() { speler = { x: W / 2, y: H - 90 * U, vx: 0 }; kogels = []; vijanden = []; vkogels = []; spullen = []; deeltjes = []; punten = 0; levens = 3; golf = 0; herlaad = 0; onkw = 0; dubbel = 0; schild = 0; wapen = 1; volgendeGolf(); tekenHud(); }
   function volgendeGolf() { golf++; teSpawnen = 6 + golf * 3; spawnT = 1.2; meld(golf === 1 ? 'Golf 1: vlieg!' : 'Golf ' + golf); if (golf > 1) geluid.golf(); tekenHud(); }
   function meld(t) { melding.textContent = t; melding.style.opacity = 1; clearTimeout(meld.t); meld.t = setTimeout(() => melding.style.opacity = 0, 1400); }
-  function tekenHud() { $('.lp-hart').textContent = '❤️'.repeat(Math.max(0, levens)) + '🤍'.repeat(Math.max(0, 3 - levens)); $('.lp-pt').textContent = '⭐ ' + punten; $('.lp-golf').textContent = 'Golf ' + golf; }
+  function tekenHud() { $('.lp-hart').textContent = '❤️'.repeat(Math.max(0, levens)) + '🤍'.repeat(Math.max(0, 3 - levens)); $('.lp-pt').textContent = '⭐ ' + punten; $('.lp-golf').textContent = 'Golf ' + golf; $('.lp-wp').textContent = '🔫 ' + '▮'.repeat(wapen) + '▯'.repeat(MAXW - wapen); }
   function spawn() {
     const r = Math.random(), sp = 1 + golf * .08;
     if (r < .38) { const w = 46 * U; vijanden.push({ soort: 'vlieg', x: rnd(w, W - w), y: -40, w, vy: rnd(90, 130) * sp * U, vx: 0, leven: 2, punten: 20, kleur: pick(['#3c8a3c', '#2f6b9a', '#7a4ab0']), schiet: golf >= 2 ? rnd(1, 2.5) : 99, zig: Math.random() < .5 ? rnd(1, 2.5) : 0, t: rnd(0, 6) }); }
@@ -119,12 +126,12 @@ export function start(stage, api) {
     else { const w = 50 * U; vijanden.push({ soort: 'boot', x: rnd(w, W - w), y: -60, w, vy: 45 * U, leven: 4, punten: 40, schiet: 2.2, t: 0, laag: true }); }
   }
   function ontplof(px, py, kleur, n = 16) { for (let i = 0; i < n; i++) { const a = rnd(0, 7), v = rnd(40, 220) * U; deeltjes.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: rnd(.4, .8), k: i % 3 ? kleur : '#ffb020', r: rnd(2, 5) * U }); } }
-  function aua() { if (onkw > 0) return; if (schild > 0) { schild = 0; onkw = 1; geluid.power(); return; } levens--; onkw = 1.8; geluid.raak(); if (navigator.vibrate) try { navigator.vibrate(120); } catch (_) {}
+  function aua() { if (onkw > 0) return; if (schild > 0) { schild = 0; onkw = 1; geluid.power(); return; } levens--; onkw = 1.8; geluid.raak(); if (wapen > 1) { wapen--; meld('🔫 Wapen ' + wapen); } if (navigator.vibrate) try { navigator.vibrate(120); } catch (_) {}
     ontplof(speler.x, speler.y, '#ff4b3e', 12); tekenHud(); if (levens <= 0) { ontplof(speler.x, speler.y, '#ff4b3e', 30); afgelopen(); } }
   function topLijst() { const l = api.top4 ? api.top4(SPEL_ID) : []; return l.length ? `<div class="lp-top">${l.map((e, i) => `<span>${i + 1}. ${esc(e.n)}</span><span>${e.s == null ? '–' : e.s}</span>`).join('')}</div>` : ''; }
-  function toonSpel(aan) { hud.hidden = vuur.hidden = !aan; joy.toon(aan); }
+  function toonSpel(aan) { hud.hidden = !aan; if (!aan) { joy.id = null; joy.x = joy.y = joy.kx = joy.ky = 0; } }
   function menu() { staat = 'menu'; toonSpel(false); ov.hidden = false;
-    ov.innerHTML = `<div class="lp-titel">Lucht<b>patrouille</b></div><div class="lp-tekst">Je ziet je vliegtuig van bovenaf. Beweeg met de joystick links onderin en houd 💥 <b>VUUR</b> ingedrukt. Schiet vliegtuigen, drones, helikopters en boten neer en ontwijk hun kogels. Pak ⚡ voor dubbel schieten, 🛡️ voor een schild en ❤️ voor een extra leven. Op de computer: pijltjestoetsen en spatie.</div>${topLijst()}<button class="lp-go">Opstijgen</button>`;
+    ov.innerHTML = `<div class="lp-titel">Lucht<b>patrouille</b></div><div class="lp-tekst">Je ziet je vliegtuig van bovenaf. Zet je duim <b>ergens</b> op het scherm en schuif om te sturen. Schieten gaat vanzelf. Schiet vliegtuigen, drones, helikopters en boten neer en ontwijk hun kogels. Elke ⚡ maakt je wapen sterker (tot 5), maar als je geraakt wordt zakt het één stap. Pak 🛡️ voor een schild en ❤️ voor een extra leven. Op de computer: pijltjestoetsen.</div>${topLijst()}<button class="lp-go">Opstijgen</button>`;
     ov.querySelector('.lp-go').onclick = () => { geluid.init(); nieuw(); ov.hidden = true; toonSpel(true); staat = 'spel'; }; }
   function pauze() { staat = 'pauze'; for (const k in knop) knop[k] = 0; ov.hidden = false; ov.innerHTML = `<div class="lp-titel">Pauze</div><button class="lp-go">Verder</button><button class="lp-knop" style="width:auto;padding:0 18px">Stoppen</button>`;
     ov.querySelector('.lp-go').onclick = verder; ov.querySelector('.lp-knop').onclick = () => afgelopen(); }
@@ -145,9 +152,10 @@ export function start(stage, api) {
     const sx = clamp(knop.rechts - knop.links + joy.x, -1, 1), sy = clamp(knop.neer - knop.op - joy.y, -1, 1), sp = 330 * U;
     speler.vx += (sx * sp - speler.vx) * Math.min(1, dt * 10);
     speler.x = clamp(speler.x + speler.vx * dt, 24 * U, W - 24 * U); speler.y = clamp(speler.y + sy * sp * .8 * dt, H * .3, H - 34 * U);
-    herlaad -= dt; if (knop.vuur && herlaad <= 0) { herlaad = .14; geluid.schiet(); const v = -620 * U;
-      if (dubbel > 0) for (const o of [-14, -5, 5, 14]) kogels.push({ x: speler.x + o * U, y: speler.y - 24 * U, vx: o * 3 * U, vy: v });
-      else for (const o of [-6, 6]) kogels.push({ x: speler.x + o * U, y: speler.y - 24 * U, vx: 0, vy: v }); }
+    herlaad -= dt; if (herlaad <= 0) { const nv = Math.min(MAXW, wapen + (dubbel > 0 ? 1 : 0)); herlaad = [.2, .18, .16, .14, .12][nv - 1]; geluid.schiet(); const v = -620 * U;
+      const schoten = [[[-6, 0], [6, 0]], [[-10, -2], [0, 0], [10, 2]], [[-14, -3], [-5, 0], [5, 0], [14, 3]], [[-18, -5], [-9, -2], [0, 0], [9, 2], [18, 5]], [[-22, -8], [-13, -4], [-5, 0], [5, 0], [13, 4], [22, 8]]][nv - 1];
+      for (const [o, hk] of schoten) kogels.push({ x: speler.x + o * U, y: speler.y - 24 * U, vx: hk * 30 * U, vy: v, dik: nv >= 4 });
+      if (nv >= 5 && (tijd % .6) < .13) for (const o of [-1, 1]) kogels.push({ x: speler.x + o * 26 * U, y: speler.y, vx: o * 60 * U, vy: v * .8, raket: 1 }); }
     if (dubbel > 0) dubbel -= dt; if (onkw > 0) onkw -= dt;
     // vijanden maken
     spawnT -= dt; if (teSpawnen > 0 && spawnT <= 0) { spawn(); teSpawnen--; spawnT = Math.max(.45, 1.5 - golf * .1) * rnd(.7, 1.2); }
@@ -163,9 +171,9 @@ export function start(stage, api) {
     // kogels
     for (const k of kogels) { k.x += k.vx * dt; k.y += k.vy * dt; } kogels = kogels.filter(k => k.y > -20 && !k.weg);
     for (const k of vkogels) { k.x += k.vx * dt; k.y += k.vy * dt; } vkogels = vkogels.filter(k => k.y < H + 20 && k.y > -20 && k.x > -20 && k.x < W + 20 && !k.weg);
-    for (const k of kogels) for (const v of vijanden) { if (v.dood || k.weg) continue; if (Math.abs(k.x - v.x) < v.w * .5 && Math.abs(k.y - v.y) < v.w * .5) { k.weg = 1; v.leven--; v.flits = .08;
+    for (const k of kogels) for (const v of vijanden) { if (v.dood || k.weg) continue; if (Math.abs(k.x - v.x) < v.w * .5 && Math.abs(k.y - v.y) < v.w * .5) { k.weg = 1; v.leven -= k.raket ? 2 : 1; v.flits = .08;
         if (v.leven <= 0) { v.dood = 1; punten += v.punten; geluid.boem(); ontplof(v.x, v.y, v.soort === 'boot' ? '#9aa3b0' : v.soort === 'drone' ? '#3a3f4c' : v.kleur || '#4b6b2e', 20); tekenHud();
-          if (Math.random() < .08) spullen.push({ soort: pick(['dubbel', 'schild', levens < 3 ? 'hart' : 'dubbel']), x: v.x, y: v.y }); } } }
+          if (Math.random() < .12) spullen.push({ soort: pick(['dubbel', 'schild', levens < 3 ? 'hart' : 'dubbel']), x: v.x, y: v.y }); } } }
     vijanden = vijanden.filter(v => !v.dood);
     // botsen
     const pr = 18 * U;
@@ -173,7 +181,7 @@ export function start(stage, api) {
     for (const v of vijanden) if (!v.laag && Math.abs(v.x - speler.x) < v.w * .45 + pr * .6 && Math.abs(v.y - speler.y) < v.w * .45 + pr * .6) { v.dood = 1; ontplof(v.x, v.y, '#888', 14); aua(); }
     vijanden = vijanden.filter(v => !v.dood);
     for (const s of spullen) { s.y += 80 * U * dt; if (Math.hypot(s.x - speler.x, s.y - speler.y) < 34 * U) { s.weg = 1; geluid.power();
-        if (s.soort === 'hart') { levens = Math.min(3, levens + 1); meld('❤️ Extra leven'); } else if (s.soort === 'dubbel') { dubbel = 10; meld('⚡ Dubbel schieten'); } else { schild = 1; meld('🛡️ Schild'); } tekenHud(); } }
+        if (s.soort === 'hart') { levens = Math.min(3, levens + 1); meld('❤️ Extra leven'); } else if (s.soort === 'dubbel') { if (wapen < MAXW) { wapen++; meld('⚡ Wapen ' + wapen + '!'); } else { dubbel = 8; punten += 50; meld('⚡ Super! +50'); } } else { schild = 1; meld('🛡️ Schild'); } tekenHud(); } }
     spullen = spullen.filter(s => !s.weg && s.y < H + 30);
     for (const d of deeltjes) { d.t -= dt; d.x += d.vx * dt; d.y += d.vy * dt; d.vx *= .97; d.vy *= .97; } deeltjes = deeltjes.filter(d => d.t > 0);
     for (const v of vijanden) if (v.flits > 0) v.flits -= dt;
@@ -187,12 +195,14 @@ export function start(stage, api) {
       x.font = `${20 * U}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s.soort === 'hart' ? '❤️' : s.soort === 'dubbel' ? '⚡' : '🛡️', 0, 1); x.restore(); }
     for (const v of vijanden) { if (v.laag) continue; x.save(); if (v.flits > 0) x.globalAlpha = .55;
       if (v.soort === 'vlieg') vliegtuig(x, v, v.kleur, v.w, -1); else if (v.soort === 'drone') drone(x, v); else heli(x, v); x.restore(); }
-    x.fillStyle = '#fff36b'; for (const k of kogels) { x.fillRect(k.x - 2 * U, k.y - 7 * U, 4 * U, 12 * U); }
+    for (const k of kogels) { if (k.raket) { x.fillStyle = '#ff9a3c'; x.fillRect(k.x - 3 * U, k.y - 9 * U, 6 * U, 16 * U); x.fillStyle = '#fff36b'; x.fillRect(k.x - 2 * U, k.y + 7 * U, 4 * U, 5 * U); } else { const b = k.dik ? 3 : 2; x.fillStyle = k.dik ? '#7af7ff' : '#fff36b'; x.fillRect(k.x - b * U, k.y - 7 * U, b * 2 * U, 12 * U); } }
     for (const k of vkogels) { x.fillStyle = '#ff7a1a'; x.beginPath(); x.arc(k.x, k.y, 6 * U, 0, 7); x.fill(); x.fillStyle = '#fff3a0'; x.beginPath(); x.arc(k.x, k.y, 2.5 * U, 0, 7); x.fill(); }
     if (speler && (staat === 'spel' || staat === 'pauze') && levens > 0 && !(onkw > 0 && Math.floor(tijd * 12) % 2)) {
       vliegtuig(x, speler, '#ff4b3e', 62 * U, 1);
       if (schild > 0) { x.strokeStyle = 'rgba(80,170,255,.8)'; x.lineWidth = 4; x.beginPath(); x.arc(speler.x, speler.y, 40 * U, 0, 7); x.stroke(); } }
     for (const w of wolken) { x.fillStyle = 'rgba(255,255,255,.55)'; for (const [a, b, k] of [[0, 0, 1], [w.r * .9, w.r * .2, .8], [-w.r * .9, w.r * .25, .75], [w.r * .3, -w.r * .4, .7]]) { x.beginPath(); x.arc(w.x + a, w.y + b, w.r * k, 0, 7); x.fill(); } }
+    if (staat === 'spel' && joy.id != null) { const R = stickR(); x.fillStyle = 'rgba(255,255,255,.18)'; x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 3; x.beginPath(); x.arc(joy.ox, joy.oy, R, 0, 7); x.fill(); x.stroke();
+      x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(joy.ox + joy.kx, joy.oy + joy.ky, R * .45, 0, 7); x.fill(); }
     for (const d of deeltjes) { x.globalAlpha = clamp(d.t * 2, 0, 1); x.fillStyle = d.k; x.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2); } x.globalAlpha = 1;
   }
   let vorige = performance.now(), raf = 0, dood = false;
@@ -200,6 +210,6 @@ export function start(stage, api) {
   const ro = new ResizeObserver(() => { const oudW = W; maat(); if (!oudW) vulAchtergrond(); }); ro.observe(stage); maat(); vulAchtergrond();
   if (api.record) api.record(best);
   menu(); raf = requestAnimationFrame(lus);
-  stage._lp = { joy, knop, get staat() { return staat; }, get punten() { return punten; }, get levens() { return levens; }, get golf() { return golf; }, get afstand() { return golf; } };
-  return () => { dood = true; cancelAnimationFrame(raf); ro.disconnect(); joy.weg(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); wrap.remove(); delete stage._lp; };
+  stage._lp = { joy, knop, get staat() { return staat; }, get punten() { return punten; }, get levens() { return levens; }, get golf() { return golf; }, get afstand() { return golf; }, get wapen() { return wapen; }, set wapen(n) { wapen = clamp(n, 1, MAXW); tekenHud(); } };
+  return () => { dood = true; cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); wrap.remove(); delete stage._lp; };
 }
