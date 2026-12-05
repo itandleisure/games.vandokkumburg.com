@@ -266,7 +266,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 87</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 88</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
@@ -3201,6 +3201,13 @@ start(stage){let stop=null,weg=false;stage.style.background='#fff4dc';
   import('./kronkel/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,speler:()=>player,addScore:(g,s)=>Scores.add(g,s,true),feest:(t,s)=>party(stage,t,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>Kronkelpad kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
   return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
+const landjepik={duo:1,id:'landjepik',group:'groot',name:'Landjepik',sub:'Verover het veld met je lijn. Tegen de computer of online',tag:'8+',
+art:`<svg viewBox="0 0 160 100"><defs><linearGradient id="ljp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a4fb8"/><stop offset="1" stop-color="#16307a"/></linearGradient></defs><rect width="160" height="100" fill="url(#ljp)"/><rect x="14" y="8" width="132" height="84" rx="4" fill="#e9f1fb"/><path d="M14 8h52v30H42v20H14z" fill="#ff7a1a"/><path d="M14 58h28v4H14z" fill="#c4560c"/><path d="M104 8h42v52h-26V36h-16z" fill="#2f7cf6"/><path d="M120 60h26v4h-26z" fill="#1d58b8"/><path d="M70 92V70h40v22z" fill="#2fbf71"/><path d="M66 38h18v24h30" fill="none" stroke="#ff7a1a" stroke-opacity=".6" stroke-width="6" stroke-linejoin="round"/><rect x="108" y="54" width="14" height="14" rx="4" fill="#ffa25a" stroke="#fff" stroke-width="2"/><circle cx="118" cy="58" r="2.4" fill="#fff"/><circle cx="118" cy="64" r="2.4" fill="#fff"/><circle cx="119" cy="58" r="1.1" fill="#1d2340"/><circle cx="119" cy="64" r="1.1" fill="#1d2340"/><rect x="128" y="22" width="12" height="12" rx="3" fill="#5c9cff" stroke="#fff" stroke-width="2"/><rect x="84" y="74" width="12" height="12" rx="3" fill="#62d897" stroke="#fff" stroke-width="2"/></svg>`,
+start(stage){let stop=null,weg=false;stage.style.background='#1d3a8a';const auto=AUTO_ONLINE.take();
+  import('./landjepik/spel.js').then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,speler:()=>player,spelers:PLAYERS,overlay,info,autoOnline:auto,addScore:(g,s)=>Scores.add(g,s),feest:(t,s)=>party(stage,t,s),
+    sb:async()=>{if(window.__sbc)return window.__sbc;const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');return window.__sbc||(window.__sbc=createClient(SB.url,SB.key))}})})
+    .catch(e=>{if(!weg)overlay(stage,'<h3>Landjepik kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
+  return()=>{weg=true;stage.style.background='';if(stop)stop()}}};
 function dagPuzzelStart(stage,mod,naam,bg){let stop=null,weg=false;stage.style.background=bg;
   import(mod).then(m=>{if(weg)return;stop=m.start(stage,{store,geluid:()=>soundOn,speler:()=>player,addScore:(g,s)=>Scores.add(g,s,true),feest:(t,s)=>party(stage,t,s)})})
     .catch(e=>{if(!weg)overlay(stage,'<h3>'+naam+' kon niet laden</h3><p>'+esc(String(e&&e.message||e))+'</p>')});
@@ -3681,10 +3688,10 @@ start(stage){
   return()=>{cancelAnimationFrame(raf);ro.disconnect();stage.style.background=''};
 }};
 
-const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille,torenknaller,parachute,feestspellen,kronkelpad,zessudoku,vlakverdeler,appelsperen,tulpenveld,smeltbollen];
+const GAMES=[kidrace,memK,balloons,sorter,paint,colorbook,gallery,xylo,counting,puzzle,molesKid,clawKid,shadow,pattern,oddOne,mazeKid,diffs,chaseKid,tttKid,dotsKid,sizeKid,cakeKid,bwKlein,rhymeKid,traceKid,turbo,runner,platform,race,pool,memG,maze,moles,clawPro,hangman,soccer,chase,blocks,ttt,bouw,four,snake,mines,diffsPro,escape,zeeslag,vijf,bwGroot,rhymeBig,photoPuzzle,wolken,patrouille,torenknaller,parachute,feestspellen,kronkelpad,landjepik,zessudoku,vlakverdeler,appelsperen,tulpenveld,smeltbollen];
 
 let tab=store.get('tab','klein');
-const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet']];let owatch=[];
+const ONLINE=[['drieopeenrij-klein','lobby-ttt-k'],['drieopeenrij','lobby-ttt'],['vieropeenrij','lobby-c4'],['zeeslag','lobby-zee'],['galgje','lobby-galg'],['voetbal','lobby-voet'],['landjepik','lobby-land']];let owatch=[];
 function stopWatch(){for(const c of owatch)try{c.unsubscribe()}catch(e){}owatch=[]}
 async function watchLobbies(){stopWatch();try{const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');const sbc=window.__sbc||(window.__sbc=createClient(SB.url,SB.key));if(tab!=='online')return;
   const draw=()=>{const box=$('#owait');if(!box)return;const rows=[];owatch.forEach((ch,i)=>{const st=ch.presenceState();for(const k in st)for(const p of st[k])if(p.room)rows.push([ONLINE[i][0],p.name])});
