@@ -244,9 +244,13 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
 <!-- Inlog via familie.vandokkumburg.com: pagina pas tonen na controle van inlog en recht -->
 <style>html:not(.vdk-ok){visibility:hidden}</style>
 <script type="module">
+  // Zonder internet laat sessie.js de laatst bekende inlog op dit apparaat gelden, dus de spellen starten ook in vliegtuigmodus.
+  const toon = () => document.documentElement.classList.add('vdk-ok');
   import('https://familie.vandokkumburg.com/sessie.js')
     .then(m => m.poort('games'))
-    .catch(() => { if (!navigator.onLine) document.documentElement.classList.add('vdk-ok'); });
+    .catch(toon);
+  // Vangnet: zonder internet nooit langer dan 8 s een leeg scherm
+  setTimeout(() => { if (navigator.onLine === false) toon(); }, 8000);
 </script>
 </head>
 <body>
@@ -266,7 +270,7 @@ body.pro .mc .f{background:#1b2130;border:2px solid rgba(0,190,255,.5);border-ra
   </div>
   <div class="tabs" role="tablist"><a id="tab-klein" href="#klein" role="tab">Kleine spelers</a><a id="tab-groot" href="#groot" role="tab">Grote spelers</a><a id="tab-online" href="#online" role="tab">Online</a></div>
   <div id="tiles"></div>
-  <p class="foot"><span id="versieNr">Versie 90</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
+  <p class="foot"><span id="versieNr">Versie 91</span> · <button type="button" id="updates" class="devbtn">Zoek naar updates</button> · <button id="dev" class="devbtn"></button> · <button type="button" id="stemknop" class="devbtn"></button> · Tip: zet het scherm dwars. Toevoegen aan je beginscherm geeft één icoon.</p>
 </section>
 
 <!-- SPEL -->
