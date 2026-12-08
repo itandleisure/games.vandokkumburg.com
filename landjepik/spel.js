@@ -269,6 +269,11 @@ export function start(stage, api) {
     if (d > 10) zetHoek(Math.atan2(dy, dx));
     if (d > 55) { aanwijzer.x = e.clientX - dx / d * 55; aanwijzer.y = e.clientY - dy / d * 55; }
   });
+  // iPhone (staand): Safari trekt bij slepen anders de hele pagina mee naar beneden. Op het speelveld zelf nooit scrollen.
+  cv.style.touchAction = 'none';
+  const geenScroll = e => { if (e.cancelable) e.preventDefault(); };
+  cv.addEventListener('touchstart', geenScroll, { passive: false }); cv.addEventListener('touchmove', geenScroll, { passive: false });
+  const terug = () => { if (scrollY || document.scrollingElement.scrollTop) scrollTo(0, 0); }; addEventListener('scroll', terug);
   for (const t of ['pointerup', 'pointercancel']) cv.addEventListener(t, e => { if (aanwijzer && e.pointerId === aanwijzer.id) aanwijzer = null; });
 
   /* ---------- tekenen ---------- */
@@ -581,5 +586,5 @@ export function start(stage, api) {
   raf = requestAnimationFrame(lus);
   if (api.debug) api.debug({ sim, spelers: () => spelers, land: () => land, G: () => G, zet: (n, a) => { niv = n; aantal = a; }, start: startTegenComputer, fase: v => (v && (fase = v), fase) });
   if (api.autoOnline) online(); else menu();
-  return () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); verlaat(); weg(); wrap.remove(); if (api.info) api.info([]); try { actx && actx.close(); } catch (e) { } };
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); removeEventListener('keydown', kd); removeEventListener('keyup', ku); removeEventListener('scroll', terug); verlaat(); weg(); wrap.remove(); if (api.info) api.info([]); try { actx && actx.close(); } catch (e) { } };
 }
