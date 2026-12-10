@@ -1,6 +1,6 @@
 // Offline-cache van de spellen. Eerst internet (dan krijg je altijd de nieuwste versie), anders de bewaarde versie,
 // zodat de app ook in vliegtuigmodus opstart. Verhoog VERSIE na elke update: dan worden alle bestanden opnieuw klaargezet.
-const VERSIE='spellen-v93';
+const VERSIE='spellen-v94';
 const BESTANDEN=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','turbosprint/spel.js','turbosprint/three.module.min.js','vliegen/spel.js','vliegen/joystick.js','vliegen/bovenaf.js','werpen/spel.js','werpen/planck.mjs','parachute/spel.js','feest/spel.js','kronkel/spel.js','landjepik/spel.js','schaken/spel.js','dammen/spel.js','kleurcode/spel.js','dag/streak.js','dag/kader.js','dag/sudoku.js','dag/vlakken.js','dag/binair.js','dag/tulpen.js','dag/smelt.js','puzzels/foto1.jpg','puzzels/foto2.jpg','puzzels/foto3.jpg','puzzels/foto4.jpg','puzzels/foto5.jpg','puzzels/foto6.jpg','puzzels/samen-bouwen.jpg','img/voetbal.webp','img/mollen.webp','img/doolhof.webp','img/doolhof-klein.webp','img/autootje.webp','img/sorteren.webp','img/race.webp','img/zeeslag.webp','img/taart.webp','img/xylofoon.webp','img/nietbij.webp','img/patroon.webp','img/schaduw.webp','img/rijmen.webp','img/rijmen-klein.webp','img/mollen-klein.webp'];
 // Gedeelde bestanden van de familiepagina (inlog, speeltijd, updates): ook klaarzetten, maar een fout hier blokkeert niets
 const GEDEELD=['../sessie.js','../speeltijd.js','../updates.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm'];
